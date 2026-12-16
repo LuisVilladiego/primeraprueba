@@ -1,0 +1,2824 @@
+{
+  "level": 6,
+  "lessons": {
+    "bash-scripts": {
+      "gaps": {
+        "es": "La línea set -euo pipefail del ejemplo se explica en la lección de depuración. Hoy basta saber que corta el script si un comando falla.\n./script.sh usa el shebang. bash script.sh ignora el shebang y usa bash sí o sí.\nEl directorio de trabajo es desde donde lo llamaste. La carpeta del archivo no cambia sola.\nPara referirte al script, el directorio de su ruta es $(cd \"$(dirname \"$0\")\" && pwd).",
+        "en": "The set -euo pipefail line in the example is explained in the debugging lesson. For now it is enough to know that it stops the script if a command fails.\n./script.sh uses the shebang. bash script.sh ignores the shebang and uses bash either way.\nThe working directory is the one you called it from. The file's folder does not change on its own.\nTo refer to the script, the directory of its path is $(cd \"$(dirname \"$0\")\" && pwd)."
+      },
+      "diagram": {
+        "type": "flowchart",
+        "title": {
+          "es": "Cómo arranca ./script.sh",
+          "en": "How ./script.sh starts"
+        },
+        "nodes": [
+          {
+            "icon": "📄",
+            "label": {
+              "es": "El archivo",
+              "en": "The file"
+            },
+            "description": {
+              "es": "Texto con comandos, uno por línea",
+              "en": "Text with commands, one per line"
+            }
+          },
+          {
+            "icon": "#!",
+            "label": {
+              "es": "Shebang",
+              "en": "Shebang"
+            },
+            "description": {
+              "es": "#!/usr/bin/env bash elige el intérprete",
+              "en": "#!/usr/bin/env bash picks the interpreter"
+            }
+          },
+          {
+            "icon": "🔓",
+            "label": {
+              "es": "chmod u+x",
+              "en": "chmod u+x"
+            },
+            "description": {
+              "es": "Permite ejecutarlo como ./script.sh",
+              "en": "Lets you run it as ./script.sh"
+            }
+          },
+          {
+            "icon": "📂",
+            "label": {
+              "es": "Directorio actual",
+              "en": "Current directory"
+            },
+            "description": {
+              "es": "Es el de la terminal, no el del archivo",
+              "en": "It is the terminal's, not the file's"
+            }
+          }
+        ]
+      },
+      "terminal": [
+        {
+          "command": "chmod u+x ~/practica/bash/hola.sh && ~/practica/bash/hola.sh",
+          "output": "hola",
+          "explanation": {
+            "es": "El kernel leyó el shebang y arrancó bash. La única salida del script es hola.",
+            "en": "The kernel read the shebang and started bash. The script's only output is hola."
+          }
+        },
+        {
+          "command": "bash ~/practica/bash/hola.sh",
+          "output": "hola",
+          "explanation": {
+            "es": "Sin el bit de ejecución también corre, porque bash recibe el archivo como argumento. El shebang no se usa en este camino.",
+            "en": "Without the execute bit it still runs, because bash receives the file as an argument. The shebang is not used on this path."
+          }
+        },
+        {
+          "command": "pwd; ~/practica/bash/donde.sh",
+          "output": "/home/ana\n/home/ana",
+          "explanation": {
+            "es": "Las dos líneas coinciden. El script imprimió pwd y no se movió a ~/practica/bash.",
+            "en": "The two lines match. The script printed pwd and did not move into ~/practica/bash."
+          }
+        }
+      ],
+      "practice": {
+        "title": {
+          "es": "El primer script",
+          "en": "The first script"
+        },
+        "goal": {
+          "es": "Crear un script con shebang, ejecutarlo con ./ y con bash, y ver que el directorio no cambia.",
+          "en": "Create a script with a shebang, run it with ./ and with bash, and see that the directory does not change."
+        },
+        "steps": [
+          {
+            "instruction": {
+              "es": "Crea la carpeta y el script.",
+              "en": "Create the directory and the script."
+            },
+            "command": "mkdir -p ~/practica/bash && cat > ~/practica/bash/hola.sh <<'EOF'\n#!/usr/bin/env bash\necho hola\npwd\nEOF",
+            "expected": {
+              "es": "El archivo existe. La primera línea es el shebang.",
+              "en": "The file exists. The first line is the shebang."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Dale permiso de ejecución solo a tu usuario.",
+              "en": "Give execute permission only to your user."
+            },
+            "command": "chmod u+x ~/practica/bash/hola.sh && ls -l ~/practica/bash/hola.sh",
+            "expected": {
+              "es": "La letra x en el primer trío de permisos, por ejemplo -rwxrw-r-- o -rwxr--r--.",
+              "en": "The letter x in the first permission trio, for example -rwxrw-r-- or -rwxr--r--."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Ejecútalo desde tu home, no desde la carpeta del script.",
+              "en": "Run it from your home, not from the script's directory."
+            },
+            "command": "cd && ~/practica/bash/hola.sh",
+            "expected": {
+              "es": "hola y después la ruta de tu home, no la de ~/practica/bash.",
+              "en": "hola and then your home path, not ~/practica/bash."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Vuelve a correrlo pasando el archivo a bash.",
+              "en": "Run it again by passing the file to bash."
+            },
+            "command": "bash ~/practica/bash/hola.sh",
+            "expected": {
+              "es": "La misma salida. Este camino no necesita el bit x.",
+              "en": "The same output. This path does not need the x bit."
+            }
+          }
+        ]
+      },
+      "quiz": [
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "./hola.sh elige el intérprete con…",
+            "en": "./hola.sh picks the interpreter with…"
+          },
+          "options": {
+            "es": [
+              "El nombre del archivo",
+              "La primera línea #!",
+              "El puerto 22",
+              "git status"
+            ],
+            "en": [
+              "The file name",
+              "The first line #!",
+              "Port 22",
+              "git status"
+            ]
+          },
+          "correct": 1,
+          "explanation": {
+            "es": "El kernel lee el shebang. bash hola.sh no lo consulta: ya estás dentro de bash.",
+            "en": "The kernel reads the shebang. bash hola.sh does not consult it: you are already inside bash."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "Un script imprime pwd. Esa ruta es…",
+            "en": "A script prints pwd. That path is…"
+          },
+          "options": {
+            "es": [
+              "Siempre la carpeta del .sh",
+              "El directorio desde donde lo llamaste",
+              "Siempre /tmp",
+              "El home de root"
+            ],
+            "en": [
+              "Always the .sh file's folder",
+              "The directory you called it from",
+              "Always /tmp",
+              "root's home"
+            ]
+          },
+          "correct": 1,
+          "explanation": {
+            "es": "Nadie hace cd por ti. Si necesitas la carpeta del script, la calculas con dirname.",
+            "en": "Nobody cds for you. If you need the script's folder, you compute it with dirname."
+          }
+        },
+        {
+          "type": "TRUE_FALSE",
+          "question": {
+            "es": "Sin chmod u+x, bash script.sh puede ejecutar el archivo.",
+            "en": "Without chmod u+x, bash script.sh can run the file."
+          },
+          "correct": true,
+          "explanation": {
+            "es": "bash abre el texto como argumento. El bit x hace falta para ./script.sh.",
+            "en": "bash opens the text as an argument. The x bit is required for ./script.sh."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "¿Qué shebang pide bash según el PATH?",
+            "en": "Which shebang asks for bash via PATH?"
+          },
+          "options": {
+            "es": [
+              "#!/usr/bin/env bash",
+              "# bash",
+              "set -e",
+              "chmod u+x"
+            ],
+            "en": [
+              "#!/usr/bin/env bash",
+              "# bash",
+              "set -e",
+              "chmod u+x"
+            ]
+          },
+          "correct": 0,
+          "explanation": {
+            "es": "env busca bash en el PATH. Una ruta fija también sirve si sabes dónde está.",
+            "en": "env looks up bash on PATH. A fixed path also works if you know where it is."
+          }
+        }
+      ]
+    },
+    "bash-variables": {
+      "gaps": {
+        "es": "Las comillas simples no expanden nada: '$nombre' se queda literal.\nLas dobles sí expanden y, además, evitan que el valor se parta por espacios.\n\"$@\" es la lista de argumentos, cada uno como una palabra. $* los junta en una sola cadena.\nexport NOMBRE=valor hace visible la variable a los programas que el script arranque. Sin export, el hijo no la ve.",
+        "en": "Single quotes expand nothing: '$name' stays literal.\nDouble quotes do expand and, also, stop the value from splitting on spaces.\n\"$@\" is the argument list, each one as its own word. $* joins them into one string.\nexport NAME=value makes the variable visible to programs the script starts. Without export, the child does not see it."
+      },
+      "diagram": {
+        "type": "comparison",
+        "title": {
+          "es": "Cómo se expande un valor",
+          "en": "How a value expands"
+        },
+        "nodes": [
+          {
+            "icon": "✂️",
+            "label": {
+              "es": "Sin comillas",
+              "en": "No quotes"
+            },
+            "description": {
+              "es": "El shell parte por espacios y expande globs",
+              "en": "The shell splits on spaces and expands globs"
+            }
+          },
+          {
+            "icon": "🔤",
+            "label": {
+              "es": "Comillas dobles",
+              "en": "Double quotes"
+            },
+            "description": {
+              "es": "Expande $ y conserva los espacios",
+              "en": "Expands $ and keeps the spaces"
+            }
+          },
+          {
+            "icon": "🧱",
+            "label": {
+              "es": "Comillas simples",
+              "en": "Single quotes"
+            },
+            "description": {
+              "es": "Todo es literal, incluso $nombre",
+              "en": "Everything is literal, including $name"
+            }
+          },
+          {
+            "icon": "📤",
+            "label": {
+              "es": "export",
+              "en": "export"
+            },
+            "description": {
+              "es": "El proceso hijo hereda la variable",
+              "en": "The child process inherits the variable"
+            }
+          }
+        ]
+      },
+      "terminal": [
+        {
+          "command": "nombre=\"dos palabras\"; printf '<%s>\\n' $nombre; printf '<%s>\\n' \"$nombre\"",
+          "output": "<dos>\n<palabras>\n<dos palabras>",
+          "explanation": {
+            "es": "Sin comillas hay dos palabras. Con comillas dobles hay una sola, espacios incluidos. echo las volvería a pegar y escondería el corte.",
+            "en": "Without quotes there are two words. With double quotes there is one, spaces included. echo would glue them back and hide the split."
+          }
+        },
+        {
+          "command": "nombre=hola; echo '$nombre'; echo \"$nombre\"",
+          "output": "$nombre\nhola",
+          "explanation": {
+            "es": "La primera línea es literal por las comillas simples. La segunda ya sustituyó la variable.",
+            "en": "The first line is literal because of the single quotes. The second one already substituted the variable."
+          }
+        },
+        {
+          "command": "bash -c 'echo hijo:$DEMO'; export DEMO=visible; bash -c 'echo hijo:$DEMO'",
+          "output": "hijo:\nhijo:visible",
+          "explanation": {
+            "es": "Antes de export el hijo ve la variable vacía. Después la hereda. $? no se exporta: cada comando lo vuelve a escribir.",
+            "en": "Before export the child sees an empty variable. Afterward it inherits it. $? is not exported: each command writes it again."
+          }
+        }
+      ],
+      "practice": {
+        "title": {
+          "es": "Comillas, $? y export",
+          "en": "Quotes, $?, and export"
+        },
+        "goal": {
+          "es": "Ver un valor con espacio partido y entero, y el código de un comando que existe y de uno que no.",
+          "en": "See a value with a space split and whole, and the status of a command that exists and one that does not."
+        },
+        "steps": [
+          {
+            "instruction": {
+              "es": "Asigna un valor con espacio y míralo de las dos formas.",
+              "en": "Assign a value with a space and look at it both ways."
+            },
+            "command": "nombre=\"dos palabras\"; printf '<%s>\\n' $nombre; printf '<%s>\\n' \"$nombre\"",
+            "expected": {
+              "es": "Dos líneas partidas y una tercera <dos palabras>.",
+              "en": "Two split lines and a third <dos palabras>."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Compara comillas simples y dobles.",
+              "en": "Compare single and double quotes."
+            },
+            "command": "nombre=hola; echo '$nombre'; echo \"$nombre\"",
+            "expected": {
+              "es": "La primera línea es el texto $nombre. La segunda es hola.",
+              "en": "The first line is the text $name. The second is hola."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Mira $? de un comando que sí está y de uno que no.",
+              "en": "Look at $? for a command that exists and one that does not."
+            },
+            "command": "true; echo ok:$?; false; echo fallo:$?",
+            "expected": {
+              "es": "ok:0 y fallo:1. El 0 es éxito.",
+              "en": "ok:0 and fallo:1. 0 is success."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Exporta una variable y léela en un bash hijo.",
+              "en": "Export a variable and read it in a child bash."
+            },
+            "command": "export DEMO=visible; bash -c 'echo hijo:$DEMO'",
+            "expected": {
+              "es": "hijo:visible. Si quitas el export, el hijo imprime hijo: vacío.",
+              "en": "hijo:visible. If you remove the export, the child prints hijo: empty."
+            }
+          }
+        ]
+      },
+      "quiz": [
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "printf '<%s>' $nombre con nombre=\"dos palabras\" imprime…",
+            "en": "printf '<%s>' $name with name=\"dos palabras\" prints…"
+          },
+          "options": {
+            "es": [
+              "<dos> y <palabras>",
+              "Una sola palabra con el espacio",
+              "Un error de sintaxis",
+              "El PID"
+            ],
+            "en": [
+              "<dos> and <palabras>",
+              "One word with the space",
+              "A syntax error",
+              "The PID"
+            ]
+          },
+          "correct": 0,
+          "explanation": {
+            "es": "Sin comillas el shell parte el valor. \"$nombre\" lo deja en un solo argumento.",
+            "en": "Without quotes the shell splits the value. \"$name\" keeps it as one argument."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "echo '$nombre' muestra…",
+            "en": "echo '$name' shows…"
+          },
+          "options": {
+            "es": [
+              "El valor de la variable",
+              "Siempre 0",
+              "El directorio actual",
+              "El texto $nombre, sin expandir"
+            ],
+            "en": [
+              "The variable's value",
+              "Always 0",
+              "The current directory",
+              "The text $name, unexpanded"
+            ]
+          },
+          "correct": 3,
+          "explanation": {
+            "es": "Las comillas simples no expanden. Las dobles sí.",
+            "en": "Single quotes do not expand. Double quotes do."
+          }
+        },
+        {
+          "type": "TRUE_FALSE",
+          "question": {
+            "es": "Sin export, un programa hijo ve la variable del script.",
+            "en": "Without export, a child program sees the script's variable."
+          },
+          "correct": false,
+          "explanation": {
+            "es": "La variable se queda en ese shell. export la copia al entorno del hijo.",
+            "en": "The variable stays in that shell. export copies it into the child's environment."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "¿Qué expansión conserva cada argumento por separado?",
+            "en": "Which expansion keeps each argument separate?"
+          },
+          "options": {
+            "es": [
+              "$*",
+              "$#",
+              "\"$@\"",
+              "$?"
+            ],
+            "en": [
+              "$*",
+              "$#",
+              "\"$@\"",
+              "$?"
+            ]
+          },
+          "correct": 2,
+          "explanation": {
+            "es": "\"$@\" es la forma segura de volver a pasar los argumentos. $* los junta.",
+            "en": "\"$@\" is the safe way to pass the arguments on. $* joins them."
+          }
+        }
+      ]
+    },
+    "bash-input": {
+      "gaps": {
+        "es": "Siempre cita el argumento: \"$1\". Sin comillas, un nombre con espacios se parte.\n$# es cuántos argumentos llegaron. El chequeo habitual es [[ $# -lt 1 ]].\nEl mensaje de uso va a stderr con >&2, y el exit es 1 u otro código distinto de 0.\nread -r no interpreta barras invertidas. Sin -r, \\\\n y otras secuencias cambian el texto.",
+        "en": "Always quote the argument: \"$1\". Without quotes, a name with spaces splits.\n$# is how many arguments arrived. The usual check is [[ $# -lt 1 ]].\nThe usage message goes to stderr with >&2, and exit is 1 or another non-zero status.\nread -r does not interpret backslashes. Without -r, \\\\n and other sequences change the text."
+      },
+      "diagram": {
+        "type": "flowchart",
+        "title": {
+          "es": "Un script que exige un dato",
+          "en": "A script that requires one value"
+        },
+        "nodes": [
+          {
+            "icon": "🔢",
+            "label": {
+              "es": "$#",
+              "en": "$#"
+            },
+            "description": {
+              "es": "Cuenta los argumentos",
+              "en": "Counts the arguments"
+            }
+          },
+          {
+            "icon": "🚫",
+            "label": {
+              "es": "Falta $1",
+              "en": "Missing $1"
+            },
+            "description": {
+              "es": "Mensaje a stderr y exit 1",
+              "en": "Message on stderr and exit 1"
+            }
+          },
+          {
+            "icon": "⌨️",
+            "label": {
+              "es": "read -r",
+              "en": "read -r"
+            },
+            "description": {
+              "es": "Lee una línea si el dato viene del teclado",
+              "en": "Reads a line if the value comes from the keyboard"
+            }
+          },
+          {
+            "icon": "✅",
+            "label": {
+              "es": "\"$1\"",
+              "en": "\"$1\""
+            },
+            "description": {
+              "es": "Usas el argumento ya citado",
+              "en": "You use the argument quoted"
+            }
+          }
+        ]
+      },
+      "terminal": [
+        {
+          "command": "~/practica/bash/saluda.sh",
+          "output": "uso: saluda.sh nombre",
+          "explanation": {
+            "es": "Esa línea salió por stderr. El código de salida es 1. No imprimió un saludo.",
+            "en": "That line went to stderr. The exit status is 1. It did not print a greeting."
+          }
+        },
+        {
+          "command": "~/practica/bash/saluda.sh \"Ana Ruiz\"",
+          "output": "Ana Ruiz",
+          "explanation": {
+            "es": "Las comillas hicieron que el nombre completo fuera $1. Sin ellas, $1 sería solo Ana.",
+            "en": "The quotes made the whole name $1. Without them, $1 would be only Ana."
+          }
+        },
+        {
+          "command": "printf 'una linea\\n' | { read -r linea; printf '<%s>\\n' \"$linea\"; }",
+          "output": "<una linea>",
+          "explanation": {
+            "es": "read -r consumió la línea y no interpretó barras. El prompt de read -p no aparece porque el dato vino por stdin.",
+            "en": "read -r consumed the line and did not interpret backslashes. The read -p prompt does not appear because the value came on stdin."
+          }
+        }
+      ],
+      "practice": {
+        "title": {
+          "es": "Exige un argumento",
+          "en": "Require one argument"
+        },
+        "goal": {
+          "es": "Salir con 1 si falta el nombre, y repetir el argumento completo si viene con espacios.",
+          "en": "Exit with 1 if the name is missing, and repeat the whole argument if it contains spaces."
+        },
+        "steps": [
+          {
+            "instruction": {
+              "es": "Escribe el script.",
+              "en": "Write the script."
+            },
+            "command": "mkdir -p ~/practica/bash && cat > ~/practica/bash/saluda.sh <<'EOF'\n#!/usr/bin/env bash\nif [[ $# -lt 1 ]]; then\n  echo \"uso: saluda.sh nombre\" >&2\n  exit 1\nfi\necho \"$1\"\nEOF\nchmod u+x ~/practica/bash/saluda.sh",
+            "expected": {
+              "es": "El archivo es ejecutable y cita \"$1\".",
+              "en": "The file is executable and quotes \"$1\"."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Llámalo sin argumentos y guarda el código.",
+              "en": "Call it with no arguments and keep the status."
+            },
+            "command": "~/practica/bash/saluda.sh; echo codigo:$?",
+            "expected": {
+              "es": "El uso sale en la terminal y codigo:1.",
+              "en": "The usage line shows on the terminal and codigo:1."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Pasa un nombre con espacio, citado.",
+              "en": "Pass a name with a space, quoted."
+            },
+            "command": "~/practica/bash/saluda.sh \"Ana Ruiz\"; echo codigo:$?",
+            "expected": {
+              "es": "Ana Ruiz y codigo:0.",
+              "en": "Ana Ruiz and codigo:0."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Lee una línea con read -r desde un printf.",
+              "en": "Read a line with read -r from printf."
+            },
+            "command": "printf 'una linea\\n' | { read -r linea; printf '<%s>\\n' \"$linea\"; }",
+            "expected": {
+              "es": "<una linea>, con el espacio adentro.",
+              "en": "<una linea>, with the space inside."
+            }
+          }
+        ]
+      },
+      "quiz": [
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "¿Qué variable dice cuántos argumentos llegaron?",
+            "en": "Which variable says how many arguments arrived?"
+          },
+          "options": {
+            "es": [
+              "$0",
+              "$?",
+              "$#",
+              "$1"
+            ],
+            "en": [
+              "$0",
+              "$?",
+              "$#",
+              "$1"
+            ]
+          },
+          "correct": 2,
+          "explanation": {
+            "es": "$# es la cantidad. $0 es el nombre del script. $1 es el primero.",
+            "en": "$# is the count. $0 is the script name. $1 is the first one."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "El mensaje de uso debe ir a…",
+            "en": "The usage message should go to…"
+          },
+          "options": {
+            "es": [
+              "stdout, junto con los datos",
+              "stderr, con >&2",
+              "el archivo .bashrc",
+              "el commit"
+            ],
+            "en": [
+              "stdout, together with the data",
+              "stderr, with >&2",
+              "the .bashrc file",
+              "the commit"
+            ]
+          },
+          "correct": 1,
+          "explanation": {
+            "es": "Quien redirija stdout sigue viendo el error. exit 1 marca el fallo.",
+            "en": "Whoever redirects stdout still sees the error. exit 1 marks the failure."
+          }
+        },
+        {
+          "type": "TRUE_FALSE",
+          "question": {
+            "es": "saluda.sh Ana Ruiz guarda el apellido en $1.",
+            "en": "saluda.sh Ana Ruiz stores the last name in $1."
+          },
+          "correct": false,
+          "explanation": {
+            "es": "Sin comillas son dos argumentos: $1 es Ana y $2 es Ruiz. Hay que citar \"Ana Ruiz\".",
+            "en": "Without quotes they are two arguments: $1 is Ana and $2 is Ruiz. You have to quote \"Ana Ruiz\"."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "¿Qué read no interpreta barras invertidas?",
+            "en": "Which read does not interpret backslashes?"
+          },
+          "options": {
+            "es": [
+              "read -r linea",
+              "read linea",
+              "echo linea",
+              "export linea"
+            ],
+            "en": [
+              "read -r linea",
+              "read linea",
+              "echo linea",
+              "export linea"
+            ]
+          },
+          "correct": 0,
+          "explanation": {
+            "es": "-r es raw. Sin él, el shell trata algunas barras como escape.",
+            "en": "-r is raw. Without it, the shell treats some backslashes as escapes."
+          }
+        }
+      ]
+    },
+    "bash-arithmetic": {
+      "gaps": {
+        "es": "((c = a - b)) devuelve código 1 cuando el resultado es 0.\nCon set -e, esa línea corta el script aunque la cuenta sea correcta. Se evita con c=$((a - b)) o con ((c = a - b)) || true.\nBash no tiene decimales. 5/2 dentro de (( )) es 2.\nPara decimales se usa otra herramienta, por ejemplo bc. No mezcles == de texto con -gt de enteros.",
+        "en": "((c = a - b)) returns status 1 when the result is 0.\nWith set -e, that line stops the script even if the math is right. You avoid it with c=$((a - b)) or with ((c = a - b)) || true.\nBash has no decimals. 5/2 inside (( )) is 2.\nDecimals need another tool, for example bc. Do not mix text == with integer -gt."
+      },
+      "diagram": {
+        "type": "comparison",
+        "title": {
+          "es": "Enteros y texto",
+          "en": "Integers and text"
+        },
+        "nodes": [
+          {
+            "icon": "🔢",
+            "label": {
+              "es": "(( ))",
+              "en": "(( ))"
+            },
+            "description": {
+              "es": "Suma y compara enteros. El 0 es código 1",
+              "en": "Adds and compares integers. 0 is status 1"
+            }
+          },
+          {
+            "icon": "📐",
+            "label": {
+              "es": "-gt en [[ ]]",
+              "en": "-gt in [[ ]]"
+            },
+            "description": {
+              "es": "Comparación entera, sin redirección",
+              "en": "Integer comparison, no redirection"
+            }
+          },
+          {
+            "icon": "🔤",
+            "label": {
+              "es": "== en [[ ]]",
+              "en": "== in [[ ]]"
+            },
+            "description": {
+              "es": "Compara texto, no cantidades",
+              "en": "Compares text, not amounts"
+            }
+          },
+          {
+            "icon": "⚠️",
+            "label": {
+              "es": "> en [ ]",
+              "en": "> in [ ]"
+            },
+            "description": {
+              "es": "No compara: redirige la salida",
+              "en": "It does not compare: it redirects output"
+            }
+          }
+        ]
+      },
+      "terminal": [
+        {
+          "command": "a=2; b=3; ((suma = a + b)); echo \"$suma\"",
+          "output": "5",
+          "explanation": {
+            "es": "Dentro de (( )) no hace falta $. suma queda en 5. 5/2 en este mismo sitio daría 2, no 2.5.",
+            "en": "Inside (( )) you do not need $. suma becomes 5. 5/2 in this same place would give 2, not 2.5."
+          }
+        },
+        {
+          "command": "bash -c 'set -e; a=1; b=1; ((c = a - b)); echo survived'; echo codigo:$?",
+          "output": "codigo:1",
+          "explanation": {
+            "es": "No apareció survived. El resultado 0 hizo que (( )) devolviera 1, y set -e terminó el script.",
+            "en": "survived did not appear. The result 0 made (( )) return 1, and set -e ended the script."
+          }
+        },
+        {
+          "command": "a=10; b=2; [[ \"$a\" -gt \"$b\" ]] && echo mayor",
+          "output": "mayor",
+          "explanation": {
+            "es": "-gt es la comparación entera. Un > dentro de [ ] no haría esto: crearía un archivo.",
+            "en": "-gt is the integer comparison. A > inside [ ] would not do this: it would create a file."
+          }
+        }
+      ],
+      "practice": {
+        "title": {
+          "es": "Suma entera y un cero con set -e",
+          "en": "Integer addition and a zero with set -e"
+        },
+        "goal": {
+          "es": "Sumar dos variables, compararlas con -gt y ver que un resultado 0 corta un script con set -e.",
+          "en": "Add two variables, compare them with -gt, and see that a result of 0 stops a script with set -e."
+        },
+        "steps": [
+          {
+            "instruction": {
+              "es": "Suma 2 y 3.",
+              "en": "Add 2 and 3."
+            },
+            "command": "a=2; b=3; ((suma = a + b)); echo \"$suma\"",
+            "expected": {
+              "es": "5.",
+              "en": "5."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Divide enteros.",
+              "en": "Divide integers."
+            },
+            "command": "((mitad = 5 / 2)); echo \"$mitad\"",
+            "expected": {
+              "es": "2. No hay decimal.",
+              "en": "2. There is no decimal."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Compara con -gt, no con >.",
+              "en": "Compare with -gt, not with >."
+            },
+            "command": "[[ \"$suma\" -gt 4 ]] && echo mayor",
+            "expected": {
+              "es": "mayor. No se creó ningún archivo.",
+              "en": "mayor. No file was created."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Mira qué hace set -e cuando la resta da 0.",
+              "en": "See what set -e does when the subtraction is 0."
+            },
+            "command": "bash -c 'set -e; a=1; b=1; ((c = a - b)); echo survived'; echo codigo:$?",
+            "expected": {
+              "es": "No imprime survived. codigo:1.",
+              "en": "It does not print survived. codigo:1."
+            }
+          }
+        ]
+      },
+      "quiz": [
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "((c = 5 / 2)); echo \"$c\" imprime…",
+            "en": "((c = 5 / 2)); echo \"$c\" prints…"
+          },
+          "options": {
+            "es": [
+              "2.5",
+              "2",
+              "5/2",
+              "Un error de bc"
+            ],
+            "en": [
+              "2.5",
+              "2",
+              "5/2",
+              "A bc error"
+            ]
+          },
+          "correct": 1,
+          "explanation": {
+            "es": "La aritmética de Bash es entera. Los decimales van en bc u otra herramienta.",
+            "en": "Bash arithmetic is integer arithmetic. Decimals belong in bc or another tool."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "Con set -e, ((c = 1 - 1)) …",
+            "en": "With set -e, ((c = 1 - 1)) …"
+          },
+          "options": {
+            "es": [
+              "Sigue, porque 0 es éxito",
+              "Corta el script, porque (( )) devuelve 1",
+              "Imprime 1 - 1",
+              "Exporta c"
+            ],
+            "en": [
+              "Continues, because 0 is success",
+              "Stops the script, because (( )) returns 1",
+              "Prints 1 - 1",
+              "Exports c"
+            ]
+          },
+          "correct": 1,
+          "explanation": {
+            "es": "Un resultado aritmético 0 es código de salida 1. c=$((1 - 1)) no tiene ese efecto.",
+            "en": "An arithmetic result of 0 is exit status 1. c=$((1 - 1)) does not have that effect."
+          }
+        },
+        {
+          "type": "TRUE_FALSE",
+          "question": {
+            "es": "Dentro de [ ], el signo > compara dos enteros.",
+            "en": "Inside [ ], the > sign compares two integers."
+          },
+          "correct": false,
+          "explanation": {
+            "es": "> redirige. La comparación entera es -gt. En [[ ]] el > compara texto, no números.",
+            "en": "> redirects. The integer comparison is -gt. Inside [[ ]], > compares text, not numbers."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "¿Qué expresión deja la suma en una variable sin el código 1 del cero?",
+            "en": "Which expression stores the sum without the status-1-on-zero trap?"
+          },
+          "options": {
+            "es": [
+              "c=$((a + b))",
+              "[ \"$a\" > \"$b\" ]",
+              "echo a+b",
+              "export c"
+            ],
+            "en": [
+              "c=$((a + b))",
+              "[ \"$a\" > \"$b\" ]",
+              "echo a+b",
+              "export c"
+            ]
+          },
+          "correct": 0,
+          "explanation": {
+            "es": "$(( )) sustituye el texto del resultado. No usa el código de (( )).",
+            "en": "$(( )) substitutes the text of the result. It does not use the status of (( ))."
+          }
+        }
+      ]
+    },
+    "bash-conditionals": {
+      "gaps": {
+        "es": "case elige una rama entre varios textos, sin una cadena de elif.\nEl patrón va sin comillas y termina en ). *) es el resto. Cada rama cierra con ;;.\nDentro de [[ ]], el shell no parte palabras. Aun así, cita \"$1\" para que un valor vacío no desaparezca del todo en otros contextos.\n[[ -f ruta ]] es un archivo regular. Un directorio pasa -d y falla -f.",
+        "en": "case picks one branch among several strings, without a chain of elif.\nThe pattern is unquoted and ends in ). *) is everything else. Each branch closes with ;;.\nInside [[ ]], the shell does not split words. Even so, quote \"$1\" so an empty value does not disappear in other contexts.\n[[ -f path ]] is a regular file. A directory passes -d and fails -f."
+      },
+      "diagram": {
+        "type": "flowchart",
+        "title": {
+          "es": "if mira el código, no el texto",
+          "en": "if looks at the status, not the text"
+        },
+        "nodes": [
+          {
+            "icon": "🧪",
+            "label": {
+              "es": "El comando",
+              "en": "The command"
+            },
+            "description": {
+              "es": "Puede ser [[ ]] o cualquier programa",
+              "en": "It can be [[ ]] or any program"
+            }
+          },
+          {
+            "icon": "0️⃣",
+            "label": {
+              "es": "Código 0",
+              "en": "Status 0"
+            },
+            "description": {
+              "es": "Entra al then",
+              "en": "Enters then"
+            }
+          },
+          {
+            "icon": "1️⃣",
+            "label": {
+              "es": "Otro código",
+              "en": "Any other status"
+            },
+            "description": {
+              "es": "Pasa al elif o al else",
+              "en": "Goes to elif or else"
+            }
+          },
+          {
+            "icon": "🔀",
+            "label": {
+              "es": "case",
+              "en": "case"
+            },
+            "description": {
+              "es": "Varios textos, un patrón cada uno",
+              "en": "Several strings, one pattern each"
+            }
+          }
+        ]
+      },
+      "terminal": [
+        {
+          "command": "if [[ -f /etc/os-release ]]; then echo existe; else echo no; fi",
+          "output": "existe",
+          "explanation": {
+            "es": "-f fue 0 porque /etc/os-release es un archivo regular en Ubuntu. Un directorio no habría entrado al then.",
+            "en": "-f was 0 because /etc/os-release is a regular file on Ubuntu. A directory would not have entered then."
+          }
+        },
+        {
+          "command": "accion=start; case \"$accion\" in start) echo arranca ;; stop) echo para ;; *) echo otro ;; esac",
+          "output": "arranca",
+          "explanation": {
+            "es": "Coincidió el patrón start. *) no se evaluó. Los ;; cierran esa rama.",
+            "en": "The start pattern matched. *) was not evaluated. The ;; closes that branch."
+          }
+        },
+        {
+          "command": "if grep -q Ubuntu /etc/os-release; then echo es_ubuntu; fi",
+          "output": "es_ubuntu",
+          "explanation": {
+            "es": "if no miró el texto impreso: grep -q no imprime. Miró el código 0 de una coincidencia.",
+            "en": "if did not look at printed text: grep -q prints nothing. It looked at the status 0 of a match."
+          }
+        }
+      ],
+      "practice": {
+        "title": {
+          "es": "Un if de archivo y un case",
+          "en": "A file if and a case"
+        },
+        "goal": {
+          "es": "Salir con 1 si el argumento no es un archivo, y clasificar una palabra con case.",
+          "en": "Exit with 1 if the argument is not a file, and classify a word with case."
+        },
+        "steps": [
+          {
+            "instruction": {
+              "es": "Escribe el script que revisa $1.",
+              "en": "Write the script that checks $1."
+            },
+            "command": "mkdir -p ~/practica/bash && cat > ~/practica/bash/existe.sh <<'EOF'\n#!/usr/bin/env bash\nif [[ $# -lt 1 ]]; then\n  echo \"uso: existe.sh archivo\" >&2\n  exit 1\nfi\nif [[ -f \"$1\" ]]; then\n  echo ok\nelse\n  echo \"no es un archivo\" >&2\n  exit 1\nfi\nEOF\nchmod u+x ~/practica/bash/existe.sh",
+            "expected": {
+              "es": "El script cita \"$1\" y usa -f.",
+              "en": "The script quotes \"$1\" and uses -f."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Pruébalo con un archivo real y con uno que no existe.",
+              "en": "Try it with a real file and with one that does not exist."
+            },
+            "command": "~/practica/bash/existe.sh /etc/os-release; echo codigo:$?; ~/practica/bash/existe.sh ~/practica/bash/no-esta; echo codigo:$?",
+            "expected": {
+              "es": "ok y codigo:0. Luego el aviso y codigo:1.",
+              "en": "ok and codigo:0. Then the warning and codigo:1."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Clasifica start con case.",
+              "en": "Classify start with case."
+            },
+            "command": "accion=start; case \"$accion\" in start) echo arranca ;; stop) echo para ;; *) echo otro ;; esac",
+            "expected": {
+              "es": "arranca.",
+              "en": "arranca."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Cambia la palabra a otra cosa.",
+              "en": "Change the word to something else."
+            },
+            "command": "accion=pausa; case \"$accion\" in start) echo arranca ;; stop) echo para ;; *) echo otro ;; esac",
+            "expected": {
+              "es": "otro, por el patrón *).",
+              "en": "otro, from the *) pattern."
+            }
+          }
+        ]
+      },
+      "quiz": [
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "if grep -q Ubuntu /etc/os-release entra al then si…",
+            "en": "if grep -q Ubuntu /etc/os-release enters then if…"
+          },
+          "options": {
+            "es": [
+              "grep devuelve 0",
+              "grep imprime Ubuntu",
+              "el archivo está vacío",
+              "el usuario es root"
+            ],
+            "en": [
+              "grep returns 0",
+              "grep prints Ubuntu",
+              "the file is empty",
+              "the user is root"
+            ]
+          },
+          "correct": 0,
+          "explanation": {
+            "es": "-q no imprime. if solo ve el código. 0 es coincidencia.",
+            "en": "-q prints nothing. if only sees the status. 0 is a match."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "En case, el patrón del resto es…",
+            "en": "In case, the catch-all pattern is…"
+          },
+          "options": {
+            "es": [
+              "else)",
+              "default:",
+              "$#",
+              "*)"
+            ],
+            "en": [
+              "else)",
+              "default:",
+              "$#",
+              "*)"
+            ]
+          },
+          "correct": 3,
+          "explanation": {
+            "es": "*) coincide con lo que las ramas de arriba no tomaron. Cada rama cierra con ;;.",
+            "en": "*) matches what the branches above did not take. Each branch closes with ;;."
+          }
+        },
+        {
+          "type": "TRUE_FALSE",
+          "question": {
+            "es": "[[ -f /etc ]] es verdadero.",
+            "en": "[[ -f /etc ]] is true."
+          },
+          "correct": false,
+          "explanation": {
+            "es": "/etc es un directorio. -f pide un archivo regular. -d sí daría verdadero.",
+            "en": "/etc is a directory. -f asks for a regular file. -d would be true."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "¿Qué comando de test confirma un directorio?",
+            "en": "Which test confirms a directory?"
+          },
+          "options": {
+            "es": [
+              "[[ -f ruta ]]",
+              "[[ -z ruta ]]",
+              "[[ -d ruta ]]",
+              "[[ ruta == dir ]]"
+            ],
+            "en": [
+              "[[ -f path ]]",
+              "[[ -z path ]]",
+              "[[ -d path ]]",
+              "[[ path == dir ]]"
+            ]
+          },
+          "correct": 2,
+          "explanation": {
+            "es": "-d es directorio. -f es archivo. -z mira si un texto está vacío.",
+            "en": "-d is a directory. -f is a file. -z checks whether a string is empty."
+          }
+        }
+      ]
+    },
+    "bash-loops": {
+      "gaps": {
+        "es": "La redirección va en el done, no en el read: while read -r linea; do ...; done < archivo.\nSi pones < archivo junto a read, cada vuelta reabre el archivo y vuelve a leer la primera línea.\nEse bucle no avanza. Hay que cortarlo con break o se queda dando vueltas.\nSin nullglob, un for f in *.log que no encuentra nada recorre el texto literal *.log una sola vez.",
+        "en": "The redirection belongs on done, not on read: while read -r linea; do ...; done < file.\nIf you put < file next to read, each pass reopens the file and reads the first line again.\nThat loop does not advance. You have to cut it with break or it keeps spinning.\nWithout nullglob, a for f in *.log that finds nothing walks the literal text *.log once."
+      },
+      "diagram": {
+        "type": "flowchart",
+        "title": {
+          "es": "Leer un archivo línea a línea",
+          "en": "Read a file line by line"
+        },
+        "nodes": [
+          {
+            "icon": "📄",
+            "label": {
+              "es": "< archivo",
+              "en": "< file"
+            },
+            "description": {
+              "es": "Va después de done",
+              "en": "It goes after done"
+            }
+          },
+          {
+            "icon": "📖",
+            "label": {
+              "es": "read -r",
+              "en": "read -r"
+            },
+            "description": {
+              "es": "Toma una línea por vuelta",
+              "en": "Takes one line per pass"
+            }
+          },
+          {
+            "icon": "🔤",
+            "label": {
+              "es": "\"$linea\"",
+              "en": "\"$line\""
+            },
+            "description": {
+              "es": "Las comillas conservan los espacios",
+              "en": "The quotes keep the spaces"
+            }
+          },
+          {
+            "icon": "🛑",
+            "label": {
+              "es": "Fin de archivo",
+              "en": "End of file"
+            },
+            "description": {
+              "es": "read falla y el while termina",
+              "en": "read fails and the while ends"
+            }
+          }
+        ]
+      },
+      "terminal": [
+        {
+          "command": "for n in 1 2 3; do echo \"$n\"; done",
+          "output": "1\n2\n3",
+          "explanation": {
+            "es": "Cada palabra de la lista es una vuelta. \"$n\" no cambia estos números, pero sí protege un nombre con espacios.",
+            "en": "Each word in the list is one pass. \"$n\" does not change these numbers, but it does protect a name with spaces."
+          }
+        },
+        {
+          "command": "while read -r linea; do printf '<%s>\\n' \"$linea\"; done < ~/practica/bash/lineas.txt",
+          "output": "<uno>\n<dos con espacio>",
+          "explanation": {
+            "es": "El < está en el done. La segunda línea conserva el espacio porque \"$linea\" va citado. Fueron dos vueltas, no una.",
+            "en": "The < is on done. The second line keeps the space because \"$line\" is quoted. That was two passes, not one."
+          }
+        },
+        {
+          "command": "bash -c 'shopt -s nullglob; for f in ~/practica/bash/*.noexiste; do echo \"$f\"; done; echo fin'",
+          "output": "fin",
+          "explanation": {
+            "es": "Con nullglob el glob vacío desaparece y el for no entra. Sin esa opción, el for recibiría el texto literal *.noexiste.",
+            "en": "With nullglob the empty glob disappears and the for does not enter. Without that option, the for would receive the literal text *.noexiste."
+          }
+        }
+      ],
+      "practice": {
+        "title": {
+          "es": "Tres números y un archivo",
+          "en": "Three numbers and a file"
+        },
+        "goal": {
+          "es": "Recorrer una lista con for y leer dos líneas con la redirección en el done.",
+          "en": "Walk a list with for and read two lines with the redirection on done."
+        },
+        "steps": [
+          {
+            "instruction": {
+              "es": "Imprime 1, 2 y 3.",
+              "en": "Print 1, 2, and 3."
+            },
+            "command": "for n in 1 2 3; do echo \"$n\"; done",
+            "expected": {
+              "es": "Tres líneas: 1, 2 y 3.",
+              "en": "Three lines: 1, 2, and 3."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Crea un archivo de dos líneas, la segunda con espacio.",
+              "en": "Create a two-line file, the second one with a space."
+            },
+            "command": "mkdir -p ~/practica/bash && printf 'uno\\ndos con espacio\\n' > ~/practica/bash/lineas.txt",
+            "expected": {
+              "es": "El archivo tiene exactamente esas dos líneas.",
+              "en": "The file has exactly those two lines."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Léelo con el < después de done.",
+              "en": "Read it with < after done."
+            },
+            "command": "while read -r linea; do printf '<%s>\\n' \"$linea\"; done < ~/practica/bash/lineas.txt",
+            "expected": {
+              "es": "<uno> y <dos con espacio>. El comando termina solo.",
+              "en": "<uno> and <dos con espacio>. The command finishes by itself."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Mira un glob que no coincide, con nullglob.",
+              "en": "Look at a glob that matches nothing, with nullglob."
+            },
+            "command": "bash -c 'shopt -s nullglob; for f in ~/practica/bash/*.noexiste; do echo \"$f\"; done; echo fin'",
+            "expected": {
+              "es": "Solo fin. El for no recibió el texto literal del patrón.",
+              "en": "Only fin. The for did not receive the pattern's literal text."
+            }
+          }
+        ]
+      },
+      "quiz": [
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "¿Dónde va < archivo para leer línea a línea?",
+            "en": "Where does < file go to read line by line?"
+          },
+          "options": {
+            "es": [
+              "Después de done",
+              "Junto a read, dentro del while",
+              "En el shebang",
+              "En PATH"
+            ],
+            "en": [
+              "After done",
+              "Next to read, inside the while",
+              "In the shebang",
+              "In PATH"
+            ]
+          },
+          "correct": 0,
+          "explanation": {
+            "es": "done < archivo alimenta todo el bucle. En el read, cada vuelta reabre el archivo.",
+            "en": "done < file feeds the whole loop. On read, each pass reopens the file."
+          }
+        },
+        {
+          "type": "TRUE_FALSE",
+          "question": {
+            "es": "while read -r linea < archivo avanza una línea por vuelta.",
+            "en": "while read -r linea < file advances one line per pass."
+          },
+          "correct": false,
+          "explanation": {
+            "es": "Reabre el archivo y repite la primera línea. El < correcto está en el done.",
+            "en": "It reopens the file and repeats the first line. The correct < is on done."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "for f in *.log y no hay logs. Sin nullglob, el for…",
+            "en": "for f in *.log and there are no logs. Without nullglob, the for…"
+          },
+          "options": {
+            "es": [
+              "No entra nunca",
+              "Borra el directorio",
+              "Cuenta procesos",
+              "Recorre el texto literal *.log"
+            ],
+            "en": [
+              "Never enters",
+              "Deletes the directory",
+              "Counts processes",
+              "Walks the literal text *.log"
+            ]
+          },
+          "correct": 3,
+          "explanation": {
+            "es": "El patrón se queda como una palabra. shopt -s nullglob lo convierte en una lista vacía.",
+            "en": "The pattern stays as one word. shopt -s nullglob turns it into an empty list."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "¿Por qué el cuerpo usa \"$linea\" y no $linea?",
+            "en": "Why does the body use \"$line\" and not $line?"
+          },
+          "options": {
+            "es": [
+              "Para partir la línea en palabras",
+              "Para salir del bucle",
+              "Para conservar los espacios de esa línea",
+              "Para exportarla"
+            ],
+            "en": [
+              "To split the line into words",
+              "To leave the loop",
+              "To keep that line's spaces",
+              "To export it"
+            ]
+          },
+          "correct": 2,
+          "explanation": {
+            "es": "Sin comillas, una línea con espacios se convierte en varios campos.",
+            "en": "Without quotes, a line with spaces becomes several fields."
+          }
+        }
+      ]
+    },
+    "bash-functions": {
+      "gaps": {
+        "es": "Una variable asignada dentro de la función es global. El siguiente comando del script la sigue viendo.\nlocal nombre=valor la limita a la función y a las que ella llame.\nreturn 1 devuelve un código y vuelve al caller. exit 1 mata el script entero, aunque estés dentro de la función.\nEl texto de resultado se imprime y el caller lo captura con resultado=$(funcion arg). return no transporta ese texto.",
+        "en": "A variable assigned inside the function is global. The next command in the script still sees it.\nlocal name=value limits it to the function and to functions it calls.\nreturn 1 returns a status and goes back to the caller. exit 1 kills the whole script, even from inside the function.\nResult text is printed and the caller captures it with result=$(function arg). return does not carry that text."
+      },
+      "diagram": {
+        "type": "flowchart",
+        "title": {
+          "es": "Llamar una función",
+          "en": "Calling a function"
+        },
+        "nodes": [
+          {
+            "icon": "📦",
+            "label": {
+              "es": "nombre()",
+              "en": "name()"
+            },
+            "description": {
+              "es": "Define el cuerpo. Todavía no corre",
+              "en": "Defines the body. It does not run yet"
+            }
+          },
+          {
+            "icon": "📞",
+            "label": {
+              "es": "nombre arg",
+              "en": "name arg"
+            },
+            "description": {
+              "es": "Dentro, $1 es arg, no el del script",
+              "en": "Inside, $1 is arg, not the script's"
+            }
+          },
+          {
+            "icon": "🔒",
+            "label": {
+              "es": "local",
+              "en": "local"
+            },
+            "description": {
+              "es": "La variable no se escapa",
+              "en": "The variable does not escape"
+            }
+          },
+          {
+            "icon": "↩️",
+            "label": {
+              "es": "return",
+              "en": "return"
+            },
+            "description": {
+              "es": "Un código. El texto sale por echo",
+              "en": "A status. Text goes out through echo"
+            }
+          }
+        ]
+      },
+      "terminal": [
+        {
+          "command": "saluda() { echo \"hola $1\"; }; saluda ana",
+          "output": "hola ana",
+          "explanation": {
+            "es": "La función se llama como un comando. $1 dentro de saluda es ana, aunque el script tuviera otros argumentos.",
+            "en": "The function is called like a command. $1 inside saluda is ana, even if the script had other arguments."
+          }
+        },
+        {
+          "command": "v=fuera; f() { local v=dentro; echo \"in:$v\"; }; f; echo \"out:$v\"",
+          "output": "in:dentro\nout:fuera",
+          "explanation": {
+            "es": "local ocultó v solo dentro de f. Sin local, out: también diría dentro.",
+            "en": "local hid v only inside f. Without local, out: would also say dentro."
+          }
+        },
+        {
+          "command": "existe() { [[ -f \"$1\" ]]; }; existe /etc/os-release; echo codigo:$?",
+          "output": "codigo:0",
+          "explanation": {
+            "es": "La función no imprimió el archivo. Dejó el código de [[ ]]. $? justo después lo lee. return haría lo mismo.",
+            "en": "The function did not print the file. It left the status of [[ ]]. $? right after reads it. return would do the same."
+          }
+        }
+      ],
+      "practice": {
+        "title": {
+          "es": "Una función con local y return",
+          "en": "A function with local and return"
+        },
+        "goal": {
+          "es": "Comprobar un archivo desde una función, sin pisar una variable del script y sin usar exit.",
+          "en": "Check a file from a function, without overwriting a script variable and without using exit."
+        },
+        "steps": [
+          {
+            "instruction": {
+              "es": "Escribe la función en un script.",
+              "en": "Write the function in a script."
+            },
+            "command": "mkdir -p ~/practica/bash && cat > ~/practica/bash/funcion.sh <<'EOF'\n#!/usr/bin/env bash\nv=fuera\nes_archivo() {\n  local v=\"mirando $1\"\n  [[ -f \"$1\" ]]\n  return $?\n}\nes_archivo \"$1\"\necho funcion:$?\necho fuera:$v\nEOF\nchmod u+x ~/practica/bash/funcion.sh",
+            "expected": {
+              "es": "local está dentro de la función. No hay ningún exit.",
+              "en": "local is inside the function. There is no exit."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Llámalo con un archivo real.",
+              "en": "Call it with a real file."
+            },
+            "command": "~/practica/bash/funcion.sh /etc/os-release",
+            "expected": {
+              "es": "funcion:0 y fuera:fuera. La variable local no pisó v.",
+              "en": "funcion:0 and fuera:fuera. The local variable did not overwrite v."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Llámalo con una ruta que no existe.",
+              "en": "Call it with a path that does not exist."
+            },
+            "command": "~/practica/bash/funcion.sh ~/practica/bash/no-esta",
+            "expected": {
+              "es": "funcion:1 y otra vez fuera:fuera. El script siguió: return no lo mató.",
+              "en": "funcion:1 and again fuera:fuera. The script continued: return did not kill it."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Captura texto, no el return.",
+              "en": "Capture text, not the return."
+            },
+            "command": "saluda() { echo \"hola $1\"; }; resultado=$(saluda ana); echo \"<$resultado>\"",
+            "expected": {
+              "es": "<hola ana>. El texto viajó por stdout, no por return.",
+              "en": "<hola ana>. The text traveled on stdout, not through return."
+            }
+          }
+        ]
+      },
+      "quiz": [
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "Sin local, una variable creada en la función…",
+            "en": "Without local, a variable created in the function…"
+          },
+          "options": {
+            "es": [
+              "Sigue visible en el resto del script",
+              "Desaparece al salir",
+              "Se exporta sola",
+              "Borra $1"
+            ],
+            "en": [
+              "Stays visible in the rest of the script",
+              "Disappears when you leave",
+              "Exports itself",
+              "Deletes $1"
+            ]
+          },
+          "correct": 0,
+          "explanation": {
+            "es": "En Bash el default es global. local la encierra.",
+            "en": "In Bash the default is global. local closes it in."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "exit 1 dentro de una función…",
+            "en": "exit 1 inside a function…"
+          },
+          "options": {
+            "es": [
+              "Solo vuelve al caller",
+              "Imprime el texto 1",
+              "Equivale a local",
+              "Termina el script completo"
+            ],
+            "en": [
+              "Only returns to the caller",
+              "Prints the text 1",
+              "Is the same as local",
+              "Ends the whole script"
+            ]
+          },
+          "correct": 3,
+          "explanation": {
+            "es": "Para volver al caller con un fallo se usa return 1.",
+            "en": "To go back to the caller with a failure you use return 1."
+          }
+        },
+        {
+          "type": "TRUE_FALSE",
+          "question": {
+            "es": "return \"hola\" entrega el texto hola al caller.",
+            "en": "return \"hola\" hands the text hola to the caller."
+          },
+          "correct": false,
+          "explanation": {
+            "es": "return solo acepta un código. El texto se imprime y se captura con $( ).",
+            "en": "return only accepts a status. Text is printed and captured with $( )."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "Llamas existe /etc/os-release. Dentro de la función, $1 es…",
+            "en": "You call existe /etc/os-release. Inside the function, $1 is…"
+          },
+          "options": {
+            "es": [
+              "El nombre del script",
+              "$#",
+              "/etc/os-release",
+              "El código de salida"
+            ],
+            "en": [
+              "The script name",
+              "$#",
+              "/etc/os-release",
+              "The exit status"
+            ]
+          },
+          "correct": 2,
+          "explanation": {
+            "es": "Los argumentos de la llamada tapan a los del script mientras la función corre.",
+            "en": "The call's arguments cover the script's while the function runs."
+          }
+        }
+      ]
+    },
+    "bash-arrays": {
+      "gaps": {
+        "es": "Un array indexado empieza en 0. ${#arr[@]} es la cantidad, no el último índice.\nSin comillas, ${arr[@]} se parte otra vez. La forma de recorrerlo es for x in \"${arr[@]}\".\ndeclare -A mapa crea un array asociativo: mapa[ana]=1 y se lee con ${mapa[ana]}.\nLos asociativos no se heredan en un script con sh. Hace falta bash y declare -A antes de usarlos.",
+        "en": "An indexed array starts at 0. ${#arr[@]} is the count, not the last index.\nWithout quotes, ${arr[@]} splits again. The way to walk it is for x in \"${arr[@]}\".\ndeclare -A map creates an associative array: map[ana]=1 and you read it with ${map[ana]}.\nAssociative arrays are not inherited by a script under sh. You need bash and declare -A before using them."
+      },
+      "diagram": {
+        "type": "comparison",
+        "title": {
+          "es": "Lista citada y lista partida",
+          "en": "Quoted list and split list"
+        },
+        "nodes": [
+          {
+            "icon": "0️⃣",
+            "label": {
+              "es": "${arr[0]}",
+              "en": "${arr[0]}"
+            },
+            "description": {
+              "es": "El primer elemento",
+              "en": "The first element"
+            }
+          },
+          {
+            "icon": "📋",
+            "label": {
+              "es": "\"${arr[@]}\"",
+              "en": "\"${arr[@]}\""
+            },
+            "description": {
+              "es": "Cada elemento, aunque tenga espacios",
+              "en": "Each element, even with spaces"
+            }
+          },
+          {
+            "icon": "✂️",
+            "label": {
+              "es": "${arr[@]}",
+              "en": "${arr[@]}"
+            },
+            "description": {
+              "es": "Sin comillas se vuelve a partir",
+              "en": "Without quotes it splits again"
+            }
+          },
+          {
+            "icon": "#️⃣",
+            "label": {
+              "es": "${#arr[@]}",
+              "en": "${#arr[@]}"
+            },
+            "description": {
+              "es": "Cuántos elementos hay",
+              "en": "How many elements there are"
+            }
+          }
+        ]
+      },
+      "terminal": [
+        {
+          "command": "arr=(a b \"c d\"); echo \"primero:${arr[0]}\"; echo \"cantidad:${#arr[@]}\"",
+          "output": "primero:a\ncantidad:3",
+          "explanation": {
+            "es": "Hay tres elementos, no cuatro. \"c d\" entró como uno solo gracias a las comillas del paréntesis.",
+            "en": "There are three elements, not four. \"c d\" went in as one item because of the quotes in the parentheses."
+          }
+        },
+        {
+          "command": "arr=(a b \"c d\"); for x in \"${arr[@]}\"; do printf '<%s>\\n' \"$x\"; done",
+          "output": "<a>\n<b>\n<c d>",
+          "explanation": {
+            "es": "Las comillas de \"${arr[@]}\" conservaron el espacio de c d. Sin ellas, c y d saldrían en líneas distintas.",
+            "en": "The quotes on \"${arr[@]}\" kept the space in c d. Without them, c and d would come out on separate lines."
+          }
+        },
+        {
+          "command": "declare -A mapa=([ana]=1 [luis]=2); echo \"${mapa[ana]}\"",
+          "output": "1",
+          "explanation": {
+            "es": "La clave es ana, no un número. declare -A tiene que ir antes de asignar. Esto ya no es el array de índices.",
+            "en": "The key is ana, not a number. declare -A has to come before the assignment. This is no longer the indexed array."
+          }
+        }
+      ],
+      "practice": {
+        "title": {
+          "es": "Tres palabras y una con espacio",
+          "en": "Three words and one with a space"
+        },
+        "goal": {
+          "es": "Crear un array, imprimir el primero y la cantidad, y recorrerlo sin partir el elemento que tiene espacio.",
+          "en": "Create an array, print the first item and the count, and walk it without splitting the element that has a space."
+        },
+        "steps": [
+          {
+            "instruction": {
+              "es": "Crea el array.",
+              "en": "Create the array."
+            },
+            "command": "arr=(a b \"c d\"); echo \"primero:${arr[0]}\"; echo \"cantidad:${#arr[@]}\"",
+            "expected": {
+              "es": "primero:a y cantidad:3.",
+              "en": "primero:a and cantidad:3."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Recórrelo con comillas.",
+              "en": "Walk it with quotes."
+            },
+            "command": "for x in \"${arr[@]}\"; do printf '<%s>\\n' \"$x\"; done",
+            "expected": {
+              "es": "Tres líneas: <a>, <b> y <c d>.",
+              "en": "Three lines: <a>, <b>, and <c d>."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Quita las comillas del array para ver el corte.",
+              "en": "Remove the quotes around the array to see the split."
+            },
+            "command": "for x in ${arr[@]}; do printf '<%s>\\n' \"$x\"; done",
+            "expected": {
+              "es": "Cuatro líneas: <a>, <b>, <c> y <d>.",
+              "en": "Four lines: <a>, <b>, <c>, and <d>."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Prueba una clave con nombre.",
+              "en": "Try a named key."
+            },
+            "command": "declare -A mapa=([ana]=1 [luis]=2); echo \"${mapa[ana]}\"",
+            "expected": {
+              "es": "1. Si declare -A falla, ese bash no está en modo bash.",
+              "en": "1. If declare -A fails, that bash is not running as bash."
+            }
+          }
+        ]
+      },
+      "quiz": [
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "${#arr[@]} con tres elementos vale…",
+            "en": "${#arr[@]} with three elements equals…"
+          },
+          "options": {
+            "es": [
+              "3, la cantidad",
+              "2, el último índice",
+              "0",
+              "$#"
+            ],
+            "en": [
+              "3, the count",
+              "2, the last index",
+              "0",
+              "$#"
+            ]
+          },
+          "correct": 0,
+          "explanation": {
+            "es": "El # delante del nombre cuenta. El último índice sería 2, y se lee de otra forma.",
+            "en": "The # before the name counts. The last index would be 2, and you read it another way."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "for x in ${arr[@]} con un elemento \"c d\" produce…",
+            "en": "for x in ${arr[@]} with an element \"c d\" produces…"
+          },
+          "options": {
+            "es": [
+              "Un solo elemento c d",
+              "Un error de declare",
+              "El índice 0 nada más",
+              "Dos palabras, c y d"
+            ],
+            "en": [
+              "A single element c d",
+              "A declare error",
+              "Only index 0",
+              "Two words, c and d"
+            ]
+          },
+          "correct": 3,
+          "explanation": {
+            "es": "Faltan las comillas. \"${arr[@]}\" es el que no parte.",
+            "en": "The quotes are missing. \"${arr[@]}\" is the form that does not split."
+          }
+        },
+        {
+          "type": "TRUE_FALSE",
+          "question": {
+            "es": "declare -A crea un array cuyas claves pueden ser palabras.",
+            "en": "declare -A creates an array whose keys can be words."
+          },
+          "correct": true,
+          "explanation": {
+            "es": "Es el array asociativo. El indexado de arr=(a b) sigue usando números desde 0.",
+            "en": "That is the associative array. The indexed arr=(a b) still uses numbers from 0."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "¿Qué expresión es el primer elemento?",
+            "en": "Which expression is the first element?"
+          },
+          "options": {
+            "es": [
+              "${arr[1]}",
+              "${#arr[@]}",
+              "${arr[0]}",
+              "$*"
+            ],
+            "en": [
+              "${arr[1]}",
+              "${#arr[@]}",
+              "${arr[0]}",
+              "$*"
+            ]
+          },
+          "correct": 2,
+          "explanation": {
+            "es": "El índice inicial es 0. ${arr[1]} es el segundo.",
+            "en": "The starting index is 0. ${arr[1]} is the second."
+          }
+        }
+      ]
+    },
+    "bash-text": {
+      "fixes": {
+        "concept": {
+          "es": "Puedes llamar grep desde el script. ${var/viejo/nuevo} sustituye la primera aparición; ${var//viejo/nuevo} sustituye todas. ${var##*/} deja solo el nombre de archivo de una ruta. sed 's/a/b/' cambia la primera coincidencia de cada línea. sed 's/a/b/g' cambia todas las de esa línea.",
+          "en": "You can call grep from the script. ${var/old/new} replaces the first occurrence; ${var//old/new} replaces all of them. ${var##*/} keeps only the filename of a path. sed 's/a/b/' changes the first match on each line. sed 's/a/b/g' changes every match on that line."
+        }
+      },
+      "gaps": {
+        "es": "Cuando el dato son columnas separadas por espacios, awk '{print $1}' imprime la primera.\nawk cuenta desde 1. El array de Bash cuenta desde 0. No son el mismo índice.\ngrep -c cuenta coincidencias y, si no hay ninguna, devuelve 1. Con set -e el script se corta.\nSi cero coincidencias es un resultado válido, usa grep -c ... || true, o guarda el código antes de seguir.",
+        "en": "When the data is columns separated by spaces, awk '{print $1}' prints the first one.\nawk counts from 1. A Bash array counts from 0. They are not the same index.\ngrep -c counts matches and, if there are none, returns 1. With set -e the script stops.\nIf zero matches is a valid result, use grep -c ... || true, or save the status before continuing."
+      },
+      "diagram": {
+        "type": "flowchart",
+        "title": {
+          "es": "De una ruta a un conteo",
+          "en": "From a path to a count"
+        },
+        "nodes": [
+          {
+            "icon": "📁",
+            "label": {
+              "es": "${ruta##*/}",
+              "en": "${path##*/}"
+            },
+            "description": {
+              "es": "Quita el directorio",
+              "en": "Strips the directory"
+            }
+          },
+          {
+            "icon": "🔎",
+            "label": {
+              "es": "grep -c",
+              "en": "grep -c"
+            },
+            "description": {
+              "es": "Cuenta líneas. 1 si no hay ninguna",
+              "en": "Counts lines. 1 if there are none"
+            }
+          },
+          {
+            "icon": "✏️",
+            "label": {
+              "es": "sed s///g",
+              "en": "sed s///g"
+            },
+            "description": {
+              "es": "Cambia todas las coincidencias de la línea",
+              "en": "Changes every match on the line"
+            }
+          },
+          {
+            "icon": "📊",
+            "label": {
+              "es": "awk '{print $1}'",
+              "en": "awk '{print $1}'"
+            },
+            "description": {
+              "es": "La primera columna, contando desde 1",
+              "en": "The first column, counting from 1"
+            }
+          }
+        ]
+      },
+      "terminal": [
+        {
+          "command": "ruta=/var/log/syslog; echo \"${ruta##*/}\"",
+          "output": "syslog",
+          "explanation": {
+            "es": "## quita el prefijo más largo que coincide con */. Quedó el nombre, no el directorio.",
+            "en": "## removes the longest prefix that matches */. What remained is the name, not the directory."
+          }
+        },
+        {
+          "command": "printf 'a a\\n' | sed 's/a/b/'; printf 'a a\\n' | sed 's/a/b/g'",
+          "output": "b a\nb b",
+          "explanation": {
+            "es": "Sin g solo cambió la primera a de la línea. Con g cambiaron las dos.",
+            "en": "Without g only the first a on the line changed. With g both changed."
+          }
+        },
+        {
+          "command": "printf 'uno 10\\ndos 20\\n' | awk '{print $1}'",
+          "output": "uno\ndos",
+          "explanation": {
+            "es": "$1 de awk es la primera columna. No es el $1 de los argumentos del script.",
+            "en": "awk's $1 is the first column. It is not the script's argument $1."
+          }
+        }
+      ],
+      "practice": {
+        "title": {
+          "es": "Nombre, sed y un conteo",
+          "en": "A name, sed, and a count"
+        },
+        "goal": {
+          "es": "Sacar el archivo de una ruta, cambiar texto con y sin g, y contar errores sin dejar que grep corte el script.",
+          "en": "Take the filename out of a path, change text with and without g, and count errors without letting grep stop the script."
+        },
+        "steps": [
+          {
+            "instruction": {
+              "es": "Quédate con el nombre de una ruta.",
+              "en": "Keep only the filename of a path."
+            },
+            "command": "ruta=/var/log/syslog; echo \"${ruta##*/}\"",
+            "expected": {
+              "es": "syslog.",
+              "en": "syslog."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Compara sed sin g y con g.",
+              "en": "Compare sed without g and with g."
+            },
+            "command": "printf 'a a\\n' | sed 's/a/b/'; printf 'a a\\n' | sed 's/a/b/g'",
+            "expected": {
+              "es": "Primero b a. Después b b.",
+              "en": "First b a. Then b b."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Cuenta líneas ERROR en un archivo de práctica.",
+              "en": "Count ERROR lines in a practice file."
+            },
+            "command": "mkdir -p ~/practica/bash && printf 'ok\\nERROR uno\\nERROR dos\\n' > ~/practica/bash/app.log && grep -c ERROR ~/practica/bash/app.log",
+            "expected": {
+              "es": "2. El código de grep es 0 porque hubo coincidencias.",
+              "en": "2. grep's status is 0 because there were matches."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Cuenta una palabra que no está, sin abortar por el código 1.",
+              "en": "Count a word that is not there, without aborting on status 1."
+            },
+            "command": "grep -c FALTA ~/practica/bash/app.log || true; echo codigo:$?",
+            "expected": {
+              "es": "0 y después codigo:0. Sin || true, grep habría terminado en 1.",
+              "en": "0 and then codigo:0. Without || true, grep would have ended in 1."
+            }
+          }
+        ]
+      },
+      "quiz": [
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "sed 's/a/b/' sobre la línea a a deja…",
+            "en": "sed 's/a/b/' on the line a a leaves…"
+          },
+          "options": {
+            "es": [
+              "b b",
+              "b a",
+              "a a",
+              "a b"
+            ],
+            "en": [
+              "b b",
+              "b a",
+              "a a",
+              "a b"
+            ]
+          },
+          "correct": 1,
+          "explanation": {
+            "es": "Sin g es la primera coincidencia de la línea. g cambia el resto.",
+            "en": "Without g it is the first match on the line. g changes the rest."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "awk '{print $1}' imprime…",
+            "en": "awk '{print $1}' prints…"
+          },
+          "options": {
+            "es": [
+              "El primer argumento del script",
+              "La primera columna de cada línea",
+              "El nombre del archivo",
+              "El código de grep"
+            ],
+            "en": [
+              "The script's first argument",
+              "The first column of each line",
+              "The filename",
+              "grep's status"
+            ]
+          },
+          "correct": 1,
+          "explanation": {
+            "es": "En awk los campos empiezan en 1. No es el array de Bash.",
+            "en": "In awk the fields start at 1. It is not the Bash array."
+          }
+        },
+        {
+          "type": "TRUE_FALSE",
+          "question": {
+            "es": "grep -c sin coincidencias devuelve 0.",
+            "en": "grep -c with no matches returns 0."
+          },
+          "correct": false,
+          "explanation": {
+            "es": "Imprime 0 y el código es 1. Con set -e eso termina el script.",
+            "en": "It prints 0 and the status is 1. With set -e that ends the script."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "¿Qué expansión deja solo syslog de /var/log/syslog?",
+            "en": "Which expansion leaves only syslog from /var/log/syslog?"
+          },
+          "options": {
+            "es": [
+              "${ruta##*/}",
+              "${ruta/log/}",
+              "$(pwd)",
+              "$#"
+            ],
+            "en": [
+              "${path##*/}",
+              "${path/log/}",
+              "$(pwd)",
+              "$#"
+            ]
+          },
+          "correct": 0,
+          "explanation": {
+            "es": "##*/ quita el prefijo más largo hasta la última barra.",
+            "en": "##*/ removes the longest prefix up to the last slash."
+          }
+        }
+      ]
+    },
+    "bash-io": {
+      "gaps": {
+        "es": "> archivo crea o vacía el destino. >> agrega al final.\nUn pipe lleva solo stdout. stderr sigue en la terminal, igual que con >.\nPara juntar los dos en un archivo: comando > log 2>&1. El orden importa: 2>&1 tiene que ir después del >.\nUn heredoc es cat <<'EOF' ... EOF. Con las comillas en EOF no se expanden variables. Sin comillas, $HOME sí se sustituye.",
+        "en": "> file creates or empties the destination. >> appends at the end.\nA pipe carries only stdout. stderr stays on the terminal, the same as with >.\nTo join both into a file: command > log 2>&1. The order matters: 2>&1 has to come after the >.\nA heredoc is cat <<'EOF' ... EOF. With quotes on EOF, variables are not expanded. Without quotes, $HOME is substituted."
+      },
+      "diagram": {
+        "type": "flowchart",
+        "title": {
+          "es": "A dónde va cada salida",
+          "en": "Where each output goes"
+        },
+        "nodes": [
+          {
+            "icon": "1️⃣",
+            "label": {
+              "es": "stdout",
+              "en": "stdout"
+            },
+            "description": {
+              "es": "echo normal y el lado izquierdo de un pipe",
+              "en": "A normal echo and the left side of a pipe"
+            }
+          },
+          {
+            "icon": "2️⃣",
+            "label": {
+              "es": "stderr",
+              "en": "stderr"
+            },
+            "description": {
+              "es": "echo ... >&2 y los avisos",
+              "en": "echo ... >&2 and the warnings"
+            }
+          },
+          {
+            "icon": "📄",
+            "label": {
+              "es": "> o >>",
+              "en": "> or >>"
+            },
+            "description": {
+              "es": "Solo el descriptor 1, salvo que redirijas el 2",
+              "en": "Only descriptor 1, unless you redirect 2"
+            }
+          },
+          {
+            "icon": "📜",
+            "label": {
+              "es": "Heredoc",
+              "en": "Heredoc"
+            },
+            "description": {
+              "es": "Un bloque de texto como stdin",
+              "en": "A block of text as stdin"
+            }
+          }
+        ]
+      },
+      "terminal": [
+        {
+          "command": "~/practica/bash/avisa.sh > ~/practica/bash/salida.txt",
+          "output": "aviso",
+          "explanation": {
+            "es": "aviso se quedó en la pantalla porque iba a stderr. salida.txt solo contiene la palabra datos.",
+            "en": "aviso stayed on the screen because it went to stderr. salida.txt contains only the word datos."
+          }
+        },
+        {
+          "command": "cat ~/practica/bash/salida.txt",
+          "output": "datos",
+          "explanation": {
+            "es": "> vació el archivo y escribió stdout. Un segundo > lo volvería a vaciar. >> habría agregado otra línea.",
+            "en": "> emptied the file and wrote stdout. A second > would empty it again. >> would have added another line."
+          }
+        },
+        {
+          "command": "cat <<'EOF'\nlinea\n$HOME\nEOF",
+          "output": "linea\n$HOME",
+          "explanation": {
+            "es": "Las comillas de 'EOF' dejaron $HOME literal. Sin comillas, esa línea sería /home/ana.",
+            "en": "The quotes on 'EOF' left $HOME literal. Without quotes, that line would be /home/ana."
+          }
+        }
+      ],
+      "practice": {
+        "title": {
+          "es": "Separa datos y avisos",
+          "en": "Separate data and warnings"
+        },
+        "goal": {
+          "es": "Mandar un resultado a un archivo, dejar el aviso en la terminal y probar un heredoc literal.",
+          "en": "Send a result to a file, leave the warning on the terminal, and try a literal heredoc."
+        },
+        "steps": [
+          {
+            "instruction": {
+              "es": "Escribe un script con las dos salidas.",
+              "en": "Write a script with both outputs."
+            },
+            "command": "mkdir -p ~/practica/bash && cat > ~/practica/bash/avisa.sh <<'EOF'\n#!/usr/bin/env bash\necho datos\necho aviso >&2\nEOF\nchmod u+x ~/practica/bash/avisa.sh",
+            "expected": {
+              "es": "El aviso usa >&2.",
+              "en": "The warning uses >&2."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Redirige solo stdout.",
+              "en": "Redirect only stdout."
+            },
+            "command": "~/practica/bash/avisa.sh > ~/practica/bash/salida.txt",
+            "expected": {
+              "es": "En pantalla queda aviso. El archivo todavía no se ha leído.",
+              "en": "aviso remains on the screen. The file has not been read yet."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Lee el archivo y agrega otra línea con >>.",
+              "en": "Read the file and add another line with >>."
+            },
+            "command": "cat ~/practica/bash/salida.txt && echo extra >> ~/practica/bash/salida.txt && cat ~/practica/bash/salida.txt",
+            "expected": {
+              "es": "Primero datos. Después datos y extra. El aviso no está en el archivo.",
+              "en": "First datos. Then datos and extra. The warning is not in the file."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Prueba un heredoc que no expande.",
+              "en": "Try a heredoc that does not expand."
+            },
+            "command": "cat <<'EOF'\nlinea\n$HOME\nEOF",
+            "expected": {
+              "es": "La segunda línea es el texto $HOME, no tu directorio.",
+              "en": "The second line is the text $HOME, not your directory."
+            }
+          }
+        ]
+      },
+      "quiz": [
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "script > salida.txt deja en pantalla…",
+            "en": "script > salida.txt leaves on the screen…"
+          },
+          "options": {
+            "es": [
+              "solo stderr",
+              "stdout y stderr",
+              "nada, los dos van al archivo",
+              "solo el código de salida"
+            ],
+            "en": [
+              "only stderr",
+              "stdout and stderr",
+              "nothing, both go to the file",
+              "only the exit status"
+            ]
+          },
+          "correct": 0,
+          "explanation": {
+            "es": "> afecta al descriptor 1. El 2 sigue en la terminal.",
+            "en": "> affects descriptor 1. 2 stays on the terminal."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "¿Qué operador agrega sin vaciar el archivo?",
+            "en": "Which operator appends without emptying the file?"
+          },
+          "options": {
+            "es": [
+              ">",
+              "2>",
+              "|",
+              ">>"
+            ],
+            "en": [
+              ">",
+              "2>",
+              "|",
+              ">>"
+            ]
+          },
+          "correct": 3,
+          "explanation": {
+            "es": ">> escribe al final. > trunca el archivo a cero antes de escribir.",
+            "en": ">> writes at the end. > truncates the file to zero before writing."
+          }
+        },
+        {
+          "type": "TRUE_FALSE",
+          "question": {
+            "es": "Un pipe manda stderr al siguiente comando.",
+            "en": "A pipe sends stderr to the next command."
+          },
+          "correct": false,
+          "explanation": {
+            "es": "El pipe une stdout con el stdin del siguiente. stderr no entra, salvo que lo juntes con 2>&1.",
+            "en": "The pipe joins stdout to the next command's stdin. stderr does not enter, unless you join it with 2>&1."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "cat <<'EOF' deja $HOME …",
+            "en": "cat <<'EOF' leaves $HOME …"
+          },
+          "options": {
+            "es": [
+              "Expandido a tu directorio",
+              "En stderr",
+              "Literal, porque EOF va citado",
+              "Como un array"
+            ],
+            "en": [
+              "Expanded to your directory",
+              "On stderr",
+              "Literal, because EOF is quoted",
+              "As an array"
+            ]
+          },
+          "correct": 2,
+          "explanation": {
+            "es": "Las comillas en el delimitador apagan la expansión. Sin ellas, $HOME se sustituye.",
+            "en": "Quotes on the delimiter turn expansion off. Without them, $HOME is substituted."
+          }
+        }
+      ]
+    },
+    "cron": {
+      "gaps": {
+        "es": "Los cinco campos son minuto, hora, día del mes, mes y día de la semana. El comando va al final.\nEl día de la semana va de 0 a 7: 0 y 7 son domingo, 1 es lunes.\nSi no hay crontab, crontab -l dice no crontab for tu-usuario y termina en código 1.\nSin un MTA, Ubuntu no envía el correo: anota la salida en un log con >> archivo 2>&1. Un read dentro del script se queda esperando, porque cron no tiene terminal.",
+        "en": "The five fields are minute, hour, day of month, month, and day of week. The command goes at the end.\nThe day of week runs from 0 to 7: 0 and 7 are Sunday, 1 is Monday.\nIf there is no crontab, crontab -l says no crontab for your-user and exits with status 1.\nWithout an MTA, Ubuntu does not send the mail: write the output to a log with >> file 2>&1. A read inside the script waits forever, because cron has no terminal."
+      },
+      "diagram": {
+        "type": "comparison",
+        "title": {
+          "es": "Cuatro horarios",
+          "en": "Four schedules"
+        },
+        "nodes": [
+          {
+            "icon": "🕛",
+            "label": {
+              "es": "0 3 * * *",
+              "en": "0 3 * * *"
+            },
+            "description": {
+              "es": "Todos los días a las 03:00",
+              "en": "Every day at 03:00"
+            }
+          },
+          {
+            "icon": "🕒",
+            "label": {
+              "es": "15 3 * * *",
+              "en": "15 3 * * *"
+            },
+            "description": {
+              "es": "Todos los días a las 03:15",
+              "en": "Every day at 03:15"
+            }
+          },
+          {
+            "icon": "🔁",
+            "label": {
+              "es": "*/15 * * * *",
+              "en": "*/15 * * * *"
+            },
+            "description": {
+              "es": "Cada 15 minutos",
+              "en": "Every 15 minutes"
+            }
+          },
+          {
+            "icon": "📅",
+            "label": {
+              "es": "0 9 * * 1",
+              "en": "0 9 * * 1"
+            },
+            "description": {
+              "es": "Los lunes a las 09:00",
+              "en": "Mondays at 09:00"
+            }
+          }
+        ]
+      },
+      "terminal": [
+        {
+          "command": "crontab -l",
+          "output": "no crontab for ana",
+          "explanation": {
+            "es": "No es un error de sintaxis: esa cuenta todavía no tiene tabla. El código de salida es 1.",
+            "en": "It is not a syntax error: that account does not have a table yet. The exit status is 1."
+          }
+        },
+        {
+          "command": "cat ~/practica/bash/mi-cron.txt",
+          "output": "15 3 * * * /home/ana/practica/bash/backup.sh >> /home/ana/practica/bash/backup.log 2>&1",
+          "explanation": {
+            "es": "Minuto 15, hora 3, y el resto en asterisco: todos los días a las 03:15. La ruta es absoluta y el log junta stdout y stderr.",
+            "en": "Minute 15, hour 3, and the rest asterisks: every day at 03:15. The path is absolute and the log joins stdout and stderr."
+          }
+        },
+        {
+          "command": "~/practica/bash/backup.sh",
+          "output": "backup ok",
+          "explanation": {
+            "es": "Correrlo a mano prueba el script antes de instalar la línea. cron no va a mostrar este texto: hay que buscarlo en el log.",
+            "en": "Running it by hand tests the script before you install the line. cron will not show this text: you have to look for it in the log."
+          }
+        }
+      ],
+      "practice": {
+        "title": {
+          "es": "Una línea de cron, sin instalarla",
+          "en": "A cron line, without installing it"
+        },
+        "goal": {
+          "es": "Escribir un script con ruta absoluta y una línea de las 03:15 que guarde el log, sin tocar la tabla real.",
+          "en": "Write a script with an absolute path and a 03:15 line that saves the log, without touching the real table."
+        },
+        "steps": [
+          {
+            "instruction": {
+              "es": "Crea el script de backup de práctica.",
+              "en": "Create the practice backup script."
+            },
+            "command": "mkdir -p ~/practica/bash && cat > ~/practica/bash/backup.sh <<'EOF'\n#!/usr/bin/env bash\necho \"backup ok\"\nEOF\nchmod u+x ~/practica/bash/backup.sh",
+            "expected": {
+              "es": "El script no llama a read. Imprime una línea.",
+              "en": "The script does not call read. It prints one line."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Pruébalo a mano.",
+              "en": "Test it by hand."
+            },
+            "command": "~/practica/bash/backup.sh",
+            "expected": {
+              "es": "backup ok.",
+              "en": "backup ok."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Escribe la línea con la ruta absoluta de tu home.",
+              "en": "Write the line with your home's absolute path."
+            },
+            "command": "printf '15 3 * * * %s/practica/bash/backup.sh >> %s/practica/bash/backup.log 2>&1\\n' \"$HOME\" \"$HOME\" > ~/practica/bash/mi-cron.txt && cat ~/practica/bash/mi-cron.txt",
+            "expected": {
+              "es": "Una línea que empieza por 15 3 * * * y contiene /home/.../backup.sh y 2>&1.",
+              "en": "One line that starts with 15 3 * * * and contains /home/.../backup.sh and 2>&1."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Si crontab existe, míralo sin editarlo. Si no, el paquete se llama cron.",
+              "en": "If crontab exists, look at it without editing it. If not, the package is named cron."
+            },
+            "command": "command -v crontab >/dev/null && crontab -l || echo \"sin crontab instalado\"",
+            "expected": {
+              "es": "La tabla actual, no crontab for tu usuario, o sin crontab instalado. Tu archivo mi-cron.txt no se instaló.",
+              "en": "The current table, no crontab for your user, or sin crontab instalado. Your mi-cron.txt file was not installed."
+            }
+          }
+        ]
+      },
+      "quiz": [
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "15 3 * * * corre…",
+            "en": "15 3 * * * runs…"
+          },
+          "options": {
+            "es": [
+              "El día 15 a las 03:00",
+              "Todos los días a las 03:15",
+              "Cada 15 horas",
+              "Solo los domingos"
+            ],
+            "en": [
+              "On the 15th at 03:00",
+              "Every day at 03:15",
+              "Every 15 hours",
+              "Only on Sundays"
+            ]
+          },
+          "correct": 1,
+          "explanation": {
+            "es": "El primer campo es el minuto. El segundo es la hora. Los asteriscos no limitan el día.",
+            "en": "The first field is the minute. The second is the hour. The asterisks do not limit the day."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "En el quinto campo, 1 significa…",
+            "en": "In the fifth field, 1 means…"
+          },
+          "options": {
+            "es": [
+              "Domingo",
+              "Lunes",
+              "El día 1 del mes",
+              "Enero"
+            ],
+            "en": [
+              "Sunday",
+              "Monday",
+              "The 1st of the month",
+              "January"
+            ]
+          },
+          "correct": 1,
+          "explanation": {
+            "es": "0 y 7 son domingo. El día del mes es el tercer campo, no el quinto.",
+            "en": "0 and 7 are Sunday. The day of the month is the third field, not the fifth."
+          }
+        },
+        {
+          "type": "TRUE_FALSE",
+          "question": {
+            "es": "crontab -l, si no hay tabla, imprime no crontab for tu usuario.",
+            "en": "crontab -l, when there is no table, prints no crontab for your user."
+          },
+          "correct": true,
+          "explanation": {
+            "es": "Es el texto normal y el código es 1. No significa que cron esté mal escrito.",
+            "en": "It is the normal text and the status is 1. It does not mean cron is spelled wrong."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "¿Por qué la línea usa la ruta absoluta del script?",
+            "en": "Why does the line use the script's absolute path?"
+          },
+          "options": {
+            "es": [
+              "Porque cron tiene un PATH corto",
+              "Porque el shebang no existe",
+              "Porque >> no funciona con rutas",
+              "Porque el minuto no puede ser 0"
+            ],
+            "en": [
+              "Because cron has a short PATH",
+              "Because the shebang does not exist",
+              "Because >> does not work with paths",
+              "Because the minute cannot be 0"
+            ]
+          },
+          "correct": 0,
+          "explanation": {
+            "es": "cron no hereda el PATH de tu terminal. Un comando pelado puede no encontrarse.",
+            "en": "cron does not inherit your terminal's PATH. A bare command may not be found."
+          }
+        }
+      ]
+    },
+    "bash-debugging": {
+      "fixes": {
+        "concept": {
+          "es": "set -e sale si un comando falla, salvo cuando ese comando está en el test de un if o de un while. set -u sale si expandes una variable que no existe. Una variable definida y vacía no dispara -u. set -o pipefail hace que el código del pipe sea el del último comando que falló, no el de la última etapa si esa tuvo éxito. bash -x imprime cada línea ya expandida. Comillas en toda expansión.",
+          "en": "set -e exits if a command fails, except when that command is the test of an if or a while. set -u exits if you expand a variable that does not exist. A variable that is set and empty does not trip -u. set -o pipefail makes the pipe's status the status of the last command that failed, not of the last stage if that one succeeded. bash -x prints each line after expansion. Quote every expansion."
+        },
+        "practice": {
+          "es": "1. Corre un script con bash -x.\n2. Añade set -euo pipefail bajo el shebang.\n3. Expande una variable que no existe, por ejemplo echo \"$noexiste\". -u la detiene. Una variable definida como vacía (v=\"\") no dispara -u.",
+          "en": "1. Run a script with bash -x.\n2. Add set -euo pipefail under the shebang.\n3. Expand a variable that does not exist, for example echo \"$noexiste\". -u stops it. A variable set to empty (v=\"\") does not trip -u."
+        }
+      },
+      "diagram": {
+        "type": "comparison",
+        "title": {
+          "es": "Tres interruptores",
+          "en": "Three switches"
+        },
+        "nodes": [
+          {
+            "icon": "🛑",
+            "label": {
+              "es": "set -e",
+              "en": "set -e"
+            },
+            "description": {
+              "es": "Un comando con código distinto de 0 corta",
+              "en": "A command with a non-zero status stops"
+            }
+          },
+          {
+            "icon": "❓",
+            "label": {
+              "es": "set -u",
+              "en": "set -u"
+            },
+            "description": {
+              "es": "Una variable inexistente es un error",
+              "en": "A missing variable is an error"
+            }
+          },
+          {
+            "icon": "🔗",
+            "label": {
+              "es": "pipefail",
+              "en": "pipefail"
+            },
+            "description": {
+              "es": "El pipe no esconde un fallo del medio",
+              "en": "The pipe does not hide a failure in the middle"
+            }
+          },
+          {
+            "icon": "🔍",
+            "label": {
+              "es": "bash -x",
+              "en": "bash -x"
+            },
+            "description": {
+              "es": "Muestra la línea con los valores ya puestos",
+              "en": "Shows the line with the values already filled in"
+            }
+          }
+        ]
+      },
+      "terminal": [
+        {
+          "command": "bash -x ~/practica/bash/hola.sh",
+          "output": "+ echo hola\nhola\n+ pwd\n/home/ana",
+          "explanation": {
+            "es": "Las líneas con + son el rastreo, por stderr. Debajo está la salida real del comando. Ahí ves el valor ya expandido.",
+            "en": "The lines with + are the trace, on stderr. Under them is the command's real output. There you see the value already expanded."
+          }
+        },
+        {
+          "command": "bash -c 'set -u; echo \"$noexiste\"'",
+          "output": "bash: line 1: noexiste: unbound variable",
+          "explanation": {
+            "es": "noexiste no estaba definida. El script se detiene. Si hubieras hecho noexiste=\"\", esta línea no aparecería.",
+            "en": "noexiste was not set. The script stops. If you had done noexiste=\"\", this line would not appear."
+          }
+        },
+        {
+          "command": "bash -c 'set -o pipefail; false | true'; echo pipefail:$?; bash -c 'false | true'; echo sin:$?",
+          "output": "pipefail:1\nsin:0",
+          "explanation": {
+            "es": "Sin pipefail, el 0 es el de true, el último. Con pipefail, el 1 es el de false, que falló antes.",
+            "en": "Without pipefail, the 0 belongs to true, the last one. With pipefail, the 1 belongs to false, which failed earlier."
+          }
+        }
+      ],
+      "practice": {
+        "title": {
+          "es": "Rastrea y distingue vacía de inexistente",
+          "en": "Trace, and tell empty apart from unset"
+        },
+        "goal": {
+          "es": "Ver bash -x, comprobar que set -u no corta una variable vacía y sí corta una que no existe.",
+          "en": "See bash -x, check that set -u does not stop an empty variable, and that it does stop one that does not exist."
+        },
+        "steps": [
+          {
+            "instruction": {
+              "es": "Asegura un script corto y míralo con -x.",
+              "en": "Make sure a short script exists and watch it with -x."
+            },
+            "command": "mkdir -p ~/practica/bash && printf '#!/usr/bin/env bash\\necho hola\\n' > ~/practica/bash/hola.sh && bash -x ~/practica/bash/hola.sh",
+            "expected": {
+              "es": "Una línea + echo hola y después hola.",
+              "en": "A line + echo hola and then hola."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Agrega los interruptores bajo el shebang.",
+              "en": "Add the switches under the shebang."
+            },
+            "command": "cat > ~/practica/bash/estricto.sh <<'EOF'\n#!/usr/bin/env bash\nset -euo pipefail\necho hola\nEOF\nbash ~/practica/bash/estricto.sh",
+            "expected": {
+              "es": "hola. El set no imprime nada cuando todo sale bien.",
+              "en": "hola. set prints nothing when everything works."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Expande una variable definida y vacía.",
+              "en": "Expand a variable that is set and empty."
+            },
+            "command": "bash -c 'set -u; v=\"\"; echo \"vacia:[$v]\"'",
+            "expected": {
+              "es": "vacia:[]. -u no protestó.",
+              "en": "vacia:[]. -u did not complain."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Expande una variable que no existe.",
+              "en": "Expand a variable that does not exist."
+            },
+            "command": "bash -c 'set -u; echo \"$noexiste\"'; echo codigo:$?",
+            "expected": {
+              "es": "unbound variable y codigo:1.",
+              "en": "unbound variable and codigo:1."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Compara un pipe con y sin pipefail.",
+              "en": "Compare a pipe with and without pipefail."
+            },
+            "command": "bash -c 'set -o pipefail; false | true'; echo pipefail:$?; bash -c 'false | true'; echo sin:$?",
+            "expected": {
+              "es": "pipefail:1 y sin:0.",
+              "en": "pipefail:1 and sin:0."
+            }
+          }
+        ]
+      },
+      "quiz": [
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "set -u y echo \"$v\" con v=\"\" …",
+            "en": "set -u and echo \"$v\" with v=\"\" …"
+          },
+          "options": {
+            "es": [
+              "Imprime una línea vacía y sigue",
+              "Corta por unbound variable",
+              "Borra v",
+              "Activa pipefail"
+            ],
+            "en": [
+              "Prints an empty line and continues",
+              "Stops with unbound variable",
+              "Deletes v",
+              "Turns pipefail on"
+            ]
+          },
+          "correct": 0,
+          "explanation": {
+            "es": "Vacía y no definida no son lo mismo. -u solo corta lo que nunca se asignó.",
+            "en": "Empty and unset are not the same. -u only stops what was never assigned."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "false | true sin pipefail deja el código…",
+            "en": "false | true without pipefail leaves the status…"
+          },
+          "options": {
+            "es": [
+              "1, el de false",
+              "127",
+              "El PID",
+              "0, el de true"
+            ],
+            "en": [
+              "1, from false",
+              "127",
+              "The PID",
+              "0, from true"
+            ]
+          },
+          "correct": 3,
+          "explanation": {
+            "es": "Sin pipefail manda el último comando. Con pipefail, el 1 de false se conserva.",
+            "en": "Without pipefail the last command wins. With pipefail, false's 1 is kept."
+          }
+        },
+        {
+          "type": "TRUE_FALSE",
+          "question": {
+            "es": "set -e corta el script cuando un if prueba un comando que devuelve 1.",
+            "en": "set -e stops the script when an if tests a command that returns 1."
+          },
+          "correct": false,
+          "explanation": {
+            "es": "El test de if, while y && no dispara -e. El else existe precisamente para ese código.",
+            "en": "The test of if, while, and && does not trip -e. else exists exactly for that status."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "La línea + echo hola de bash -x es…",
+            "en": "The + echo hola line from bash -x is…"
+          },
+          "options": {
+            "es": [
+              "Un error",
+              "stdout del echo",
+              "El comando ya expandido, antes de ejecutarse",
+              "El shebang"
+            ],
+            "en": [
+              "An error",
+              "The echo's stdout",
+              "The command already expanded, before it runs",
+              "The shebang"
+            ]
+          },
+          "correct": 2,
+          "explanation": {
+            "es": "El + sale por stderr. La línea de abajo, sin +, es lo que el comando imprimió.",
+            "en": "The + goes to stderr. The line below, without +, is what the command printed."
+          }
+        }
+      ]
+    }
+  }
+}
