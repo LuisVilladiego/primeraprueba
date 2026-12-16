@@ -1,0 +1,1800 @@
+{
+  "level": 12,
+  "lessons": {
+    "cicd-concepts": {
+      "gaps": {
+        "es": "Entrega continua deja el paso a producción en un botón humano. Despliegue continuo lo hace solo si el pipeline quedó verde. Los dos necesitan el mismo CI.\nEl runner es una máquina nueva. No tiene tu home, tu .env ni los paquetes que instalaste a mano en la laptop.\nLo que el job no encuentra en el repo o en un secreto, para ese job no existe.\nEl valor de integrar en cada push es ver un fallo solo, antes de mezclarlo con el de otra persona.",
+        "en": "Continuous delivery leaves the production step on a human button. Continuous deployment does it alone if the pipeline stayed green. Both need the same CI.\nThe runner is a new machine. It does not have your home, your .env, or the packages you installed by hand on the laptop.\nWhat the job does not find in the repo or in a secret does not exist for that job.\nThe value of integrating on every push is seeing one failure, before it mixes with someone else's."
+      },
+      "diagram": {
+        "type": "flowchart",
+        "title": {
+          "es": "Del push a los usuarios",
+          "en": "From the push to users"
+        },
+        "nodes": [
+          {
+            "icon": "📥",
+            "label": {
+              "es": "Push",
+              "en": "Push"
+            },
+            "description": {
+              "es": "El cambio entra al repositorio.",
+              "en": "The change enters the repository."
+            }
+          },
+          {
+            "icon": "🧪",
+            "label": {
+              "es": "CI",
+              "en": "CI"
+            },
+            "description": {
+              "es": "Build y pruebas en un runner limpio.",
+              "en": "Build and tests on a clean runner."
+            }
+          },
+          {
+            "icon": "📦",
+            "label": {
+              "es": "Artefacto",
+              "en": "Artifact"
+            },
+            "description": {
+              "es": "El mismo resultado que pasó las pruebas.",
+              "en": "The same result that passed the tests."
+            }
+          },
+          {
+            "icon": "🚀",
+            "label": {
+              "es": "CD",
+              "en": "CD"
+            },
+            "description": {
+              "es": "Botón humano, o solo si quedó verde.",
+              "en": "A human button, or only if it stayed green."
+            }
+          }
+        ]
+      },
+      "terminal": [
+        {
+          "command": "sh pruebas.sh",
+          "output": "ok",
+          "explanation": {
+            "es": "En tu laptop el script puede pasar porque el archivo ya está. En el runner pasa solo si el workflow hizo checkout y el script está en el repo.",
+            "en": "On your laptop the script can pass because the file is already there. On the runner it passes only if the workflow checked out and the script is in the repo."
+          }
+        },
+        {
+          "command": "pwd",
+          "output": "/home/runner/work/demo/demo",
+          "explanation": {
+            "es": "Esa ruta es del runner de GitHub, no de tu home. Si el log muestra /home/ubuntu o /Users, estás mirando tu máquina, no el CI.",
+            "en": "That path belongs to the GitHub runner, not to your home. If the log shows /home/ubuntu or /Users, you are looking at your machine, not at CI."
+          }
+        }
+      ],
+      "practice": {
+        "title": {
+          "es": "Deja el workflow mínimo en un repo tuyo",
+          "en": "Leave the minimal workflow in a repo of yours"
+        },
+        "goal": {
+          "es": "Crear ~/practica/cicd con .github/workflows/ci.yml. Es el archivo que subes a un repositorio vacío de tu cuenta de GitHub. El runner no es esta laptop.",
+          "en": "Create ~/practica/cicd with .github/workflows/ci.yml. That is the file you push to an empty repository on your GitHub account. The runner is not this laptop."
+        },
+        "steps": [
+          {
+            "instruction": {
+              "es": "Crea el repo local y un README sin la palabra FALLO.",
+              "en": "Create the local repo and a README without the word FALLO."
+            },
+            "command": "mkdir -p ~/practica/cicd/.github/workflows\nprintf '%s\\n' 'Hola' > ~/practica/cicd/README.md\ngit -C ~/practica/cicd rev-parse --is-inside-work-tree >/dev/null 2>&1 || git -C ~/practica/cicd init -b main",
+            "expected": {
+              "es": "git init termina con un repositorio en ~/practica/cicd. README.md contiene Hola.",
+              "en": "git init finishes with a repository in ~/practica/cicd. README.md contains Hola."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Escribe la prueba que el runner va a ejecutar.",
+              "en": "Write the test the runner will execute."
+            },
+            "command": "cat > ~/practica/cicd/pruebas.sh << 'EOF'\n#!/bin/sh\nif grep -q FALLO README.md; then\n  echo 'la prueba falló'\n  exit 1\nfi\necho ok\nEOF",
+            "expected": {
+              "es": "El script queda en ~/practica/cicd/pruebas.sh.",
+              "en": "The script is at ~/practica/cicd/pruebas.sh."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Escribe el workflow mínimo.",
+              "en": "Write the minimal workflow."
+            },
+            "command": "cat > ~/practica/cicd/.github/workflows/ci.yml << 'EOF'\nname: ci\non:\n  push:\n  pull_request:\npermissions:\n  contents: read\njobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v7\n      - name: Prueba\n        run: sh pruebas.sh\nEOF",
+            "expected": {
+              "es": "Existe .github/workflows/ci.yml. Todavía no corre: GitHub lo corre al subirlo.",
+              "en": " .github/workflows/ci.yml exists. It does not run yet: GitHub runs it when you push."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Comprueba las piezas del archivo.",
+              "en": "Check the pieces of the file."
+            },
+            "command": "python3 -c 'import pathlib; t=pathlib.Path.home().joinpath(\"practica/cicd/.github/workflows/ci.yml\").read_text(); need=[\"name: ci\",\"pull_request\",\"contents: read\",\"runs-on: ubuntu-latest\",\"actions/checkout@v7\",\"sh pruebas.sh\"]; miss=[n for n in need if n not in t]; print(\"ok\" if not miss else miss)'",
+            "expected": {
+              "es": "La línea ok.",
+              "en": "The line ok."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Mira que no hay un secreto preparado para el commit.",
+              "en": "See that there is no secret staged for the commit."
+            },
+            "command": "git -C ~/practica/cicd status --short",
+            "expected": {
+              "es": "README.md, pruebas.sh y ci.yml aparecen sin seguimiento o como archivos nuevos. No debe aparecer un .env. El push a tu repo de GitHub es el paso que enciende el runner.",
+              "en": "README.md, pruebas.sh, and ci.yml show up as untracked or as new files. A .env must not appear. The push to your GitHub repo is the step that starts the runner."
+            }
+          }
+        ]
+      },
+      "quiz": [
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "¿Qué diferencia la entrega continua del despliegue continuo?",
+            "en": "What separates continuous delivery from continuous deployment?"
+          },
+          "options": {
+            "es": [
+              "La entrega espera un botón humano para producción",
+              "La entrega no corre pruebas",
+              "El despliegue continuo no usa el repo",
+              "Son el mismo botón"
+            ],
+            "en": [
+              "Delivery waits for a human button before production",
+              "Delivery does not run tests",
+              "Continuous deployment does not use the repo",
+              "They are the same button"
+            ]
+          },
+          "correct": 0,
+          "explanation": {
+            "es": "Las dos publican un artefacto ya probado. La entrega frena en una persona. El despliegue sigue si el pipeline está verde.",
+            "en": "Both publish an artifact that was already tested. Delivery stops at a person. Deployment continues if the pipeline is green."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "El log dice /home/runner/work/demo/demo. ¿Dónde corrió el job?",
+            "en": "The log says /home/runner/work/demo/demo. Where did the job run?"
+          },
+          "options": {
+            "es": [
+              "En tu home",
+              "En el runner limpio de GitHub",
+              "En la base de producción",
+              "Dentro de .gitignore"
+            ],
+            "en": [
+              "In your home",
+              "On GitHub's clean runner",
+              "On the production database",
+              "Inside .gitignore"
+            ]
+          },
+          "correct": 1,
+          "explanation": {
+            "es": "/home/runner es la máquina de CI. Tu laptop no aparece en esa ruta.",
+            "en": "/home/runner is the CI machine. Your laptop does not appear in that path."
+          }
+        },
+        {
+          "type": "TRUE_FALSE",
+          "question": {
+            "es": "El runner arranca con los archivos de tu directorio home.",
+            "en": "The runner starts with the files from your home directory."
+          },
+          "correct": false,
+          "explanation": {
+            "es": "Empieza vacío. Solo tiene el checkout del repo y lo que el workflow instala.",
+            "en": "It starts empty. It only has the repo checkout and what the workflow installs."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "¿Qué comando de esta lección demuestra el código de salida de la prueba, en el repo local?",
+            "en": "Which command in this lesson shows the test's exit code, in the local repo?"
+          },
+          "options": {
+            "es": [
+              "ufw enable",
+              "aws ec2 run-instances",
+              "ssh-keygen -y",
+              "sh pruebas.sh"
+            ],
+            "en": [
+              "ufw enable",
+              "aws ec2 run-instances",
+              "ssh-keygen -y",
+              "sh pruebas.sh"
+            ]
+          },
+          "correct": 3,
+          "explanation": {
+            "es": "sh pruebas.sh es la prueba. En GitHub el mismo script corre después de actions/checkout.",
+            "en": "sh pruebas.sh is the test. On GitHub the same script runs after actions/checkout."
+          }
+        }
+      ]
+    },
+    "github-actions": {
+      "fixes": {
+        "commands": {
+          "es": "on: [pull_request]\npermissions:\n  contents: read\njobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v7\n      - run: npm ci\n      - run: npm test",
+          "en": "on: [pull_request]\npermissions:\n  contents: read\njobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v7\n      - run: npm ci\n      - run: npm test"
+        }
+      },
+      "gaps": {
+        "es": "actions/checkout@v4 sigue existiendo. La serie actual es @v7. Fija la serie con @v7, no la rama @main: esa rama se mueve y el job de mañana no es el de hoy.\nUn workflow que hace checkout y luego npm test, sin npm ci, falla en el runner: no hay node_modules en el repo.\npermissions: contents: read deja el GITHUB_TOKEN sin permiso de escritura. Un job que publica un tag necesita contents: write solo en ese job.\nSi un formateador YAML convierte la clave on en true, el workflow deja de dispararse. La clave tiene que seguir llamándose on.\nEl archivo vive en .github/workflows/. Fuera de esa carpeta GitHub no lo lee.",
+        "en": "actions/checkout@v4 still exists. The current series is @v7. Pin the series with @v7, not the @main branch: that branch moves and tomorrow's job is not today's.\nA workflow that checks out and then runs npm test, without npm ci, fails on the runner: node_modules is not in the repo.\npermissions: contents: read leaves GITHUB_TOKEN without write permission. A job that publishes a tag needs contents: write on that job only.\nIf a YAML formatter turns the on key into true, the workflow stops firing. The key has to keep the name on.\nThe file lives in .github/workflows/. Outside that folder GitHub does not read it."
+      },
+      "diagram": {
+        "type": "flowchart",
+        "title": {
+          "es": "Qué lee GitHub en el YAML",
+          "en": "What GitHub reads in the YAML"
+        },
+        "nodes": [
+          {
+            "icon": "🔔",
+            "label": {
+              "es": "on",
+              "en": "on"
+            },
+            "description": {
+              "es": "El evento: push o pull_request.",
+              "en": "The event: push or pull_request."
+            }
+          },
+          {
+            "icon": "🔒",
+            "label": {
+              "es": "permissions",
+              "en": "permissions"
+            },
+            "description": {
+              "es": "Recorta el GITHUB_TOKEN de ese workflow.",
+              "en": "Cuts down that workflow's GITHUB_TOKEN."
+            }
+          },
+          {
+            "icon": "📥",
+            "label": {
+              "es": "checkout@v7",
+              "en": "checkout@v7"
+            },
+            "description": {
+              "es": "Copia el repo dentro del runner.",
+              "en": "Copies the repo onto the runner."
+            }
+          },
+          {
+            "icon": "▶️",
+            "label": {
+              "es": "run",
+              "en": "run"
+            },
+            "description": {
+              "es": "El shell. uses baja una acción.",
+              "en": "The shell. uses downloads an action."
+            }
+          }
+        ]
+      },
+      "terminal": [
+        {
+          "command": "sed -n '1,20p' .github/workflows/ci.yml",
+          "output": "name: ci\non:\n  push:\n  pull_request:\npermissions:\n  contents: read\njobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v7\n      - name: Prueba\n        run: sh pruebas.sh",
+          "explanation": {
+            "es": "on es el disparador. contents: read es el permiso. checkout@v7 es la serie fija, no @main. Sin ese step el runner no tiene tu código.",
+            "en": "on is the trigger. contents: read is the permission. checkout@v7 is the pinned series, not @main. Without that step the runner does not have your code."
+          }
+        },
+        {
+          "command": "git check-ignore -v .env || true",
+          "output": ".gitignore:1:.env\t.env",
+          "explanation": {
+            "es": "El workflow está en git. .env no. Si check-ignore no imprime nada, .env no está ignorado y un git add . lo subiría.",
+            "en": "The workflow is in git. .env is not. If check-ignore prints nothing, .env is not ignored and a git add . would upload it."
+          }
+        }
+      ],
+      "practice": {
+        "title": {
+          "es": "Fija checkout y el permiso de lectura",
+          "en": "Pin checkout and the read permission"
+        },
+        "goal": {
+          "es": "Reescribir ci.yml con actions/checkout@v7 y contents: read. El archivo es el que empujas a tu repositorio de GitHub.",
+          "en": "Rewrite ci.yml with actions/checkout@v7 and contents: read. That is the file you push to your GitHub repository."
+        },
+        "steps": [
+          {
+            "instruction": {
+              "es": "Asegura la carpeta del workflow.",
+              "en": "Make sure the workflow folder exists."
+            },
+            "command": "mkdir -p ~/practica/cicd/.github/workflows\nprintf '%s\\n' 'Hola' > ~/practica/cicd/README.md\nprintf '%s\\n' '#!/bin/sh' 'echo ok' > ~/practica/cicd/pruebas.sh",
+            "expected": {
+              "es": "Existen README.md y pruebas.sh en ~/practica/cicd.",
+              "en": "README.md and pruebas.sh exist in ~/practica/cicd."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Escribe el workflow con el tag v7.",
+              "en": "Write the workflow with the v7 tag."
+            },
+            "command": "cat > ~/practica/cicd/.github/workflows/ci.yml << 'EOF'\nname: ci\non:\n  push:\n  pull_request:\npermissions:\n  contents: read\njobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v7\n      - name: Prueba\n        run: sh pruebas.sh\nEOF",
+            "expected": {
+              "es": "ci.yml contiene actions/checkout@v7.",
+              "en": "ci.yml contains actions/checkout@v7."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Rechaza un pin a la rama main y exige el permiso.",
+              "en": "Reject a pin to the main branch and require the permission."
+            },
+            "command": "python3 -c 'import pathlib; t=pathlib.Path.home().joinpath(\"practica/cicd/.github/workflows/ci.yml\").read_text(); print(\"tag-fijo\" if \"actions/checkout@v7\" in t and \"checkout@main\" not in t else \"mal\"); print(\"permiso\" if \"contents: read\" in t else \"abierto\")'",
+            "expected": {
+              "es": "Dos líneas: tag-fijo y permiso.",
+              "en": "Two lines: tag-fijo and permiso."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Confirma la ruta que GitHub sí lee.",
+              "en": "Confirm the path GitHub actually reads."
+            },
+            "command": "find ~/practica/cicd -path '*/.github/workflows/ci.yml' -print",
+            "expected": {
+              "es": "Una ruta que termina en .github/workflows/ci.yml.",
+              "en": "A path that ends in .github/workflows/ci.yml."
+            }
+          }
+        ]
+      },
+      "quiz": [
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "¿Qué hace el step uses: actions/checkout@v7?",
+            "en": "What does the step uses: actions/checkout@v7 do?"
+          },
+          "options": {
+            "es": [
+              "Copia el repositorio al runner",
+              "Despliega a producción",
+              "Borra los secretos",
+              "Abre el security group"
+            ],
+            "en": [
+              "Copies the repository onto the runner",
+              "Deploys to production",
+              "Deletes the secrets",
+              "Opens the security group"
+            ]
+          },
+          "correct": 0,
+          "explanation": {
+            "es": "Sin checkout el runner no tiene el código. @v7 es la serie. @main se mueve.",
+            "en": "Without checkout the runner does not have the code. @v7 is the series. @main moves."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "¿Dónde tiene que vivir el archivo para que GitHub lo ejecute?",
+            "en": "Where does the file have to live for GitHub to run it?"
+          },
+          "options": {
+            "es": [
+              "/etc/github",
+              "docs/ci.yml",
+              ".github/workflows/ci.yml",
+              "README.md"
+            ],
+            "en": [
+              "/etc/github",
+              "docs/ci.yml",
+              ".github/workflows/ci.yml",
+              "README.md"
+            ]
+          },
+          "correct": 2,
+          "explanation": {
+            "es": "GitHub lee .github/workflows. Otra carpeta es solo un archivo más del repo.",
+            "en": "GitHub reads .github/workflows. Another folder is just another file in the repo."
+          }
+        },
+        {
+          "type": "TRUE_FALSE",
+          "question": {
+            "es": "Fijar actions/checkout@main es más estable que fijar @v7.",
+            "en": "Pinning actions/checkout@main is more stable than pinning @v7."
+          },
+          "correct": false,
+          "explanation": {
+            "es": "@main avanza con cada commit de la acción. @v7 se queda en esa serie mayor.",
+            "en": "@main moves with every commit of the action. @v7 stays on that major series."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "El workflow dice permissions: contents: read. ¿Qué le pasa al GITHUB_TOKEN?",
+            "en": "The workflow says permissions: contents: read. What happens to GITHUB_TOKEN?"
+          },
+          "options": {
+            "es": [
+              "Puede borrar el repositorio",
+              "Puede publicar en producción",
+              "Se imprime en el log",
+              "Queda en solo lectura del contenido"
+            ],
+            "en": [
+              "It can delete the repository",
+              "It can publish to production",
+              "It is printed in the log",
+              "It is left at read-only on the contents"
+            ]
+          },
+          "correct": 3,
+          "explanation": {
+            "es": "contents: read alcanza para checkout y pruebas. Escribir tags pide contents: write en el job que lo necesita.",
+            "en": "contents: read is enough for checkout and tests. Writing tags asks for contents: write on the job that needs it."
+          }
+        }
+      ]
+    },
+    "workflows": {
+      "gaps": {
+        "es": "needs: [test] no corre el job si test falló. El resultado del workflow no queda verde.\nUn job sin needs arranca en paralelo con los demás. needs es la compuerta, no un comentario.\nEn un pull_request, github.ref vale refs/pull/N/merge, no refs/heads/main. La condición de main no coincide con ese evento.\nSi el job que pones en needs está saltado por su propio if, el dependiente también se salta. El test tiene que correr siempre. El if de main va en el deploy.\nenv: es para valores que no son secretos. Un token va en secrets., no en esa clave.",
+        "en": "needs: [test] does not run the job if test failed. The workflow result does not stay green.\nA job with no needs starts in parallel with the others. needs is the gate, not a comment.\nOn a pull_request, github.ref is refs/pull/N/merge, not refs/heads/main. The main condition does not match that event.\nIf the job you put in needs is skipped by its own if, the dependent job is skipped too. The test has to run every time. The main if goes on the deploy.\nenv: is for values that are not secrets. A token goes in secrets., not in that key."
+      },
+      "diagram": {
+        "type": "flowchart",
+        "title": {
+          "es": "Test antes de deploy",
+          "en": "Test before deploy"
+        },
+        "nodes": [
+          {
+            "icon": "🧪",
+            "label": {
+              "es": "test",
+              "en": "test"
+            },
+            "description": {
+              "es": "Corre en todo push y en todo PR.",
+              "en": "Runs on every push and every PR."
+            }
+          },
+          {
+            "icon": "🔗",
+            "label": {
+              "es": "needs",
+              "en": "needs"
+            },
+            "description": {
+              "es": "deploy espera a que test termine bien.",
+              "en": "deploy waits until test finishes well."
+            }
+          },
+          {
+            "icon": "🌿",
+            "label": {
+              "es": "if main",
+              "en": "if main"
+            },
+            "description": {
+              "es": "En un PR, github.ref no es refs/heads/main.",
+              "en": "On a PR, github.ref is not refs/heads/main."
+            }
+          },
+          {
+            "icon": "🚀",
+            "label": {
+              "es": "deploy",
+              "en": "deploy"
+            },
+            "description": {
+              "es": "Solo entonces, y sin imprimir secretos.",
+              "en": "Only then, and without printing secrets."
+            }
+          }
+        ]
+      },
+      "terminal": [
+        {
+          "command": "gh run view --log",
+          "output": "test\tRun sh pruebas.sh\tla prueba falló\ntest\tComplete job\t\ndeploy\tSkip\tneeded job test failed",
+          "explanation": {
+            "es": "deploy no llegó a ejecutar steps. La palabra failed o Skip al lado de needs es la compuerta. Un log verde con el test roto significa que el script salió 0.",
+            "en": "deploy never reached its steps. The word failed or Skip next to needs is the gate. A green log with a broken test means the script exited 0."
+          }
+        },
+        {
+          "command": "python3 -c 'print(\"refs/pull/7/merge\")'",
+          "output": "refs/pull/7/merge",
+          "explanation": {
+            "es": "Ese es github.ref durante un pull_request. Compararlo con refs/heads/main da falso, así que el deploy no corre en el PR. En un push a main, github.ref sí es refs/heads/main.",
+            "en": "That is github.ref during a pull_request. Comparing it with refs/heads/main is false, so deploy does not run on the PR. On a push to main, github.ref is refs/heads/main."
+          }
+        }
+      ],
+      "practice": {
+        "title": {
+          "es": "Ata el deploy al test",
+          "en": "Tie deploy to the test"
+        },
+        "goal": {
+          "es": "Escribir dos jobs: test siempre, deploy con needs y solo en push a main. El archivo se sube a tu repo de GitHub.",
+          "en": "Write two jobs: test always, deploy with needs and only on a push to main. The file is pushed to your GitHub repo."
+        },
+        "steps": [
+          {
+            "instruction": {
+              "es": "Prepara la prueba local.",
+              "en": "Prepare the local test."
+            },
+            "command": "mkdir -p ~/practica/cicd/.github/workflows\nprintf '%s\\n' 'Hola' > ~/practica/cicd/README.md\nprintf '%s\\n' '#!/bin/sh' 'echo ok' > ~/practica/cicd/pruebas.sh",
+            "expected": {
+              "es": "pruebas.sh imprime ok y sale 0.",
+              "en": "pruebas.sh prints ok and exits 0."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Escribe test y deploy con needs.",
+              "en": "Write test and deploy with needs."
+            },
+            "command": "cat > ~/practica/cicd/.github/workflows/ci.yml << 'EOF'\nname: ci\non:\n  push:\n  pull_request:\npermissions:\n  contents: read\njobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v7\n      - run: sh pruebas.sh\n  deploy:\n    needs: [test]\n    if: github.event_name == 'push' && github.ref == 'refs/heads/main'\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo \"despliegue ${{ github.sha }}\"\nEOF",
+            "expected": {
+              "es": "ci.yml tiene needs: [test] y la condición de push a main.",
+              "en": "ci.yml has needs: [test] and the push-to-main condition."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Comprueba needs, el if y que no haya un secreto.",
+              "en": "Check needs, the if, and that there is no secret."
+            },
+            "command": "python3 -c 'import pathlib; t=pathlib.Path.home().joinpath(\"practica/cicd/.github/workflows/ci.yml\").read_text(); print(\"needs\" if \"needs: [test]\" in t else \"no\"); print(\"if-main\" if \"refs/heads/main\" in t and \"github.event_name\" in t else \"no\"); print(\"limpio\" if \"secrets.\" not in t else \"secreto\")'",
+            "expected": {
+              "es": "Tres líneas: needs, if-main y limpio.",
+              "en": "Three lines: needs, if-main, and limpio."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Corre la prueba como la correría el job test.",
+              "en": "Run the test the way the test job would."
+            },
+            "command": "sh ~/practica/cicd/pruebas.sh; echo codigo:$?",
+            "expected": {
+              "es": "ok y codigo:0. Si vieras codigo distinto de 0, el job deploy ni empezaría.",
+              "en": "ok and codigo:0. If you saw a code other than 0, the deploy job would not even start."
+            }
+          }
+        ]
+      },
+      "quiz": [
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "needs: [test] y test salió en rojo. ¿Qué hace deploy?",
+            "en": "needs: [test] and test finished red. What does deploy do?"
+          },
+          "options": {
+            "es": [
+              "Se salta",
+              "Se publica igual",
+              "Borra el artefacto",
+              "Corre en paralelo"
+            ],
+            "en": [
+              "It is skipped",
+              "It publishes anyway",
+              "It deletes the artifact",
+              "It runs in parallel"
+            ]
+          },
+          "correct": 0,
+          "explanation": {
+            "es": "needs es la compuerta. Sin éxito de test, deploy no ejecuta sus steps.",
+            "en": "needs is the gate. Without a successful test, deploy does not run its steps."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "En un pull_request, github.ref vale…",
+            "en": "On a pull_request, github.ref is…"
+          },
+          "options": {
+            "es": [
+              "refs/heads/main",
+              "refs/pull/N/merge",
+              "latest",
+              "un secreto"
+            ],
+            "en": [
+              "refs/heads/main",
+              "refs/pull/N/merge",
+              "latest",
+              "a secret"
+            ]
+          },
+          "correct": 1,
+          "explanation": {
+            "es": "El merge de prueba del PR usa refs/pull/N/merge. refs/heads/main es un push a esa rama.",
+            "en": "The PR's test merge uses refs/pull/N/merge. refs/heads/main is a push to that branch."
+          }
+        },
+        {
+          "type": "TRUE_FALSE",
+          "question": {
+            "es": "Dos jobs sin needs arrancan uno después del otro.",
+            "en": "Two jobs with no needs start one after the other."
+          },
+          "correct": false,
+          "explanation": {
+            "es": "Sin needs corren en paralelo. El orden lo pone needs.",
+            "en": "Without needs they run in parallel. needs is what sets the order."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "¿Dónde va un valor que no es secreto, visible en el log?",
+            "en": "Where does a non-secret value go, visible in the log?"
+          },
+          "options": {
+            "es": [
+              "secrets.TOKEN",
+              "en el README",
+              "env:",
+              "en user data de EC2"
+            ],
+            "en": [
+              "secrets.TOKEN",
+              "in the README",
+              "env:",
+              "in EC2 user data"
+            ]
+          },
+          "correct": 2,
+          "explanation": {
+            "es": "env: es para texto normal. El secreto se referencia con secrets. y no se escribe en el YAML.",
+            "en": "env: is for ordinary text. A secret is referenced with secrets. and is not written in the YAML."
+          }
+        }
+      ]
+    },
+    "tests-in-ci": {
+      "gaps": {
+        "es": "npm ci exige el lockfile, borra node_modules y sale distinto de cero si package.json y el lock no coinciden. No actualiza el lock.\nnpm install sí puede reescribir el lock. En CI eso cambia las versiones que se probaron.\nEl código de salida es el contrato. Un test rojo que termina en 0 deja el step verde.\nservices: levanta un Postgres para ese job. La URL tiene que apuntar ahí, nunca a la base de producción.\nEl script de esta práctica es sh pruebas.sh para que el repo mínimo pase sin un lock. En un repo Node el par es npm ci y npm test.",
+        "en": "npm ci requires the lockfile, deletes node_modules, and exits non-zero if package.json and the lock disagree. It does not update the lock.\nnpm install can rewrite the lock. In CI that changes the versions that were tested.\nThe exit code is the contract. A red test that ends in 0 leaves the step green.\nservices: starts a Postgres for that job. The URL has to point there, never at the production database.\nThis practice's script is sh pruebas.sh so the minimal repo passes without a lock. In a Node repo the pair is npm ci and npm test."
+      },
+      "diagram": {
+        "type": "flowchart",
+        "title": {
+          "es": "La prueba que el runner puede repetir",
+          "en": "The test the runner can repeat"
+        },
+        "nodes": [
+          {
+            "icon": "📦",
+            "label": {
+              "es": "npm ci",
+              "en": "npm ci"
+            },
+            "description": {
+              "es": "Instala el lock. No inventa versiones.",
+              "en": "Installs the lock. It does not invent versions."
+            }
+          },
+          {
+            "icon": "🧪",
+            "label": {
+              "es": "npm test",
+              "en": "npm test"
+            },
+            "description": {
+              "es": "El mismo comando que en local.",
+              "en": "The same command as locally."
+            }
+          },
+          {
+            "icon": "🔢",
+            "label": {
+              "es": "Código",
+              "en": "Exit code"
+            },
+            "description": {
+              "es": "Distinto de 0 y el step queda rojo.",
+              "en": "Non-zero and the step stays red."
+            }
+          },
+          {
+            "icon": "🚫",
+            "label": {
+              "es": "services",
+              "en": "services"
+            },
+            "description": {
+              "es": "La base de prueba vive en el job.",
+              "en": "The practice database lives in the job."
+            }
+          }
+        ]
+      },
+      "terminal": [
+        {
+          "command": "npm ci",
+          "output": "added 42 packages in 3s",
+          "explanation": {
+            "es": "npm ci no imprime una versión nueva: usa el lock. Si package.json y el lock no coinciden, el comando termina con error y no deja el árbol a medias como un install creativo.",
+            "en": "npm ci does not print a new version: it uses the lock. If package.json and the lock disagree, the command exits with an error instead of leaving a creative half-updated tree."
+          }
+        },
+        {
+          "command": "npm test",
+          "output": "> demo@1.0.0 test\n> node --test\n\nnot ok 1 resta\n# fail 1\n# pass 0",
+          "explanation": {
+            "es": "fail 1 es el fallo. El step de Actions queda rojo solo si npm sale distinto de 0. Un || true detrás del test escondería esta salida.",
+            "en": "fail 1 is the failure. The Actions step stays red only if npm exits non-zero. A || true after the test would hide this output."
+          }
+        }
+      ],
+      "practice": {
+        "title": {
+          "es": "Haz fallar la prueba y luego la arreglas",
+          "en": "Make the test fail and then fix it"
+        },
+        "goal": {
+          "es": "Ver el código 1 y el código 0 de pruebas.sh. El workflow de tu repo de GitHub debe correr ese script, no una base de producción.",
+          "en": "See exit code 1 and exit code 0 from pruebas.sh. The workflow in your GitHub repo should run that script, not a production database."
+        },
+        "steps": [
+          {
+            "instruction": {
+              "es": "Escribe un README que hace fallar la prueba.",
+              "en": "Write a README that makes the test fail."
+            },
+            "command": "mkdir -p ~/practica/cicd/.github/workflows\nprintf '%s\\n' 'FALLO a propósito' > ~/practica/cicd/README.md\ncat > ~/practica/cicd/pruebas.sh << 'EOF'\n#!/bin/sh\nif grep -q FALLO README.md; then\n  echo 'la prueba falló'\n  exit 1\nfi\necho ok\nEOF",
+            "expected": {
+              "es": "README.md contiene FALLO. El script sale 1 en ese caso.",
+              "en": "README.md contains FALLO. The script exits 1 in that case."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Corre la prueba y mira el código.",
+              "en": "Run the test and look at the code."
+            },
+            "command": "cd ~/practica/cicd && sh pruebas.sh; echo codigo:$?",
+            "expected": {
+              "es": "la prueba falló y codigo:1. Ese 1 es lo que pone el step en rojo.",
+              "en": "la prueba falló and codigo:1. That 1 is what turns the step red."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Quita la palabra y vuelve a correr.",
+              "en": "Remove the word and run it again."
+            },
+            "command": "printf '%s\\n' 'Hola' > ~/practica/cicd/README.md\ncd ~/practica/cicd && sh pruebas.sh; echo codigo:$?",
+            "expected": {
+              "es": "ok y codigo:0.",
+              "en": "ok and codigo:0."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Deja el workflow apuntando a ese script.",
+              "en": "Point the workflow at that script."
+            },
+            "command": "cat > ~/practica/cicd/.github/workflows/ci.yml << 'EOF'\nname: ci\non:\n  push:\n  pull_request:\npermissions:\n  contents: read\njobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v7\n      - run: sh pruebas.sh\nEOF\npython3 -c 'import pathlib; t=pathlib.Path.home().joinpath(\"practica/cicd/.github/workflows/ci.yml\").read_text(); print(\"ok\" if \"sh pruebas.sh\" in t and \"prod.example\" not in t else \"mal\")'",
+            "expected": {
+              "es": "La línea ok. No hay una URL de producción en el job.",
+              "en": "The line ok. There is no production URL in the job."
+            }
+          }
+        ]
+      },
+      "quiz": [
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "npm ci termina con error si el lock no coincide con package.json. ¿Qué hace entonces?",
+            "en": "npm ci exits with an error if the lock does not match package.json. What does it do then?"
+          },
+          "options": {
+            "es": [
+              "Reescribe el lock con lo último",
+              "Deja el step en rojo",
+              "Despliega igual",
+              "Borra el repositorio"
+            ],
+            "en": [
+              "Rewrites the lock to the latest",
+              "Leaves the step red",
+              "Deploys anyway",
+              "Deletes the repository"
+            ]
+          },
+          "correct": 1,
+          "explanation": {
+            "es": "El código distinto de cero es el contrato. npm ci no actualiza el lock: eso lo hace npm install.",
+            "en": "A non-zero code is the contract. npm ci does not update the lock: npm install does that."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "¿Qué comando instala en CI exactamente el lock?",
+            "en": "Which command installs exactly the lock in CI?"
+          },
+          "options": {
+            "es": [
+              "npm install",
+              "npm update",
+              "npm ci",
+              "npm publish"
+            ],
+            "en": [
+              "npm install",
+              "npm update",
+              "npm ci",
+              "npm publish"
+            ]
+          },
+          "correct": 2,
+          "explanation": {
+            "es": "npm ci borra node_modules y respeta el lock. npm install puede cambiarlo.",
+            "en": "npm ci deletes node_modules and respects the lock. npm install can change it."
+          }
+        },
+        {
+          "type": "TRUE_FALSE",
+          "question": {
+            "es": "npm ci actualiza package-lock.json a las últimas versiones.",
+            "en": "npm ci updates package-lock.json to the latest versions."
+          },
+          "correct": false,
+          "explanation": {
+            "es": "Si el lock no coincide, npm ci falla. No lo reescribe.",
+            "en": "If the lock does not match, npm ci fails. It does not rewrite it."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "Un Postgres de prueba en el workflow va en…",
+            "en": "A practice Postgres in the workflow goes in…"
+          },
+          "options": {
+            "es": [
+              "la URL de producción",
+              "un bucket público",
+              "el secret de la raíz de AWS",
+              "services: de ese job"
+            ],
+            "en": [
+              "the production URL",
+              "a public bucket",
+              "the AWS root secret",
+              "that job's services:"
+            ]
+          },
+          "correct": 3,
+          "explanation": {
+            "es": "services: vive solo durante el job. Apuntar el test a producción prueba con los usuarios dentro.",
+            "en": "services: lives only for the job. Pointing the test at production tests it with the users inside."
+          }
+        }
+      ]
+    },
+    "artifacts": {
+      "gaps": {
+        "es": "El job de deploy baja el mismo archivo o el mismo digest que pasó el test. Compilar otra vez en el servidor puede no coincidir.\nNo subas node_modules: pesa y no es el producto. No subas .env: es un secreto y el artefacto se guarda.\nLa serie actual para subir es actions/upload-artifact@v7. Para bajar, actions/download-artifact@v8. Fija el tag, no @main.\nUna imagen se publica por digest sha256:. El tag latest se puede mover y desplegarías otra cosa.\nEl nombre del artefacto lleva el sha del commit para saber qué se construyó. Subirlo no es todavía el despliegue.",
+        "en": "The deploy job downloads the same file or the same digest that passed the test. Compiling again on the server may not match.\nDo not upload node_modules: it is heavy and it is not the product. Do not upload .env: it is a secret and the artifact is stored.\nThe current series for upload is actions/upload-artifact@v7. For download, actions/download-artifact@v8. Pin the tag, not @main.\nAn image is published by its sha256: digest. The latest tag can move and you would deploy something else.\nThe artifact name carries the commit sha so you know what was built. Uploading it is not yet the deploy."
+      },
+      "diagram": {
+        "type": "flowchart",
+        "title": {
+          "es": "Un solo binario, dos jobs",
+          "en": "One binary, two jobs"
+        },
+        "nodes": [
+          {
+            "icon": "🏗️",
+            "label": {
+              "es": "build",
+              "en": "build"
+            },
+            "description": {
+              "es": "Produce dist/app.txt en el runner.",
+              "en": "Produces dist/app.txt on the runner."
+            }
+          },
+          {
+            "icon": "⬆️",
+            "label": {
+              "es": "upload-artifact@v7",
+              "en": "upload-artifact@v7"
+            },
+            "description": {
+              "es": "Guarda ese archivo con el sha del commit.",
+              "en": "Stores that file with the commit sha."
+            }
+          },
+          {
+            "icon": "⬇️",
+            "label": {
+              "es": "download-artifact@v8",
+              "en": "download-artifact@v8"
+            },
+            "description": {
+              "es": "El deploy baja el mismo nombre.",
+              "en": "Deploy downloads the same name."
+            }
+          },
+          {
+            "icon": "🔒",
+            "label": {
+              "es": "digest",
+              "en": "digest"
+            },
+            "description": {
+              "es": "sha256: no se reasigna. latest sí.",
+              "en": "sha256: is not reassigned. latest is."
+            }
+          }
+        ]
+      },
+      "terminal": [
+        {
+          "command": "sha256sum dist/app.txt",
+          "output": "dc51b8c96c2d745df3bd5590d990230a482fd247123599548e0632fdbf97fc22  dist/app.txt",
+          "explanation": {
+            "es": "Ese hash es el contenido. Si el deploy calcula otro, no es el archivo que pasó la prueba. En una imagen, el equivalente es el digest sha256:, no el tag latest.",
+            "en": "That hash is the content. If deploy calculates another one, it is not the file that passed the test. For an image, the equivalent is the sha256: digest, not the latest tag."
+          }
+        },
+        {
+          "command": "ls -l dist",
+          "output": "total 4\n-rw-r--r-- 1 ubuntu ubuntu 3 Dec 16 18:20 app.txt",
+          "explanation": {
+            "es": "El artefacto es app.txt, de unos bytes. node_modules no está en dist. .env tampoco. upload-artifact@v7 sube esa ruta, no el home.",
+            "en": "The artifact is app.txt, a few bytes. node_modules is not in dist. Neither is .env. upload-artifact@v7 uploads that path, not the home directory."
+          }
+        }
+      ],
+      "practice": {
+        "title": {
+          "es": "Prepara el archivo que el deploy va a bajar",
+          "en": "Prepare the file deploy will download"
+        },
+        "goal": {
+          "es": "Crear dist/app.txt y un workflow que lo sube con upload-artifact@v7, sin .env. Lo empujas a tu repo de GitHub.",
+          "en": "Create dist/app.txt and a workflow that uploads it with upload-artifact@v7, without .env. You push that to your GitHub repo."
+        },
+        "steps": [
+          {
+            "instruction": {
+              "es": "Crea el producto del build.",
+              "en": "Create the build product."
+            },
+            "command": "mkdir -p ~/practica/cicd/dist ~/practica/cicd/.github/workflows\nprintf '%s\\n' 'ok' > ~/practica/cicd/dist/app.txt\nprintf '%s\\n' 'DB_PASSWORD=cambia-esto' > ~/practica/cicd/.env",
+            "expected": {
+              "es": "dist/app.txt existe. .env está al lado y no debe subirse.",
+              "en": "dist/app.txt exists. .env is next to it and must not be uploaded."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Escribe el workflow que sube solo dist/app.txt.",
+              "en": "Write the workflow that uploads only dist/app.txt."
+            },
+            "command": "cat > ~/practica/cicd/.github/workflows/ci.yml << 'EOF'\nname: ci\non:\n  push:\n  pull_request:\npermissions:\n  contents: read\njobs:\n  build:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v7\n      - run: mkdir -p dist && printf '%s\\n' ok > dist/app.txt\n      - uses: actions/upload-artifact@v7\n        with:\n          name: app-${{ github.sha }}\n          path: dist/app.txt\nEOF",
+            "expected": {
+              "es": "ci.yml nombra upload-artifact@v7 y path: dist/app.txt.",
+              "en": "ci.yml names upload-artifact@v7 and path: dist/app.txt."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Comprueba que .env no es el path.",
+              "en": "Check that .env is not the path."
+            },
+            "command": "python3 -c 'import pathlib; t=pathlib.Path.home().joinpath(\"practica/cicd/.github/workflows/ci.yml\").read_text(); print(\"sube-app\" if \"upload-artifact@v7\" in t and \"dist/app.txt\" in t else \"no\"); print(\"sin-env\" if \".env\" not in t else \"filtra\")'",
+            "expected": {
+              "es": "Dos líneas: sube-app y sin-env.",
+              "en": "Two lines: sube-app and sin-env."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Calcula el hash local del archivo.",
+              "en": "Calculate the local hash of the file."
+            },
+            "command": "sha256sum ~/practica/cicd/dist/app.txt",
+            "expected": {
+              "es": "Una línea con 64 hexadecimales y la ruta dist/app.txt. El deploy tiene que usar ese contenido, no otro build.",
+              "en": "One line with 64 hex digits and the path dist/app.txt. Deploy has to use that content, not another build."
+            }
+          }
+        ]
+      },
+      "quiz": [
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "¿Qué serie usas hoy para subir el artefacto?",
+            "en": "Which series do you use today to upload the artifact?"
+          },
+          "options": {
+            "es": [
+              "actions/upload-artifact@main",
+              "actions/checkout@v4",
+              "actions/upload-artifact@v7",
+              "npm publish"
+            ],
+            "en": [
+              "actions/upload-artifact@main",
+              "actions/checkout@v4",
+              "actions/upload-artifact@v7",
+              "npm publish"
+            ]
+          },
+          "correct": 2,
+          "explanation": {
+            "es": "La serie de upload es @v7. La de download es @v8. @main se mueve.",
+            "en": "The upload series is @v7. The download series is @v8. @main moves."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "sha256sum dist/app.txt cambia entre el test y el servidor. ¿Qué pasó?",
+            "en": "sha256sum dist/app.txt changes between the test and the server. What happened?"
+          },
+          "options": {
+            "es": [
+              "El deploy no está usando el mismo archivo",
+              "El hash siempre cambia",
+              "latest quedó fijo",
+              "El test no corrió"
+            ],
+            "en": [
+              "Deploy is not using the same file",
+              "The hash always changes",
+              "latest stayed pinned",
+              "The test did not run"
+            ]
+          },
+          "correct": 0,
+          "explanation": {
+            "es": "El hash es el contenido. Otro hash es otro archivo. Por eso no se recompila en producción.",
+            "en": "The hash is the content. Another hash is another file. That is why you do not recompile in production."
+          }
+        },
+        {
+          "type": "TRUE_FALSE",
+          "question": {
+            "es": "Conviene subir .env como artefacto para que el deploy tenga la contraseña.",
+            "en": "You should upload .env as an artifact so deploy has the password."
+          },
+          "correct": false,
+          "explanation": {
+            "es": "El artefacto se guarda y se puede descargar. La contraseña va por un secreto del entorno, no por el zip.",
+            "en": "The artifact is stored and can be downloaded. The password goes through an environment secret, not through the zip."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "El artefacto se llama app-abc123, el sha del commit. ¿Para qué?",
+            "en": "The artifact is named app-abc123, the commit sha. What for?"
+          },
+          "options": {
+            "es": [
+              "Para usar el tag latest",
+              "Para borrar el test",
+              "Para abrir el bucket",
+              "Para saber qué commit se construyó"
+            ],
+            "en": [
+              "To use the latest tag",
+              "To delete the test",
+              "To open the bucket",
+              "To know which commit was built"
+            ]
+          },
+          "correct": 3,
+          "explanation": {
+            "es": "El nombre ata el archivo al commit. latest no dice cuál es.",
+            "en": "The name ties the file to the commit. latest does not say which one it is."
+          }
+        }
+      ]
+    },
+    "deploy": {
+      "gaps": {
+        "es": "Un healthcheck pide HTTP 200 en /health después de activar la versión. El proceso puede estar running y aun así no servir.\nSi el código no es 200, se reactiva el artefacto o la imagen anterior. Sin esa copia guardada no hay vuelta atrás.\nNo despliegues un commit cuyo job de test falló. needs: [test] es esa compuerta.\nUna migración de base que no se puede revertir no vuelve atrás cuando cambias la imagen. Esa migración se ensaya antes, en otro entorno.\nEl workflow anota github.sha. Copiar archivos a mano al servidor no deja ese registro.",
+        "en": "A healthcheck asks for HTTP 200 on /health after the version is activated. The process can be running and still not serve.\nIf the code is not 200, the previous artifact or image is activated again. Without that saved copy there is no way back.\nDo not deploy a commit whose test job failed. needs: [test] is that gate.\nA database migration that cannot be reversed does not roll back when you change the image. That migration is rehearsed first, in another environment.\nThe workflow records github.sha. Copying files to the server by hand does not leave that record."
+      },
+      "diagram": {
+        "type": "flowchart",
+        "title": {
+          "es": "Publicar y poder volver",
+          "en": "Publish and be able to go back"
+        },
+        "nodes": [
+          {
+            "icon": "📦",
+            "label": {
+              "es": "Artefacto",
+              "en": "Artifact"
+            },
+            "description": {
+              "es": "El mismo que pasó el test.",
+              "en": "The same one that passed the test."
+            }
+          },
+          {
+            "icon": "🩺",
+            "label": {
+              "es": "/health",
+              "en": "/health"
+            },
+            "description": {
+              "es": "HTTP 200 o no se da por bueno.",
+              "en": "HTTP 200, or it is not accepted."
+            }
+          },
+          {
+            "icon": "↩️",
+            "label": {
+              "es": "Anterior",
+              "en": "Previous"
+            },
+            "description": {
+              "es": "La imagen vieja sigue disponible.",
+              "en": "The old image is still available."
+            }
+          },
+          {
+            "icon": "📝",
+            "label": {
+              "es": "github.sha",
+              "en": "github.sha"
+            },
+            "description": {
+              "es": "El log dice qué commit quedó.",
+              "en": "The log says which commit landed."
+            }
+          }
+        ]
+      },
+      "terminal": [
+        {
+          "command": "curl -s -o /dev/null -w '%{http_code}\\n' http://127.0.0.1:8080/health",
+          "output": "200",
+          "explanation": {
+            "es": "200 es la versión aceptada. 500 o 000 (no conectó) es vuelta al artefacto anterior. El proceso en running no reemplaza este número.",
+            "en": "200 is the accepted version. 500 or 000 (it did not connect) is a return to the previous artifact. A process in running does not replace this number."
+          }
+        },
+        {
+          "command": "docker images --digests --format '{{.Repository}}:{{.Tag}} {{.Digest}}'",
+          "output": "app:abc123 sha256:9f86d081884c7d65\napp:prev  sha256:aaaaaaaaaaaaaaaa",
+          "explanation": {
+            "es": "abc123 es el digest que acabas de publicar. prev es el que reactivas si /health no da 200. latest no aparece como única referencia.",
+            "en": "abc123 is the digest you just published. prev is the one you reactivate if /health is not 200. latest does not appear as the only reference."
+          }
+        }
+      ],
+      "practice": {
+        "title": {
+          "es": "Simula el 200 y el vuelta atrás",
+          "en": "Simulate the 200 and the rollback"
+        },
+        "goal": {
+          "es": "Decidir en local si un archivo de salud publica o vuelve atrás, y dejar ese criterio en el workflow de tu repo.",
+          "en": "Decide locally whether a health file publishes or rolls back, and leave that rule in your repo's workflow."
+        },
+        "steps": [
+          {
+            "instruction": {
+              "es": "Crea un health de práctica en buen estado.",
+              "en": "Create a practice health file in good shape."
+            },
+            "command": "mkdir -p ~/practica/cicd/.github/workflows\nprintf '%s\\n' 'ok' > ~/practica/cicd/health.txt",
+            "expected": {
+              "es": "health.txt contiene ok.",
+              "en": "health.txt contains ok."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Traduce el archivo a un código HTTP.",
+              "en": "Translate the file into an HTTP code."
+            },
+            "command": "python3 -c 'import pathlib; t=pathlib.Path.home().joinpath(\"practica/cicd/health.txt\").read_text().strip(); print(200 if t==\"ok\" else 500)'",
+            "expected": {
+              "es": "200.",
+              "en": "200."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Rompe el archivo y mira el código de rollback.",
+              "en": "Break the file and look at the rollback code."
+            },
+            "command": "printf '%s\\n' 'mal' > ~/practica/cicd/health.txt\npython3 -c 'import pathlib; t=pathlib.Path.home().joinpath(\"practica/cicd/health.txt\").read_text().strip(); code=200 if t==\"ok\" else 500; print(code); print(\"publica\" if code==200 else \"rollback\")'",
+            "expected": {
+              "es": "500 y rollback. Vuelves a la versión anterior. No tocas un servidor.",
+              "en": "500 and rollback. You return to the previous version. You do not touch a server."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Deja el job de deploy detrás del test.",
+              "en": "Leave the deploy job behind the test."
+            },
+            "command": "printf '%s\\n' 'Hola' > ~/practica/cicd/README.md\nprintf '%s\\n' '#!/bin/sh' 'grep -q Hola README.md' > ~/practica/cicd/pruebas.sh\ncat > ~/practica/cicd/.github/workflows/ci.yml << 'EOF'\nname: ci\non:\n  push:\npermissions:\n  contents: read\njobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v7\n      - run: sh pruebas.sh\n  deploy:\n    needs: [test]\n    if: github.ref == 'refs/heads/main'\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo \"salud y sha ${{ github.sha }}\"\nEOF\npython3 -c 'import pathlib; t=pathlib.Path.home().joinpath(\"practica/cicd/.github/workflows/ci.yml\").read_text(); print(\"ok\" if \"needs: [test]\" in t and \"github.sha\" in t else \"mal\")'",
+            "expected": {
+              "es": "La línea ok. deploy no corre si test falla.",
+              "en": "The line ok. deploy does not run if test fails."
+            }
+          }
+        ]
+      },
+      "quiz": [
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "curl a /health imprime 500. ¿Qué haces?",
+            "en": "curl to /health prints 500. What do you do?"
+          },
+          "options": {
+            "es": [
+              "Das la versión por buena",
+              "Reactivas el artefacto anterior",
+              "Borras la base",
+              "Publicas el tag latest"
+            ],
+            "en": [
+              "You accept the version",
+              "You reactivate the previous artifact",
+              "You delete the database",
+              "You publish the latest tag"
+            ]
+          },
+          "correct": 1,
+          "explanation": {
+            "es": "500 no es salud. 200 sí. Sin el artefacto anterior guardado no hay vuelta.",
+            "en": "500 is not healthy. 200 is. Without the previous artifact saved there is no way back."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "¿Qué comando deja el deploy quieto si la prueba falló?",
+            "en": "Which setting keeps deploy still if the test failed?"
+          },
+          "options": {
+            "es": [
+              "needs: [test]",
+              "on: [pull_request]",
+              "npm install",
+              "chmod 777"
+            ],
+            "en": [
+              "needs: [test]",
+              "on: [pull_request]",
+              "npm install",
+              "chmod 777"
+            ]
+          },
+          "correct": 0,
+          "explanation": {
+            "es": "needs espera el éxito de test. Un deploy sin needs puede publicar el commit rojo.",
+            "en": "needs waits for test to succeed. A deploy without needs can publish the red commit."
+          }
+        },
+        {
+          "type": "TRUE_FALSE",
+          "question": {
+            "es": "Un contenedor en running ya demuestra que /health responde 200.",
+            "en": "A container in running already proves that /health answers 200."
+          },
+          "correct": false,
+          "explanation": {
+            "es": "El proceso puede arrancar y no servir. El 200 se mide con una petición.",
+            "en": "The process can start and still not serve. The 200 is measured with a request."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "El log del deploy muestra github.sha. ¿Qué te da esa línea?",
+            "en": "The deploy log shows github.sha. What does that line give you?"
+          },
+          "options": {
+            "es": [
+              "La contraseña de la base",
+              "El tag latest",
+              "El commit que quedó publicado",
+              "La IP elástica"
+            ],
+            "en": [
+              "The database password",
+              "The latest tag",
+              "The commit that was published",
+              "The elastic IP"
+            ]
+          },
+          "correct": 2,
+          "explanation": {
+            "es": "El sha es el registro. Copiar archivos a mano no lo deja escrito.",
+            "en": "The sha is the record. Copying files by hand does not write it down."
+          }
+        }
+      ]
+    },
+    "ci-secrets": {
+      "gaps": {
+        "es": "pull_request desde un fork no recibe secretos. pull_request_target sí corre con los secretos del repo base. Si además haces checkout del código del fork, ese código los ve.\nNo pongas secrets. en el env del workflow entero si solo el job de deploy los necesita. Cada job los heredaría.\nGitHub enmascara el valor exacto en el log. No enmascara un base64, un corte o un echo partido. Si apareció, se rota.\nEl YAML guarda el nombre, secrets.DEPLOY_TOKEN, nunca el valor. Un token escrito en el archivo queda en el historial.\nEl valor de práctica cambia-esto no es un token. No lo pegues en el YAML para probar el enmascarado.",
+        "en": "A pull_request from a fork does not receive secrets. pull_request_target does run with the base repo's secrets. If you also check out the fork's code, that code sees them.\nDo not put secrets. in the workflow-level env if only the deploy job needs them. Every job would inherit them.\nGitHub masks the exact value in the log. It does not mask a base64, a slice, or a split echo. If it showed up, rotate it.\nThe YAML stores the name, secrets.DEPLOY_TOKEN, never the value. A token written in the file stays in history.\nThe practice value cambia-esto is not a token. Do not paste it into the YAML to test masking."
+      },
+      "diagram": {
+        "type": "comparison",
+        "title": {
+          "es": "Dónde vive el token",
+          "en": "Where the token lives"
+        },
+        "nodes": [
+          {
+            "icon": "📄",
+            "label": {
+              "es": "En el YAML",
+              "en": "In the YAML"
+            },
+            "description": {
+              "es": "Queda en el historial del repo. Hay que rotarlo.",
+              "en": "It stays in the repo history. You have to rotate it."
+            }
+          },
+          {
+            "icon": "🔒",
+            "label": {
+              "es": "secrets.NOMBRE",
+              "en": "secrets.NAME"
+            },
+            "description": {
+              "es": "El valor está en la configuración del repo.",
+              "en": "The value is in the repo settings."
+            }
+          },
+          {
+            "icon": "🚫",
+            "label": {
+              "es": "Fork",
+              "en": "Fork"
+            },
+            "description": {
+              "es": "Un PR externo no debe recibirlo.",
+              "en": "An external PR must not receive it."
+            }
+          }
+        ]
+      },
+      "terminal": [
+        {
+          "command": "grep -n 'secrets.' .github/workflows/ci.yml",
+          "output": "14:          TOKEN: ${{ secrets.DEPLOY_TOKEN }}",
+          "explanation": {
+            "es": "La línea trae el nombre del secreto, no el valor. Si grep encontrara ghp_ o una clave AKIA, ese archivo ya está filtrado y el token se rota.",
+            "en": "The line has the secret's name, not the value. If grep found ghp_ or an AKIA key, that file is already leaked and the token gets rotated."
+          }
+        },
+        {
+          "command": "git log -S 'ghp_' --oneline",
+          "output": "a1b2c3d agrega workflow",
+          "explanation": {
+            "es": "-S muestra un commit donde esa cadena entró o salió. Si hay una línea, el valor estuvo en el historial. Borrar el archivo en un commit nuevo no lo saca de este.",
+            "en": "-S shows a commit where that string entered or left. If there is a line, the value was in history. Deleting the file in a new commit does not remove it from this one."
+          }
+        }
+      ],
+      "practice": {
+        "title": {
+          "es": "Referencia el secreto sin escribirlo",
+          "en": "Reference the secret without writing it"
+        },
+        "goal": {
+          "es": "Dejar ${{ secrets.DEPLOY_TOKEN }} en el workflow y comprobar que el valor de práctica no está en el YAML. El repo es el tuyo, en GitHub.",
+          "en": "Leave ${{ secrets.DEPLOY_TOKEN }} in the workflow and check that the practice value is not in the YAML. The repo is yours, on GitHub."
+        },
+        "steps": [
+          {
+            "instruction": {
+              "es": "Escribe el valor solo en un .env ignorado.",
+              "en": "Write the value only in an ignored .env."
+            },
+            "command": "mkdir -p ~/practica/cicd/.github/workflows\ngit -C ~/practica/cicd rev-parse --is-inside-work-tree >/dev/null 2>&1 || git -C ~/practica/cicd init -b main\nprintf '%s\\n' '.env' > ~/practica/cicd/.gitignore\nprintf '%s\\n' 'DB_PASSWORD=cambia-esto' > ~/practica/cicd/.env",
+            "expected": {
+              "es": ".env existe y .gitignore lo nombra. No hagas git add .env.",
+              "en": ".env exists and .gitignore names it. Do not git add .env."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Escribe el workflow con la referencia.",
+              "en": "Write the workflow with the reference."
+            },
+            "command": "cat > ~/practica/cicd/.github/workflows/ci.yml << 'EOF'\nname: ci\non:\n  push:\npermissions:\n  contents: read\njobs:\n  deploy:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v7\n      - name: Despliegue\n        env:\n          TOKEN: ${{ secrets.DEPLOY_TOKEN }}\n        run: test -n \"$TOKEN\"\nEOF",
+            "expected": {
+              "es": "ci.yml contiene secrets.DEPLOY_TOKEN y no el valor.",
+              "en": "ci.yml contains secrets.DEPLOY_TOKEN and not the value."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Falla si el valor o un prefijo real se coló.",
+              "en": "Fail if the value or a real prefix slipped in."
+            },
+            "command": "python3 -c 'import pathlib; t=pathlib.Path.home().joinpath(\"practica/cicd/.github/workflows/ci.yml\").read_text(); print(\"referencia\" if \"secrets.DEPLOY_TOKEN\" in t else \"no\"); print(\"limpio\" if \"cambia-esto\" not in t and \"ghp_\" not in t and \"AKIA\" not in t else \"filtrado\")'",
+            "expected": {
+              "es": "Dos líneas: referencia y limpio.",
+              "en": "Two lines: referencia and limpio."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Confirma que git ignora el .env.",
+              "en": "Confirm that git ignores the .env."
+            },
+            "command": "git -C ~/practica/cicd check-ignore -v .env",
+            "expected": {
+              "es": ".gitignore:1:.env y la ruta .env. Código 0.",
+              "en": ".gitignore:1:.env and the path .env. Exit code 0."
+            }
+          }
+        ]
+      },
+      "quiz": [
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "El YAML tiene ${{ secrets.DEPLOY_TOKEN }}. ¿Dónde está el valor?",
+            "en": "The YAML has ${{ secrets.DEPLOY_TOKEN }}. Where is the value?"
+          },
+          "options": {
+            "es": [
+              "Cifrado en el mismo archivo",
+              "En el README",
+              "En la configuración del repo, inyectado al job",
+              "En el artefacto"
+            ],
+            "en": [
+              "Encrypted in the same file",
+              "In the README",
+              "In the repo settings, injected into the job",
+              "In the artifact"
+            ]
+          },
+          "correct": 2,
+          "explanation": {
+            "es": "El archivo solo tiene el nombre. El valor vive en Settings y entra en memoria del runner.",
+            "en": "The file only has the name. The value lives in Settings and enters the runner's memory."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "¿Qué evento corre con los secretos del repo base y por eso no debe hacer checkout de un fork?",
+            "en": "Which event runs with the base repo's secrets and therefore must not check out a fork?"
+          },
+          "options": {
+            "es": [
+              "pull_request_target",
+              "pull_request de un fork",
+              "push a una rama de prueba",
+              "workflow_dispatch vacío"
+            ],
+            "en": [
+              "pull_request_target",
+              "a fork's pull_request",
+              "a push to a test branch",
+              "an empty workflow_dispatch"
+            ]
+          },
+          "correct": 0,
+          "explanation": {
+            "es": "pull_request de un fork no recibe secretos. pull_request_target sí, y el código del fork no debe ejecutarse con ellos.",
+            "en": "A fork's pull_request does not receive secrets. pull_request_target does, and the fork's code must not run with them."
+          }
+        },
+        {
+          "type": "TRUE_FALSE",
+          "question": {
+            "es": "Escribir el token en el YAML lo deja cifrado para siempre.",
+            "en": "Writing the token in the YAML leaves it encrypted forever."
+          },
+          "correct": false,
+          "explanation": {
+            "es": "Queda en texto en el historial. Hay que rotarlo y sacar el commit, en ese orden.",
+            "en": "It stays as text in history. You rotate it and remove the commit, in that order."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "Esta salida del log mostró el valor del secreto. ¿Qué haces con ese token?",
+            "en": "This log output showed the secret's value. What do you do with that token?"
+          },
+          "options": {
+            "es": [
+              "Nada: el enmascarado lo borra después",
+              "Lo rotas",
+              "Lo copias al README",
+              "Lo subes como artefacto"
+            ],
+            "en": [
+              "Nothing: masking deletes it later",
+              "You rotate it",
+              "You copy it to the README",
+              "You upload it as an artifact"
+            ]
+          },
+          "correct": 1,
+          "explanation": {
+            "es": "Si se vio, se considera filtrado. El valor nuevo reemplaza al viejo. Borrar la línea del YAML no alcanza.",
+            "en": "If it was seen, it is treated as leaked. The new value replaces the old one. Deleting the YAML line is not enough."
+          }
+        }
+      ]
+    },
+    "environments": {
+      "gaps": {
+        "es": "environment: production entrega a ese job los secretos de producción y puede exigir un revisor. No lo pongas en el job que corre en cada pull_request.\nEl job de test corre siempre y no lleva ese environment. El deploy depende de test y solo en push a main. Si needs apunta a un job que el if salta, el deploy no corre nunca.\nStaging se parece a producción en los pasos y usa datos de ensayo. Compartir la base real convierte el ensayo en un cambio sobre los usuarios.\nLos secretos de preview y los de production son listas distintas. Un nombre repetido en los dos entornos no los mezcla: cada environment tiene el suyo.\nLa protección de rama del environment puede limitar qué rama despliega. El YAML solo no alcanza si en Settings no pediste revisor.",
+        "en": "environment: production gives that job the production secrets and can require a reviewer. Do not put it on the job that runs on every pull_request.\nThe test job runs every time and does not carry that environment. Deploy depends on test and only on a push to main. If needs points at a job that the if skips, deploy never runs.\nStaging resembles production in the steps and uses rehearsal data. Sharing the real database turns the rehearsal into a change on the users.\nPreview secrets and production secrets are different lists. A repeated name in both environments does not merge them: each environment has its own.\nThe environment's branch protection can limit which branch deploys. The YAML alone is not enough if you did not ask for a reviewer in Settings."
+      },
+      "diagram": {
+        "type": "comparison",
+        "title": {
+          "es": "Preview y producción",
+          "en": "Preview and production"
+        },
+        "nodes": [
+          {
+            "icon": "👀",
+            "label": {
+              "es": "pull_request",
+              "en": "pull_request"
+            },
+            "description": {
+              "es": "Prueba el cambio. Sin secretos de producción.",
+              "en": "Tests the change. No production secrets."
+            }
+          },
+          {
+            "icon": "🧪",
+            "label": {
+              "es": "staging",
+              "en": "staging"
+            },
+            "description": {
+              "es": "Los mismos pasos, con datos de ensayo.",
+              "en": "The same steps, with rehearsal data."
+            }
+          },
+          {
+            "icon": "✅",
+            "label": {
+              "es": "production",
+              "en": "production"
+            },
+            "description": {
+              "es": "Main, needs test y un revisor.",
+              "en": "Main, needs test, and a reviewer."
+            }
+          }
+        ]
+      },
+      "terminal": [
+        {
+          "command": "gh api repos/TU_USUARIO/TU_REPO/environments --jq '.environments[].name'",
+          "output": "preview\nproduction",
+          "explanation": {
+            "es": "Esos nombres son los entornos del repo. El job tiene que usar el mismo texto en environment:. Si production no aparece, el YAML lo crea sin revisor hasta que lo configures en Settings.",
+            "en": "Those names are the repo's environments. The job has to use the same text in environment:. If production does not appear, the YAML creates it without a reviewer until you configure it in Settings."
+          }
+        },
+        {
+          "command": "grep -n 'environment:' .github/workflows/ci.yml",
+          "output": "18:    environment: production",
+          "explanation": {
+            "es": "Una sola línea, en el job deploy. Si el job de preview también dice production, ese job recibe los secretos de producción.",
+            "en": "A single line, on the deploy job. If the preview job also says production, that job receives the production secrets."
+          }
+        }
+      ],
+      "practice": {
+        "title": {
+          "es": "Separa preview de production",
+          "en": "Separate preview from production"
+        },
+        "goal": {
+          "es": "Escribir un workflow donde solo el deploy nombra environment: production, y solo después del test, en push a main. Lo subes a tu repo de GitHub.",
+          "en": "Write a workflow where only deploy names environment: production, and only after the test, on a push to main. You push it to your GitHub repo."
+        },
+        "steps": [
+          {
+            "instruction": {
+              "es": "Prepara la prueba del repo.",
+              "en": "Prepare the repo test."
+            },
+            "command": "mkdir -p ~/practica/cicd/.github/workflows\nprintf '%s\\n' 'Hola' > ~/practica/cicd/README.md\nprintf '%s\\n' '#!/bin/sh' 'echo ok' > ~/practica/cicd/pruebas.sh",
+            "expected": {
+              "es": "pruebas.sh imprime ok.",
+              "en": "pruebas.sh prints ok."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Escribe test sin entorno y deploy con production.",
+              "en": "Write test with no environment and deploy with production."
+            },
+            "command": "cat > ~/practica/cicd/.github/workflows/ci.yml << 'EOF'\nname: ci\non:\n  push:\n  pull_request:\npermissions:\n  contents: read\njobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v7\n      - run: sh pruebas.sh\n  deploy:\n    needs: [test]\n    if: github.event_name == 'push' && github.ref == 'refs/heads/main'\n    environment: production\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo \"sha ${{ github.sha }}\"\nEOF",
+            "expected": {
+              "es": "ci.yml tiene environment: production solo en el bloque de deploy.",
+              "en": "ci.yml has environment: production only in the deploy block."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Cuenta menciones y exige needs.",
+              "en": "Count mentions and require needs."
+            },
+            "command": "python3 -c 'import pathlib; t=pathlib.Path.home().joinpath(\"practica/cicd/.github/workflows/ci.yml\").read_text(); print(t.count(\"environment: production\")); print(\"needs\" if \"needs: [test]\" in t else \"no\"); print(\"preview-limpio\" if \"environment: preview\" not in t else \"preview\")'",
+            "expected": {
+              "es": "1, needs y preview-limpio. Una sola mención de production.",
+              "en": "1, needs, and preview-limpio. A single mention of production."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Confirma que el job test no nombra production.",
+              "en": "Confirm the test job does not name production."
+            },
+            "command": "python3 -c 'import pathlib; t=pathlib.Path.home().joinpath(\"practica/cicd/.github/workflows/ci.yml\").read_text(); test, deploy = t.split(\"  deploy:\", 1); print(\"test-sin-prod\" if \"environment:\" not in test else \"mezclado\")'",
+            "expected": {
+              "es": "La línea test-sin-prod.",
+              "en": "The line test-sin-prod."
+            }
+          }
+        ]
+      },
+      "quiz": [
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "¿En qué job va environment: production?",
+            "en": "On which job does environment: production go?"
+          },
+          "options": {
+            "es": [
+              "En el de test de cada pull request",
+              "En el deploy de main, después del test",
+              "En todos los jobs",
+              "En el README"
+            ],
+            "en": [
+              "On the test of every pull request",
+              "On the main deploy, after the test",
+              "On every job",
+              "In the README"
+            ]
+          },
+          "correct": 1,
+          "explanation": {
+            "es": "Ese environment trae secretos y puede pedir un revisor. El test del PR no lo nombra.",
+            "en": "That environment brings secrets and can ask for a reviewer. The PR test does not name it."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "Staging existe para…",
+            "en": "Staging exists to…"
+          },
+          "options": {
+            "es": [
+              "Usar la base de producción y ahorrar",
+              "Guardar el token en git",
+              "Ensayar el despliegue sin los usuarios reales",
+              "Apagar el job de test"
+            ],
+            "en": [
+              "Use the production database and save money",
+              "Store the token in git",
+              "Rehearse the deploy without the real users",
+              "Turn off the test job"
+            ]
+          },
+          "correct": 2,
+          "explanation": {
+            "es": "Mismos pasos, otros datos. Si comparte la base real, el ensayo ya es producción.",
+            "en": "Same steps, other data. If it shares the real database, the rehearsal is already production."
+          }
+        },
+        {
+          "type": "TRUE_FALSE",
+          "question": {
+            "es": "Un environment protegido, por sí solo, salta las pruebas.",
+            "en": "A protected environment, by itself, skips the tests."
+          },
+          "correct": false,
+          "explanation": {
+            "es": "El revisor es una compuerta más. needs: [test] sigue haciendo falta.",
+            "en": "The reviewer is one more gate. needs: [test] is still required."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "grep environment: muestra una sola línea, en deploy. ¿Qué miras?",
+            "en": "grep environment: shows a single line, on deploy. What are you looking at?"
+          },
+          "options": {
+            "es": [
+              "Los secretos de producción no entran al job de test",
+              "El test quedó sin pruebas",
+              "El bucket es público",
+              "latest reemplazó al sha"
+            ],
+            "en": [
+              "Production secrets do not enter the test job",
+              "The test was left without tests",
+              "The bucket is public",
+              "latest replaced the sha"
+            ]
+          },
+          "correct": 0,
+          "explanation": {
+            "es": "Cada mención de environment: production entrega esos secretos a ese job. Una sola, en deploy, es el corte.",
+            "en": "Each mention of environment: production hands those secrets to that job. A single one, on deploy, is the cut."
+          }
+        }
+      ]
+    }
+  }
+}
