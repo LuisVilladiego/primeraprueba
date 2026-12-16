@@ -91,7 +91,7 @@ export function KahootQuiz({
   }, [phase, index]);
 
   useEffect(() => {
-    if (phase === "question" && left === 0) reveal(null);
+    if (phase === "question" && left === 0 && Date.now() >= deadline.current) reveal(null);
   }, [left, phase, reveal]);
 
   const start = () => {
@@ -99,6 +99,8 @@ export function KahootQuiz({
     setAnswers([]);
     setStreak(0);
     setPicked(null);
+    setLeft(SECONDS);
+    deadline.current = Date.now() + SECONDS * 1000;
     setPhase(playable.length ? "question" : "done");
   };
 
@@ -112,6 +114,8 @@ export function KahootQuiz({
     }
     setIndex((value) => value + 1);
     setPicked(null);
+    setLeft(SECONDS);
+    deadline.current = Date.now() + SECONDS * 1000;
     setPhase("question");
   };
 
