@@ -1,0 +1,451 @@
+{
+  "level": 0,
+  "lessons": {
+    "what-is-a-computer": {
+      "gaps": {
+        "es": "Entre el botón de encendido y el sistema operativo está el firmware, hoy casi siempre UEFI.\nPrueba el hardware básico y carga el sistema desde el disco.\nNo es la RAM ni el sistema operativo: si el disco no arranca, el firmware se queda en su propia pantalla.",
+        "en": "Between the power button and the operating system sits the firmware, almost always UEFI today.\nIt checks the basic hardware and loads the system from disk.\nIt is not RAM and it is not the operating system: if the disk will not boot, the firmware stays on its own screen."
+      },
+      "diagram": {
+        "type": "flowchart",
+        "title": { "es": "Por dónde pasa un dato", "en": "Where a piece of data goes" },
+        "nodes": [
+          { "icon": "⌨️", "label": { "es": "Entrada", "en": "Input" }, "description": { "es": "Teclado, mouse o red entregan datos", "en": "Keyboard, mouse, or network deliver data" } },
+          { "icon": "🧠", "label": { "es": "CPU", "en": "CPU" }, "description": { "es": "Ejecuta las instrucciones del programa", "en": "Runs the program's instructions" } },
+          { "icon": "🧮", "label": { "es": "RAM", "en": "RAM" }, "description": { "es": "Guarda lo que está en uso; se pierde al apagar", "en": "Holds what is in use; it is lost at shutdown" } },
+          { "icon": "💾", "label": { "es": "Disco", "en": "Disk" }, "description": { "es": "SSD o HDD: conserva los datos sin energía", "en": "SSD or HDD: keeps data without power" } },
+          { "icon": "🖥️", "label": { "es": "Salida", "en": "Output" }, "description": { "es": "La pantalla muestra el resultado", "en": "The screen shows the result" } }
+        ]
+      },
+      "terminal": [
+        {
+          "command": "free -h",
+          "output": "               total        used        free      shared  buff/cache   available\nMem:            15Gi       4.1Gi       8.2Gi       180Mi       3.4Gi        11Gi\nSwap:          4.0Gi          0B       4.0Gi",
+          "explanation": {
+            "es": "La fila Mem es la RAM. available es lo que todavía puedes usar. Swap es disco de respaldo: 0B en used significa que ahora no se está usando.",
+            "en": "The Mem row is RAM. available is what you can still use. Swap is backup disk: 0B under used means it is not being used right now."
+          }
+        }
+      ],
+      "practice": {
+        "title": { "es": "Identifica tu equipo", "en": "Identify your machine" },
+        "goal": { "es": "Ver la arquitectura del CPU y dejar una nota en disco, dentro de ~/practica.", "en": "See the CPU architecture and leave a note on disk, inside ~/practica." },
+        "steps": [
+          { "instruction": { "es": "Mira el tipo de sistema", "en": "See the system type" }, "command": "uname -s", "expected": { "es": "Linux, o Darwin si estás en macOS", "en": "Linux, or Darwin if you are on macOS" } },
+          { "instruction": { "es": "Mira la arquitectura del CPU", "en": "See the CPU architecture" }, "command": "uname -m", "expected": { "es": "x86_64 en Intel/AMD, o arm64 en Apple Silicon", "en": "x86_64 on Intel/AMD, or arm64 on Apple Silicon" } },
+          { "instruction": { "es": "Crea la carpeta de práctica", "en": "Create the practice folder" }, "command": "mkdir -p ~/practica", "expected": { "es": "No imprime nada si salió bien", "en": "Prints nothing if it worked" } },
+          { "instruction": { "es": "Guarda una línea en el disco y léela", "en": "Save one line to disk and read it back" }, "command": "printf 'cpu y ram\\n' > ~/practica/nota.txt && cat ~/practica/nota.txt", "expected": { "es": "Ves la línea cpu y ram. Sigue ahí si cierras la terminal", "en": "You see the line cpu y ram. It stays if you close the terminal" } }
+        ]
+      },
+      "quiz": [
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": { "es": "En free -h, ¿qué fila es la RAM?", "en": "In free -h, which row is RAM?" },
+          "options": { "es": ["Swap", "Disk", "Mem", "CPU"], "en": ["Swap", "Disk", "Mem", "CPU"] },
+          "correct": 2,
+          "explanation": { "es": "Mem es la memoria de trabajo. Swap es espacio en disco.", "en": "Mem is working memory. Swap is space on disk." }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": { "es": "¿Qué conserva tus archivos al apagar?", "en": "What keeps your files when you shut down?" },
+          "options": { "es": ["El SSD o el HDD", "La RAM", "La caché del navegador en RAM", "El ventilador"], "en": ["The SSD or the HDD", "RAM", "The browser cache in RAM", "The fan"] },
+          "correct": 0,
+          "explanation": { "es": "El almacenamiento es no volátil. La RAM se vacía sin energía.", "en": "Storage is non-volatile. RAM empties without power." }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": { "es": "¿Qué es un NVMe?", "en": "What is an NVMe?" },
+          "options": { "es": ["Un tipo de RAM", "Un sistema operativo", "Un disco magnético", "Un SSD que va por PCIe"], "en": ["A kind of RAM", "An operating system", "A magnetic disk", "An SSD that uses PCIe"] },
+          "correct": 3,
+          "explanation": { "es": "NVMe es un SSD sobre PCIe, no un cable SATA ni la RAM.", "en": "NVMe is an SSD on PCIe, not a SATA cable and not RAM." }
+        },
+        {
+          "type": "TRUE_FALSE",
+          "question": { "es": "Un ciclo de reloj de la CPU es siempre una instrucción completa.", "en": "One CPU clock cycle is always one complete instruction." },
+          "correct": false,
+          "explanation": { "es": "El GHz cuenta ciclos. En un ciclo puede haber más de una instrucción, o hacer falta varios.", "en": "GHz counts cycles. One cycle can do more than one instruction, or an instruction can take several." }
+        }
+      ]
+    },
+    "what-is-an-operating-system": {
+      "gaps": {
+        "es": "Tus programas no abren el disco ni la red por su cuenta. Le piden eso al kernel con una llamada al sistema (system call).\nEl kernel hace el trabajo y devuelve el resultado, o un error.\nEsa puerta es la frontera entre el espacio de usuario y el espacio de kernel.",
+        "en": "Your programs do not open the disk or the network on their own. They ask the kernel with a system call.\nThe kernel does the work and returns the result, or an error.\nThat door is the boundary between user space and kernel space."
+      },
+      "diagram": {
+        "type": "flowchart",
+        "title": { "es": "Una app pide un archivo", "en": "An app asks for a file" },
+        "nodes": [
+          { "icon": "📱", "label": { "es": "Tu programa", "en": "Your program" }, "description": { "es": "Pide abrir un archivo", "en": "Asks to open a file" } },
+          { "icon": "🚪", "label": { "es": "Llamada al sistema", "en": "System call" }, "description": { "es": "El pedido entra al kernel", "en": "The request enters the kernel" } },
+          { "icon": "🐧", "label": { "es": "Kernel", "en": "Kernel" }, "description": { "es": "Revisa permisos y habla con el disco", "en": "Checks permissions and talks to the disk" } },
+          { "icon": "💾", "label": { "es": "Disco", "en": "Disk" }, "description": { "es": "Devuelve los bytes del archivo", "en": "Returns the file's bytes" } },
+          { "icon": "📄", "label": { "es": "Respuesta", "en": "Reply" }, "description": { "es": "El programa recibe los datos o un error", "en": "The program gets the data or an error" } }
+        ]
+      },
+      "terminal": [
+        {
+          "command": "uname -r",
+          "output": "6.8.0-49-generic",
+          "explanation": {
+            "es": "Ese número es la versión del kernel, la pieza que habla con el hardware. En Ubuntu suele terminar en -generic.",
+            "en": "That number is the kernel version, the piece that talks to the hardware. On Ubuntu it usually ends in -generic."
+          }
+        }
+      ],
+      "practice": {
+        "title": { "es": "Mira el kernel y un usuario", "en": "Look at the kernel and a user" },
+        "goal": { "es": "Leer la versión del kernel y ver que el sistema tiene cuentas de usuario.", "en": "Read the kernel version and see that the system has user accounts." },
+        "steps": [
+          { "instruction": { "es": "Muestra el nombre del sistema", "en": "Show the system name" }, "command": "uname -s", "expected": { "es": "Linux o Darwin", "en": "Linux or Darwin" } },
+          { "instruction": { "es": "Muestra la versión del kernel", "en": "Show the kernel version" }, "command": "uname -r", "expected": { "es": "Un número de versión, no el nombre de una app", "en": "A version number, not an app name" } },
+          { "instruction": { "es": "Mira la primera cuenta del sistema", "en": "Look at the first system account" }, "command": "head -n 1 /etc/passwd", "expected": { "es": "Una línea con campos separados por dos puntos", "en": "One line with fields separated by colons" } },
+          { "instruction": { "es": "Crea la carpeta de práctica", "en": "Create the practice folder" }, "command": "mkdir -p ~/practica", "expected": { "es": "Sin mensaje de error", "en": "No error message" } }
+        ]
+      },
+      "quiz": [
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": { "es": "¿Qué muestra uname -r?", "en": "What does uname -r show?" },
+          "options": { "es": ["La versión del kernel", "La lista de archivos", "Tu contraseña", "El escritorio"], "en": ["The kernel version", "The file list", "Your password", "The desktop"] },
+          "correct": 0,
+          "explanation": { "es": "-r es la release del kernel. No lista carpetas.", "en": "-r is the kernel release. It does not list folders." }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": { "es": "¿Dónde corren el navegador y el editor?", "en": "Where do the browser and the editor run?" },
+          "options": { "es": ["En el firmware", "Dentro del disco, apagados", "En la placa madre", "En el espacio de usuario"], "en": ["In the firmware", "Inside the disk, powered off", "On the motherboard", "In user space"] },
+          "correct": 3,
+          "explanation": { "es": "Tus programas van en espacio de usuario. El kernel queda aparte.", "en": "Your programs run in user space. The kernel stays separate." }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": { "es": "¿Qué hace el kernel con la CPU?", "en": "What does the kernel do with the CPU?" },
+          "options": { "es": ["La apaga al abrir un programa", "Reparte turnos entre procesos", "Guarda las fotos", "Dibuja la ventana"], "en": ["Turns it off when you open a program", "Shares turns among processes", "Saves photos", "Draws the window"] },
+          "correct": 1,
+          "explanation": { "es": "El scheduler, dentro del kernel, decide qué proceso usa la CPU.", "en": "The scheduler, inside the kernel, decides which process uses the CPU." }
+        },
+        {
+          "type": "TRUE_FALSE",
+          "question": { "es": "En Linux, los drivers suelen ejecutarse dentro del kernel.", "en": "On Linux, drivers usually run inside the kernel." },
+          "correct": true,
+          "explanation": { "es": "Un driver es código del kernel, a veces cargado como módulo. No es una app más.", "en": "A driver is kernel code, sometimes loaded as a module. It is not just another app." }
+        }
+      ]
+    },
+    "processes-and-memory": {
+      "diagram": {
+        "type": "flowchart",
+        "title": { "es": "De programa a proceso", "en": "From program to process" },
+        "nodes": [
+          { "icon": "📄", "label": { "es": "Programa en disco", "en": "Program on disk" }, "description": { "es": "Todavía no se está ejecutando", "en": "It is not running yet" } },
+          { "icon": "🆕", "label": { "es": "Proceso nuevo", "en": "New process" }, "description": { "es": "Recibe un PID y memoria propia", "en": "Gets a PID and its own memory" } },
+          { "icon": "⏳", "label": { "es": "Listo", "en": "Ready" }, "description": { "es": "Espera un turno de CPU", "en": "Waits for a CPU turn" } },
+          { "icon": "🏃", "label": { "es": "Ejecutando", "en": "Running" }, "description": { "es": "Un CPU lógico corre uno de sus hilos", "en": "One logical CPU runs one of its threads" } },
+          { "icon": "💤", "label": { "es": "Esperando", "en": "Waiting" }, "description": { "es": "Está parado por disco o red", "en": "It is paused for disk or network" } },
+          { "icon": "✅", "label": { "es": "Terminado", "en": "Finished" }, "description": { "es": "Libera su memoria", "en": "Releases its memory" } }
+        ]
+      },
+      "terminal": [
+        {
+          "command": "echo $$",
+          "output": "1842",
+          "explanation": {
+            "es": "$$ es el PID de tu shell. El número cambia en cada sesión. Importa que sea un entero, no el texto del comando.",
+            "en": "$$ is your shell's PID. The number changes every session. What matters is that it is an integer, not the command text."
+          }
+        }
+      ],
+      "practice": {
+        "title": { "es": "Encuentra el PID de tu shell", "en": "Find your shell's PID" },
+        "goal": { "es": "Ver que la terminal es un proceso con número propio y que no estás solo en el sistema.", "en": "See that the terminal is a process with its own number and that you are not alone on the system." },
+        "steps": [
+          { "instruction": { "es": "Imprime el PID de esta shell", "en": "Print this shell's PID" }, "command": "echo $$", "expected": { "es": "Un número entero", "en": "An integer" } },
+          { "instruction": { "es": "Confirma ese proceso en la lista", "en": "Confirm that process in the list" }, "command": "ps -p $$ -o pid,comm", "expected": { "es": "El mismo número y bash o zsh", "en": "The same number and bash or zsh" } },
+          { "instruction": { "es": "Mira otros procesos, solo las primeras líneas", "en": "Look at other processes, only the first lines" }, "command": "ps -o pid,comm | head -n 5", "expected": { "es": "Un encabezado y varios PID distintos", "en": "A header and several different PIDs" } },
+          { "instruction": { "es": "Crea la carpeta de práctica", "en": "Create the practice folder" }, "command": "mkdir -p ~/practica", "expected": { "es": "Sin error", "en": "No error" } }
+        ]
+      },
+      "quiz": [
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": { "es": "¿Qué imprime echo $$?", "en": "What does echo $$ print?" },
+          "options": { "es": ["Tu contraseña", "La RAM libre", "El PID de tu shell", "La ruta actual"], "en": ["Your password", "Free RAM", "Your shell's PID", "The current path"] },
+          "correct": 2,
+          "explanation": { "es": "$$ es el identificador del proceso de la shell, no una ruta.", "en": "$$ is the shell process identifier, not a path." }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": { "es": "Un proceso está esperando. ¿Qué significa?", "en": "A process is waiting. What does that mean?" },
+          "options": { "es": ["Ya terminó y no tiene PID", "Está parado por disco o red", "Se borró del disco", "Es el único que usa la CPU"], "en": ["It finished and has no PID", "It is paused for disk or network", "It was erased from disk", "It is the only one using the CPU"] },
+          "correct": 1,
+          "explanation": { "es": "Esperando significa I/O. Listo significa que quiere CPU.", "en": "Waiting means I/O. Ready means it wants the CPU." }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": { "es": "¿Cuándo existe la memoria virtual?", "en": "When does virtual memory exist?" },
+          "options": { "es": ["Siempre: cada proceso tiene la suya", "Solo si el disco está lleno", "Solo al apagar", "Solo si no hay RAM"], "en": ["Always: each process has its own", "Only if the disk is full", "Only at shutdown", "Only if there is no RAM"] },
+          "correct": 0,
+          "explanation": { "es": "La memoria virtual aísla procesos. El swap es el extra en disco cuando falta RAM.", "en": "Virtual memory isolates processes. Swap is the extra disk space when RAM runs out." }
+        },
+        {
+          "type": "TRUE_FALSE",
+          "question": { "es": "El swap es más rápido que la RAM.", "en": "Swap is faster than RAM." },
+          "correct": false,
+          "explanation": { "es": "El swap está en disco. Por eso abusar de él deja el equipo lento.", "en": "Swap is on disk. That is why leaning on it makes the machine slow." }
+        }
+      ]
+    },
+    "storage-and-files": {
+      "gaps": {
+        "es": "En Linux las mayúsculas forman parte del nombre: Notas.txt y notas.txt pueden existir juntos.\nEn Windows, para el usuario, casi siempre son el mismo archivo.\nLa extensión (.txt, .jpg) también es solo parte del nombre. No garantiza qué hay adentro.",
+        "en": "On Linux, capitals are part of the name: Notas.txt and notas.txt can both exist.\nOn Windows, for the user, they are almost always the same file.\nThe extension (.txt, .jpg) is also just part of the name. It does not guarantee what is inside."
+      },
+      "diagram": {
+        "type": "flowchart",
+        "title": { "es": "Del disco al nombre", "en": "From the disk to the name" },
+        "nodes": [
+          { "icon": "💿", "label": { "es": "Disco", "en": "Disk" }, "description": { "es": "HDD, SSD o NVMe guardan bytes", "en": "HDD, SSD, or NVMe store bytes" } },
+          { "icon": "🗂️", "label": { "es": "Sistema de archivos", "en": "Filesystem" }, "description": { "es": "ext4, XFS o Btrfs organizan esos bytes", "en": "ext4, XFS, or Btrfs organize those bytes" } },
+          { "icon": "📁", "label": { "es": "Directorio", "en": "Directory" }, "description": { "es": "Ahí vive el nombre del archivo", "en": "The file name lives there" } },
+          { "icon": "📄", "label": { "es": "Contenido", "en": "Contents" }, "description": { "es": "Los datos, aparte del nombre", "en": "The data, separate from the name" } }
+        ]
+      },
+      "terminal": [
+        {
+          "command": "find ~/practica -name nota.txt",
+          "output": "/home/ana/practica/nota.txt",
+          "explanation": {
+            "es": "La ruta absoluta empieza en /. El nombre del archivo es el último tramo. Si no imprime nada, el archivo no está con ese nombre exacto.",
+            "en": "The absolute path starts at /. The file name is the last piece. If it prints nothing, the file is not there under that exact name."
+          }
+        }
+      ],
+      "practice": {
+        "title": { "es": "Crea una ruta y encuéntrala", "en": "Create a path and find it" },
+        "goal": { "es": "Guardar un archivo dentro de ~/practica y ver la diferencia entre ruta absoluta y relativa.", "en": "Save a file inside ~/practica and see the difference between an absolute path and a relative one." },
+        "steps": [
+          { "instruction": { "es": "Crea la carpeta de documentos de práctica", "en": "Create the practice documents folder" }, "command": "mkdir -p ~/practica/docs", "expected": { "es": "Sin error", "en": "No error" } },
+          { "instruction": { "es": "Escribe una línea en un archivo", "en": "Write one line into a file" }, "command": "printf 'hola\\n' > ~/practica/docs/nota.txt", "expected": { "es": "Sin error. El archivo queda en disco", "en": "No error. The file stays on disk" } },
+          { "instruction": { "es": "Encuéntralo con la ruta absoluta", "en": "Find it with the absolute path" }, "command": "find ~/practica -name nota.txt", "expected": { "es": "Una ruta que termina en /docs/nota.txt", "en": "A path that ends in /docs/nota.txt" } },
+          { "instruction": { "es": "Entra a practica y lista docs con ruta relativa", "en": "Enter practica and list docs with a relative path" }, "command": "cd ~/practica && ls docs", "expected": { "es": "Ves nota.txt. docs no empieza por /", "en": "You see nota.txt. docs does not start with /" } },
+          { "instruction": { "es": "Confirma dónde quedaste", "en": "Confirm where you landed" }, "command": "pwd", "expected": { "es": "Una ruta absoluta que termina en /practica", "en": "An absolute path that ends in /practica" } }
+        ]
+      },
+      "quiz": [
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": { "es": "¿Cuál de estas rutas es relativa?", "en": "Which of these paths is relative?" },
+          "options": { "es": ["/home/ana", "/etc/passwd", "/tmp", "docs/nota.txt"], "en": ["/home/ana", "/etc/passwd", "/tmp", "docs/nota.txt"] },
+          "correct": 3,
+          "explanation": { "es": "No empieza por /. Se resuelve desde la carpeta actual.", "en": "It does not start with /. It is resolved from the current folder." }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": { "es": "¿Qué sistema de archivos usa RHEL por defecto?", "en": "Which filesystem does RHEL use by default?" },
+          "options": { "es": ["APFS", "XFS", "NTFS", "FAT32"], "en": ["APFS", "XFS", "NTFS", "FAT32"] },
+          "correct": 1,
+          "explanation": { "es": "RHEL usa XFS. ext4 es el habitual en Ubuntu y Debian.", "en": "RHEL uses XFS. ext4 is the usual one on Ubuntu and Debian." }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": { "es": "Ves /dev/nvme0n1. ¿Qué es?", "en": "You see /dev/nvme0n1. What is it?" },
+          "options": { "es": ["La carpeta personal", "Un proceso", "Un disco NVMe", "La memoria RAM"], "en": ["The home folder", "A process", "An NVMe disk", "RAM"] },
+          "correct": 2,
+          "explanation": { "es": "En /dev el disco NVMe aparece como nvme0n1. Un SATA suele ser sda.", "en": "Under /dev an NVMe disk shows up as nvme0n1. A SATA disk is usually sda." }
+        },
+        {
+          "type": "TRUE_FALSE",
+          "question": { "es": "En Linux, Notas.txt y notas.txt pueden ser dos archivos distintos.", "en": "On Linux, Notas.txt and notas.txt can be two different files." },
+          "correct": true,
+          "explanation": { "es": "El nombre distingue mayúsculas. En el disco de un Mac suelen ser el mismo.", "en": "The name is case-sensitive. On a Mac disk they are usually the same file." }
+        }
+      ]
+    },
+    "user-interfaces": {
+      "gaps": {
+        "es": "La ventana que muestra texto se llama terminal.\nEl programa que lee la línea y lanza el comando se llama shell. En Linux suele ser Bash.\nLa terminal muestra. El shell interpreta.",
+        "en": "The window that shows text is called the terminal.\nThe program that reads the line and starts the command is called the shell. On Linux it is usually Bash.\nThe terminal displays. The shell interprets."
+      },
+      "diagram": {
+        "type": "comparison",
+        "title": { "es": "Tres formas de pedir lo mismo", "en": "Three ways to ask for the same thing" },
+        "nodes": [
+          { "icon": "🖱️", "label": { "es": "GUI", "en": "GUI" }, "description": { "es": "Clics. Cómoda al empezar, difícil de repetir", "en": "Clicks. Easy at first, hard to repeat" } },
+          { "icon": "⌨️", "label": { "es": "CLI", "en": "CLI" }, "description": { "es": "Texto. Se puede anotar y automatizar", "en": "Text. You can write it down and automate it" } },
+          { "icon": "🌐", "label": { "es": "SSH", "en": "SSH" }, "description": { "es": "La CLI de un servidor que no tiene monitor", "en": "The CLI of a server that has no monitor" } }
+        ]
+      },
+      "terminal": [
+        {
+          "command": "ls --help | head -n 3",
+          "output": "Usage: ls [OPTION]... [FILE]...\nList information about the FILEs (the current directory by default).\nSort entries alphabetically if none of -cftuvSUX nor --sort is specified.",
+          "explanation": {
+            "es": "Usage es la forma del comando. En macOS, ls no tiene --help: el mismo dato está en man ls.",
+            "en": "Usage is the shape of the command. On macOS, ls has no --help: the same information is in man ls."
+          }
+        }
+      ],
+      "practice": {
+        "title": { "es": "Pide ayuda en texto", "en": "Ask for help in text" },
+        "goal": { "es": "Usar la CLI para saber dónde estás, listar ~/practica y abrir el manual de ls.", "en": "Use the CLI to see where you are, list ~/practica, and open the ls manual." },
+        "steps": [
+          { "instruction": { "es": "Muestra la carpeta actual", "en": "Show the current folder" }, "command": "pwd", "expected": { "es": "Una ruta absoluta", "en": "An absolute path" } },
+          { "instruction": { "es": "Asegura la carpeta de práctica y lístala", "en": "Make sure the practice folder exists and list it" }, "command": "mkdir -p ~/practica && ls ~/practica", "expected": { "es": "Nombres de lo que haya, o nada si está vacía", "en": "Names of whatever is there, or nothing if it is empty" } },
+          { "instruction": { "es": "Abre el manual de ls y sal con q", "en": "Open the ls manual and leave with q" }, "command": "man ls", "expected": { "es": "El manual de ls. q vuelve al prompt", "en": "The ls manual. q returns to the prompt" } },
+          { "instruction": { "es": "Crea una subcarpeta solo con un comando", "en": "Create a subfolder with one command" }, "command": "mkdir -p ~/practica/cli && ls ~/practica", "expected": { "es": "Aparece cli en la lista", "en": "cli shows up in the list" } }
+        ]
+      },
+      "quiz": [
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": { "es": "La primera línea de la ayuda dice Usage: ls. ¿Qué es?", "en": "The first help line says Usage: ls. What is it?" },
+          "options": { "es": ["Un error fatal", "La forma de escribir el comando", "La contraseña", "Un archivo borrado"], "en": ["A fatal error", "The way to write the command", "The password", "A deleted file"] },
+          "correct": 1,
+          "explanation": { "es": "Usage muestra el comando, las opciones y los argumentos.", "en": "Usage shows the command, the options, and the arguments." }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": { "es": "¿Qué significa CLI?", "en": "What does CLI stand for?" },
+          "options": { "es": ["Disco local interno", "Copia de la imagen", "Interfaz de línea de comandos", "Cuenta de inicio de sesión"], "en": ["Central local disk", "Copy of the image", "Command line interface", "Login account"] },
+          "correct": 2,
+          "explanation": { "es": "CLI es la interfaz de texto. GUI es la gráfica.", "en": "CLI is the text interface. GUI is the graphical one." }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": { "es": "¿Por qué muchos servidores no cargan una GUI?", "en": "Why do many servers not load a GUI?" },
+          "options": { "es": ["Porque no existe teclado", "Porque Linux no tiene texto", "Porque la GUI es obligatoria", "Para ahorrar memoria y CPU"], "en": ["Because no keyboard exists", "Because Linux has no text", "Because a GUI is mandatory", "To save memory and CPU"] },
+          "correct": 3,
+          "explanation": { "es": "La GUI gasta recursos que el servidor puede usar en el servicio.", "en": "A GUI spends resources the server can use on the service." }
+        },
+        {
+          "type": "TRUE_FALSE",
+          "question": { "es": "La ventana de la terminal y Bash son el mismo programa.", "en": "The terminal window and Bash are the same program." },
+          "correct": false,
+          "explanation": { "es": "La terminal muestra texto. Bash, el shell, interpreta la línea.", "en": "The terminal displays text. Bash, the shell, interprets the line." }
+        }
+      ]
+    },
+    "linux-history": {
+      "diagram": {
+        "type": "flowchart",
+        "title": { "es": "Cómo se armó el sistema", "en": "How the system was assembled" },
+        "nodes": [
+          { "icon": "🏛️", "label": { "es": "UNIX, 1969", "en": "UNIX, 1969" }, "description": { "es": "Nació en ensamblador; en 1973 pasó a C", "en": "Born in assembly; moved to C in 1973" } },
+          { "icon": "🛠️", "label": { "es": "GNU, 1983", "en": "GNU, 1983" }, "description": { "es": "Herramientas libres. Faltaba el kernel", "en": "Free tools. The kernel was missing" } },
+          { "icon": "🐧", "label": { "es": "Kernel, 1991", "en": "Kernel, 1991" }, "description": { "es": "Linus Torvalds publica Linux", "en": "Linus Torvalds publishes Linux" } },
+          { "icon": "📦", "label": { "es": "Distros", "en": "Distros" }, "description": { "es": "Ubuntu, Debian o Fedora empaquetan kernel y programas", "en": "Ubuntu, Debian, or Fedora package the kernel and programs" } }
+        ]
+      },
+      "terminal": [
+        {
+          "command": "head -n 2 /etc/os-release",
+          "output": "PRETTY_NAME=\"Ubuntu 24.04.5 LTS\"\nNAME=\"Ubuntu\"",
+          "explanation": {
+            "es": "NAME es la distribución, no el kernel. El kernel es Linux; Ubuntu es el conjunto que lo acompaña. En macOS este archivo no existe.",
+            "en": "NAME is the distribution, not the kernel. The kernel is Linux; Ubuntu is the set of software around it. On macOS this file does not exist."
+          }
+        }
+      ],
+      "practice": {
+        "title": { "es": "Separa kernel y distribución", "en": "Separate kernel and distribution" },
+        "goal": { "es": "Leer el kernel con uname y anotar, en ~/practica, que la distro no es el kernel.", "en": "Read the kernel with uname and note, in ~/practica, that the distro is not the kernel." },
+        "steps": [
+          { "instruction": { "es": "Mira el nombre del sistema", "en": "See the system name" }, "command": "uname -s", "expected": { "es": "Linux o Darwin", "en": "Linux or Darwin" } },
+          { "instruction": { "es": "Mira la versión del kernel", "en": "See the kernel version" }, "command": "uname -r", "expected": { "es": "Un número de versión del kernel", "en": "A kernel version number" } },
+          { "instruction": { "es": "En Linux, mira el nombre de la distro. En macOS, uname -s basta", "en": "On Linux, see the distro name. On macOS, uname -s is enough" }, "command": "head -n 2 /etc/os-release || uname -s", "expected": { "es": "NAME= de una distro, o Darwin", "en": "A distro NAME=, or Darwin" } },
+          { "instruction": { "es": "Deja una nota en la carpeta de práctica", "en": "Leave a note in the practice folder" }, "command": "mkdir -p ~/practica && printf 'kernel y distro no son lo mismo\\n' > ~/practica/historia.txt && cat ~/practica/historia.txt", "expected": { "es": "Ves esa frase", "en": "You see that sentence" } }
+        ]
+      },
+      "quiz": [
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": { "es": "NAME=\"Ubuntu\" en os-release es...", "en": "NAME=\"Ubuntu\" in os-release is..." },
+          "options": { "es": ["La distribución", "La versión del kernel", "El usuario root", "El fabricante del CPU"], "en": ["The distribution", "The kernel version", "The root user", "The CPU maker"] },
+          "correct": 0,
+          "explanation": { "es": "Ubuntu empaqueta el kernel Linux con herramientas y un instalador.", "en": "Ubuntu packages the Linux kernel with tools and an installer." }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": { "es": "¿Qué le faltaba a GNU antes de 1991?", "en": "What was GNU missing before 1991?" },
+          "options": { "es": ["El compilador GCC", "La licencia GPL", "El kernel", "El editor de texto"], "en": ["The GCC compiler", "The GPL license", "The kernel", "The text editor"] },
+          "correct": 2,
+          "explanation": { "es": "GNU ya tenía compilador y shell. El kernel llegó con Linux.", "en": "GNU already had a compiler and a shell. The kernel arrived with Linux." }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": { "es": "¿Qué es CentOS Stream?", "en": "What is CentOS Stream?" },
+          "options": { "es": ["Un clon que va detrás de RHEL", "La línea que va delante de RHEL", "El kernel escrito en 1969", "El sistema de Apple"], "en": ["A clone that trails RHEL", "The line that runs ahead of RHEL", "The kernel written in 1969", "Apple's system"] },
+          "correct": 1,
+          "explanation": { "es": "Stream recibe antes lo que después sale en RHEL. Rocky y Alma son las compatibles sin suscripción.", "en": "Stream gets what later ships in RHEL. Rocky and Alma are the no-subscription compatible ones." }
+        },
+        {
+          "type": "TRUE_FALSE",
+          "question": { "es": "Linus Torvalds escribió UNIX en 1969.", "en": "Linus Torvalds wrote UNIX in 1969." },
+          "correct": false,
+          "explanation": { "es": "UNIX lo empezó Ken Thompson en 1969. Linus publicó el kernel Linux en 1991.", "en": "Ken Thompson started UNIX in 1969. Linus published the Linux kernel in 1991." }
+        }
+      ]
+    },
+    "linux-vs-windows-vs-macos": {
+      "diagram": {
+        "type": "comparison",
+        "title": { "es": "Cuándo encaja cada sistema", "en": "When each system fits" },
+        "nodes": [
+          { "icon": "🪟", "label": { "es": "Windows", "en": "Windows" }, "description": { "es": "Escritorio, juegos y software comercial", "en": "Desktop, games, and commercial software" } },
+          { "icon": "🍎", "label": { "es": "macOS", "en": "macOS" }, "description": { "es": "Solo en hardware Apple. Terminal Unix con herramientas BSD", "en": "Only on Apple hardware. Unix terminal with BSD tools" } },
+          { "icon": "🐧", "label": { "es": "Linux", "en": "Linux" }, "description": { "es": "Servidores, nube y el día a día de esta ruta", "en": "Servers, cloud, and the daily work of this path" } }
+        ]
+      },
+      "terminal": [
+        {
+          "command": "uname -s",
+          "output": "Linux",
+          "explanation": {
+            "es": "En Ubuntu y en WSL verás Linux. En macOS el mismo comando imprime Darwin. No imprime el nombre de la distro.",
+            "en": "On Ubuntu and on WSL you will see Linux. On macOS the same command prints Darwin. It does not print the distro name."
+          }
+        }
+      ],
+      "practice": {
+        "title": { "es": "Di en qué sistema estás", "en": "Say which system you are on" },
+        "goal": { "es": "Leer uname y el shell para no asumir que todos los comandos se comportan igual.", "en": "Read uname and the shell so you do not assume every command behaves the same." },
+        "steps": [
+          { "instruction": { "es": "Identifica el núcleo del sistema", "en": "Identify the system kernel family" }, "command": "uname -s", "expected": { "es": "Linux (también en WSL) o Darwin en macOS", "en": "Linux (also on WSL) or Darwin on macOS" } },
+          { "instruction": { "es": "Identifica la arquitectura", "en": "Identify the architecture" }, "command": "uname -m", "expected": { "es": "x86_64 o arm64", "en": "x86_64 or arm64" } },
+          { "instruction": { "es": "Mira qué shell ejecuta la terminal", "en": "See which shell the terminal runs" }, "command": "echo \"$SHELL\"", "expected": { "es": "Una ruta que termina en bash o zsh", "en": "A path that ends in bash or zsh" } },
+          { "instruction": { "es": "Anota el resultado en la carpeta de práctica", "en": "Write the result in the practice folder" }, "command": "mkdir -p ~/practica && uname -s > ~/practica/sistema.txt && cat ~/practica/sistema.txt", "expected": { "es": "El archivo contiene Linux o Darwin", "en": "The file contains Linux or Darwin" } }
+        ]
+      },
+      "quiz": [
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": { "es": "uname -s en macOS imprime...", "en": "uname -s on macOS prints..." },
+          "options": { "es": ["Ubuntu", "Linux", "Windows", "Darwin"], "en": ["Ubuntu", "Linux", "Windows", "Darwin"] },
+          "correct": 3,
+          "explanation": { "es": "macOS usa el núcleo Darwin. Linux y WSL imprimen Linux.", "en": "macOS uses the Darwin kernel. Linux and WSL print Linux." }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": { "es": "¿Dónde se instala macOS de forma oficial?", "en": "Where is macOS officially installed?" },
+          "options": { "es": ["En computadores Apple", "En cualquier PC sin límite", "Solo en servidores", "En teléfonos Android"], "en": ["On Apple computers", "On any PC with no limit", "Only on servers", "On Android phones"] },
+          "correct": 0,
+          "explanation": { "es": "La licencia va con el hardware de Apple. No es un ISO para otros equipos.", "en": "The license comes with Apple hardware. It is not an ISO for other machines." }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": { "es": "La terminal de macOS trae...", "en": "The macOS terminal ships..." },
+          "options": { "es": ["Los comandos de CMD", "Herramientas idénticas a GNU", "Herramientas BSD, parecidas pero no iguales", "Solo la interfaz gráfica"], "en": ["CMD commands", "Tools identical to GNU", "BSD tools, similar but not the same", "Only the graphical interface"] },
+          "correct": 2,
+          "explanation": { "es": "Varios flags de Ubuntu no existen igual en el ls o el sed de macOS.", "en": "Several Ubuntu flags do not exist the same way in macOS ls or sed." }
+        },
+        {
+          "type": "TRUE_FALSE",
+          "question": { "es": "En Azure solo pueden correr máquinas Windows.", "en": "Azure can only run Windows machines." },
+          "correct": false,
+          "explanation": { "es": "La mayoría de las máquinas virtuales de AWS, Google Cloud y Azure corren Linux.", "en": "Most virtual machines on AWS, Google Cloud, and Azure run Linux." }
+        }
+      ]
+    }
+  }
+}

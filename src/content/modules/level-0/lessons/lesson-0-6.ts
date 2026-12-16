@@ -37,29 +37,27 @@ In this lesson you will learn:
     content: {
       es: {
         title: "Los Orígenes: UNIX (1969)",
-        text: `Todo comenzó con **UNIX**, creado en los laboratorios Bell de AT&T por Ken Thompson y Dennis Ritchie.
+        text: `Todo comenzó con **UNIX**, en los laboratorios Bell de AT&T. Ken Thompson lo escribió en ensamblador en 1969. Dennis Ritchie creó el lenguaje C y, en 1973, UNIX se reescribió en C. Recién ahí se pudo llevar a otras máquinas.
 
-**Características revolucionarias de UNIX:**
-- Sistema multiusuario y multitarea
-- Escrito en C (un lenguaje portable)
+**Ideas que siguieron:**
+- Varios usuarios y varias tareas a la vez
 - Filosofía "todo es un archivo"
 - Herramientas pequeñas que hacen una cosa bien
 - Pipes para conectar programas
 
-UNIX fue muy influyente, pero era propietario y costoso. Esto inspiró la creación de alternativas libres.`,
+UNIX fue muy influyente, pero era propietario y costoso. Eso empujó a buscar alternativas libres.`,
       },
       en: {
         title: "The Origins: UNIX (1969)",
-        text: `It all started with **UNIX**, created at AT&T's Bell Labs by Ken Thompson and Dennis Ritchie.
+        text: `It all started with **UNIX**, at AT&T's Bell Labs. Ken Thompson wrote it in assembly in 1969. Dennis Ritchie created the C language and, in 1973, UNIX was rewritten in C. Only then could it be moved to other machines.
 
-**Revolutionary UNIX features:**
-- Multi-user and multitasking system
-- Written in C (a portable language)
+**Ideas that stuck:**
+- Several users and several tasks at once
 - "Everything is a file" philosophy
 - Small tools that do one thing well
 - Pipes to connect programs
 
-UNIX was very influential, but it was proprietary and expensive. This inspired the creation of free alternatives.`,
+UNIX was very influential, but it was proprietary and expensive. That pushed people to look for free alternatives.`,
       },
     },
   },
@@ -74,7 +72,7 @@ UNIX was very influential, but it was proprietary and expensive. This inspired t
 
 **Contribuciones de GNU:**
 - GCC (compilador de C)
-- Bash (el shell más usado)
+- Bash (el shell por defecto en la mayoría de las distros Linux)
 - Coreutils (ls, cp, mv, rm, etc.)
 - Emacs, Make, y muchas herramientas más
 - La licencia GPL (Licencia Pública General)
@@ -87,7 +85,7 @@ GNU tenía casi todo un sistema operativo, pero le faltaba el kernel.`,
 
 **GNU contributions:**
 - GCC (C compiler)
-- Bash (the most used shell)
+- Bash (the default shell on most Linux distros)
 - Coreutils (ls, cp, mv, rm, etc.)
 - Emacs, Make, and many more tools
 - The GPL license (General Public License)
@@ -138,7 +136,7 @@ Linus's kernel + GNU tools = a complete and free operating system.`,
             { id: "fsf", label: "1985 - FSF", description: "Se funda la Free Software Foundation" },
             { id: "linux", label: "1991 - Linux", description: "Linus Torvalds crea el kernel Linux" },
             { id: "distros", label: "1993 - Distros", description: "Nacen Debian y Slackware" },
-            { id: "redhat", label: "1994 - Red Hat", description: "Se funda Red Hat" },
+            { id: "redhat", label: "1994 - Red Hat Linux", description: "Sale la primera versión pública" },
             { id: "ubuntu", label: "2004 - Ubuntu", description: "Canonical lanza Ubuntu" },
           ],
         },
@@ -153,7 +151,7 @@ Linus's kernel + GNU tools = a complete and free operating system.`,
             { id: "fsf", label: "1985 - FSF", description: "The Free Software Foundation is founded" },
             { id: "linux", label: "1991 - Linux", description: "Linus Torvalds creates the Linux kernel" },
             { id: "distros", label: "1993 - Distros", description: "Debian and Slackware are born" },
-            { id: "redhat", label: "1994 - Red Hat", description: "Red Hat is founded" },
+            { id: "redhat", label: "1994 - Red Hat Linux", description: "The first public release ships" },
             { id: "ubuntu", label: "2004 - Ubuntu", description: "Canonical launches Ubuntu" },
           ],
         },
@@ -177,9 +175,10 @@ Linus's kernel + GNU tools = a complete and free operating system.`,
 - Linux Mint: Amigable para principiantes
 
 **Red Hat/Fedora**
-- Red Hat Enterprise Linux (RHEL): Para empresas
-- Fedora: Innovador, para desarrolladores
-- CentOS/Rocky/Alma: Versiones gratuitas de RHEL
+- Red Hat Enterprise Linux (RHEL): para empresas, con suscripción
+- Fedora: lo nuevo, antes de que llegue a RHEL
+- Rocky Linux y AlmaLinux: compatibles con RHEL, sin suscripción
+- CentOS Stream: va delante de RHEL. No es un clon gratuito
 
 **Arch**
 - Arch Linux: Rolling release, para expertos
@@ -200,9 +199,10 @@ Linus's kernel + GNU tools = a complete and free operating system.`,
 - Linux Mint: Beginner-friendly
 
 **Red Hat/Fedora**
-- Red Hat Enterprise Linux (RHEL): For enterprises
-- Fedora: Innovative, for developers
-- CentOS/Rocky/Alma: Free versions of RHEL
+- Red Hat Enterprise Linux (RHEL): for companies, with a subscription
+- Fedora: the new stuff, before it reaches RHEL
+- Rocky Linux and AlmaLinux: RHEL-compatible, no subscription
+- CentOS Stream: runs ahead of RHEL. It is not a free clone
 
 **Arch**
 - Arch Linux: Rolling release, for experts
@@ -220,29 +220,29 @@ Linus's kernel + GNU tools = a complete and free operating system.`,
     content: {
       es: {
         title: "Linux Hoy",
-        text: `**Linux está en todas partes:**
+        text: `**Linux está en muchas partes, con cifras concretas:**
 
-- **96%+** de los servidores web usan Linux
-- **100%** de las 500 supercomputadoras más potentes
-- **Android** está basado en el kernel Linux (3+ billones de dispositivos)
-- **Chromebooks** usan Linux
-- La mayoría de **IoT** y dispositivos embebidos
-- **AWS, Google Cloud, Azure** funcionan con Linux
+- En los sitios web cuyo sistema operativo se conoce, Linux es el más usado: cerca del **65%** (W3Techs, diciembre 2026). Unix en conjunto, Linux incluido, supera el 90%
+- Desde 2017, las 500 supercomputadoras del **TOP500** usan Linux
+- **Android** usa el kernel Linux: miles de millones de teléfonos
+- **ChromeOS** también usa el kernel Linux
+- La mayoría del **IoT** y de los dispositivos embebidos
+- La mayoría de las máquinas virtuales en **AWS, Google Cloud y Azure** corren Linux
 
-Linux pasó de ser un proyecto de hobby a dominar la infraestructura de internet.`,
+Linux pasó de ser un proyecto de hobby a sostener gran parte de la infraestructura de internet.`,
       },
       en: {
         title: "Linux Today",
-        text: `**Linux is everywhere:**
+        text: `**Linux shows up in many places, with concrete numbers:**
 
-- **96%+** of web servers use Linux
-- **100%** of the 500 most powerful supercomputers
-- **Android** is based on the Linux kernel (3+ billion devices)
-- **Chromebooks** use Linux
+- On websites whose operating system is known, Linux is the most used: about **65%** (W3Techs, December 2026). Unix as a whole, Linux included, is above 90%
+- Since 2017, the 500 **TOP500** supercomputers use Linux
+- **Android** uses the Linux kernel: billions of phones
+- **ChromeOS** uses the Linux kernel too
 - Most **IoT** and embedded devices
-- **AWS, Google Cloud, Azure** run on Linux
+- Most virtual machines on **AWS, Google Cloud, and Azure** run Linux
 
-Linux went from being a hobby project to dominating internet infrastructure.`,
+Linux went from a hobby project to supporting a large part of internet infrastructure.`,
       },
     },
   },
@@ -318,8 +318,8 @@ export const lesson06Exercises: Exercise[] = [
     slug: "gnu-meaning",
     type: "TRUE_FALSE",
     question: {
-      es: "GNU significa 'GNU is Not Unix' (GNU No es Unix).",
-      en: "GNU stands for 'GNU is Not Unix'.",
+      es: "GNU significa 'GNU's Not Unix' (GNU no es Unix).",
+      en: "GNU stands for 'GNU's Not Unix'.",
     },
     correctAnswer: "true",
     explanation: {
