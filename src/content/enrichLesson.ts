@@ -260,7 +260,14 @@ export function enrichLesson(lesson: Lesson): Lesson {
   let quiz = lesson.quiz;
   let exercises = lesson.exercises;
 
-  if (quiz && extra?.quiz?.length) {
+  if (!quiz && extra?.quiz?.length) {
+    quiz = {
+      id: `quiz-${lesson.id}`,
+      lessonId: lesson.id,
+      questions: extra.quiz.map((item, index) => toQuizQuestion(lesson.id, item, index)),
+      passingScore: 70,
+    };
+  } else if (quiz && extra?.quiz?.length) {
     const added = extra.quiz.map((item, index) => toQuizQuestion(lesson.id, item, index));
     if (exercises.length === 0) {
       exercises = asExercises(lesson, quiz.questions);

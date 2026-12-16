@@ -72,3 +72,28 @@ describe("contenido extra de las lecciones", () => {
     });
   }
 });
+
+describe("cobertura del contenido extra", () => {
+  it("cada lección de los niveles 0 a 16 tiene diagrama, terminal, práctica y desafío final", () => {
+    const missing: string[] = [];
+    for (let level = 0; level <= 16; level += 1) {
+      const course = getCourse(level);
+      const extras = allExtras().find((item) => item.level === level);
+      for (const lesson of course?.lessons ?? []) {
+        const extra = extras?.lessons[lesson.slug];
+        if (!extra?.diagram || !extra.terminal?.length || !extra.practice || (extra.quiz?.length ?? 0) < 4) {
+          missing.push(`${level}/${lesson.slug}`);
+        }
+      }
+    }
+    expect(missing).toEqual([]);
+  });
+
+  it("cada lección termina con al menos 4 preguntas en el desafío", () => {
+    for (let level = 0; level <= 16; level += 1) {
+      for (const lesson of getCourse(level)?.lessons ?? []) {
+        expect(lesson.quiz?.questions.length ?? 0, `${level}/${lesson.slug}`).toBeGreaterThanOrEqual(4);
+      }
+    }
+  });
+});
