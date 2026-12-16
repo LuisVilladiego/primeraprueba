@@ -103,7 +103,7 @@ export function LessonPage() {
   const navigate = useNavigate();
   const { t, tBilingual, locale } = useTranslation();
   const { markAsCompleted, markAsStarted, getProgress } = useProgressStore();
-  const { updateStats, incrementXp, stats } = useUserStore();
+  const { updateStats, incrementXp, recordStudyDay, stats } = useUserStore();
 
   const [quizPassed, setQuizPassed] = useState(false);
   const [quizFinished, setQuizFinished] = useState(false);
@@ -156,6 +156,7 @@ export function LessonPage() {
   const handleComplete = () => {
     markAsCompleted("LESSON", lesson.id, 100);
     incrementXp(50);
+    recordStudyDay();
     updateStats({
       lessonsCompleted: stats.lessonsCompleted + 1,
     });

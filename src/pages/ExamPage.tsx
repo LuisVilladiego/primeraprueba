@@ -27,7 +27,7 @@ export function ExamPage() {
   const navigate = useNavigate();
   const { t, tBilingual, locale } = useTranslation();
   const { markAsCompleted, getProgress, setExamPassed } = useProgressStore();
-  const { incrementXp, updateStats, stats } = useUserStore();
+  const { incrementXp, updateStats, recordStudyDay, stats } = useUserStore();
   const course = useActiveCourse();
   const [examState, setExamState] = useState<ExamState>("start");
   const [currentQuestion, setCurrentQuestion] = useState(0);
@@ -79,6 +79,7 @@ export function ExamPage() {
       markAsCompleted("EXAM", exam.id, result.percentage);
       setExamPassed(exam.id);
       incrementXp(200);
+      recordStudyDay();
       updateStats({ examsPassed: stats.examsPassed + 1 });
     }
   };

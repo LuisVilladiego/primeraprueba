@@ -7,6 +7,8 @@ interface UserState {
   name: string;
   stats: UserStats;
   commandsExecuted: number;
+  lastStudyDate: string | null;
+  recordStudyDay: () => void;
   setUserId: (id: string) => void;
   setName: (name: string) => void;
   updateStats: (stats: Partial<UserStats>) => void;
@@ -31,6 +33,10 @@ const initialStats: UserStats = {
   achievementsEarned: 0,
 };
 
+function localDay(date: Date): string {
+  return `${date.getFullYear()}-${date.getMonth() + 1}-${date.getDate()}`;
+}
+
 export const useUserStore = create<UserState>()(
   persist(
     (set) => ({
@@ -38,6 +44,15 @@ export const useUserStore = create<UserState>()(
       name: "Estudiante",
       stats: initialStats,
       commandsExecuted: 0,
+      lastStudyDate: null,
+      recordStudyDay: () =>
+        set((state) => {
+          const today = localDay(new Date());
+          if (state.lastStudyDate === today) return {};
+          const yesterday = localDay(new Date(Date.now() - 86_400_000));
+          const streakDays = state.lastStudyDate === yesterday ? state.stats.streakDays + 1 : 1;
+          return { lastStudyDate: today, stats: { ...state.stats, streakDays } };
+        }),
       setUserId: (id) => set({ userId: id }),
       setName: (name) => set({ name }),
       updateStats: (newStats) =>

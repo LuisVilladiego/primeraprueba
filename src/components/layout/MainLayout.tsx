@@ -1,4 +1,6 @@
-import { Outlet } from "react-router-dom";
+import { useEffect } from "react";
+import { Outlet, useLocation } from "react-router-dom";
+import { useAchievementTracker } from "@/hooks/useAchievementTracker";
 import { Sidebar } from "./Sidebar";
 import { Header } from "./Header";
 import { useSettingsStore } from "@/stores/settingsStore";
@@ -6,6 +8,12 @@ import { cn } from "@/lib/utils";
 
 export function MainLayout() {
   const { sidebarCollapsed } = useSettingsStore();
+  const { pathname } = useLocation();
+  useAchievementTracker();
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [pathname]);
 
   return (
     <div className="flex min-h-screen bg-zinc-50 dark:bg-zinc-900">
