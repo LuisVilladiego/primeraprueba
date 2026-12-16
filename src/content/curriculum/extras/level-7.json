@@ -1,0 +1,1446 @@
+{
+  "level": 7,
+  "lessons": {
+    "containers-vs-vms": {
+      "diagram": {
+        "type": "comparison",
+        "title": {
+          "es": "VM, contenedor e imagen",
+          "en": "VM, container, and image"
+        },
+        "nodes": [
+          {
+            "icon": "🖥️",
+            "label": { "es": "Máquina virtual", "en": "Virtual machine" },
+            "description": { "es": "Trae su propio kernel y un sistema entero", "en": "Brings its own kernel and a whole system" }
+          },
+          {
+            "icon": "📦",
+            "label": { "es": "Contenedor", "en": "Container" },
+            "description": { "es": "Es un proceso del host, limitado por namespaces y cgroups", "en": "A host process, limited by namespaces and cgroups" }
+          },
+          {
+            "icon": "🧱",
+            "label": { "es": "Imagen", "en": "Image" },
+            "description": { "es": "El sistema de archivos de partida, no una máquina encendida", "en": "The starting filesystem, not a running machine" }
+          },
+          {
+            "icon": "🐧",
+            "label": { "es": "Kernel del host", "en": "Host kernel" },
+            "description": { "es": "Lo comparten todos los contenedores de esa máquina", "en": "Shared by every container on that machine" }
+          }
+        ]
+      },
+      "terminal": [
+        {
+          "command": "uname -r",
+          "output": "6.8.0-48-generic",
+          "explanation": {
+            "es": "Esta es la versión del kernel del host. Anótala para compararla con la del contenedor.",
+            "en": "This is the host kernel version. Note it so you can compare it with the container."
+          }
+        },
+        {
+          "command": "docker run --rm alpine:3.22 uname -r",
+          "output": "6.8.0-48-generic",
+          "explanation": {
+            "es": "El contenedor imprime el mismo kernel. Alpine no arrancó un kernel propio.",
+            "en": "The container prints the same kernel. Alpine did not boot a kernel of its own."
+          }
+        },
+        {
+          "command": "docker info",
+          "output": "Server Version: 28.3.2\nKernel Version: 6.8.0-48-generic\nOperating System: Ubuntu 24.04.1 LTS\nCPUs: 4\nTotal Memory: 7.752GiB\nDocker Root Dir: /var/lib/docker",
+          "explanation": {
+            "es": "Kernel Version es el del host. Si no aparece la sección Server, el cliente no habla con el daemon.",
+            "en": "Kernel Version is the host's. If the Server section is missing, the client is not talking to the daemon."
+          }
+        }
+      ],
+      "practice": {
+        "title": { "es": "Comprueba que el contenedor usa tu kernel", "en": "Check that the container uses your kernel" },
+        "goal": {
+          "es": "Ver que un contenedor es un proceso sobre el kernel del host, no una VM con kernel propio.",
+          "en": "See that a container is a process on the host kernel, not a VM with its own kernel."
+        },
+        "steps": [
+          {
+            "instruction": { "es": "Comprueba que el cliente Docker responde.", "en": "Check that the Docker client responds." },
+            "command": "docker --version",
+            "expected": { "es": "Una línea Docker version y un número.", "en": "A Docker version line and a number." }
+          },
+          {
+            "instruction": { "es": "Anota el kernel de tu máquina.", "en": "Note your machine's kernel." },
+            "command": "uname -r",
+            "expected": { "es": "Una versión, por ejemplo 6.8.0-48-generic.", "en": "A version, for example 6.8.0-48-generic." }
+          },
+          {
+            "instruction": { "es": "Arranca Alpine solo para imprimir su kernel y bórralo al salir.", "en": "Start Alpine only to print its kernel and delete it on exit." },
+            "command": "docker run --rm alpine:3.22 uname -r",
+            "expected": { "es": "La misma cadena que uname -r del host.", "en": "The same string as the host's uname -r." }
+          },
+          {
+            "instruction": { "es": "Lee el kernel que reporta el daemon.", "en": "Read the kernel the daemon reports." },
+            "command": "docker info",
+            "expected": { "es": "Kernel Version coincide con uname -r. Hay una sección Server.", "en": "Kernel Version matches uname -r. There is a Server section." }
+          }
+        ]
+      },
+      "quiz": [
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": { "es": "¿Qué comparten los contenedores de un mismo host?", "en": "What do containers on the same host share?" },
+          "options": {
+            "es": ["Un hipervisor distinto por app", "Una BIOS propia", "El kernel del host", "Un disco físico exclusivo"],
+            "en": ["A different hypervisor per app", "Their own BIOS", "The host kernel", "An exclusive physical disk"]
+          },
+          "correct": 2,
+          "explanation": { "es": "Namespaces y cgroups aíslan la vista. El kernel sigue siendo uno.", "en": "Namespaces and cgroups isolate the view. The kernel is still one." }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": { "es": "Una máquina virtual arranca…", "en": "A virtual machine boots…" },
+          "options": {
+            "es": ["Su propio kernel", "Solo un proceso del host", "El socket de Docker", "Un tag de imagen"],
+            "en": ["Its own kernel", "Only a host process", "The Docker socket", "An image tag"]
+          },
+          "correct": 0,
+          "explanation": { "es": "La VM virtualiza hardware y trae sistema operativo completo.", "en": "The VM virtualizes hardware and brings a full operating system." }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": { "es": "En docker info, Kernel Version indica…", "en": "In docker info, Kernel Version shows…" },
+          "options": {
+            "es": ["La versión de la imagen Alpine", "El digest del registro", "El usuario del contenedor", "El kernel del host, que usan los contenedores"],
+            "en": ["The Alpine image version", "The registry digest", "The container user", "The host kernel, which the containers use"]
+          },
+          "correct": 3,
+          "explanation": { "es": "No es el kernel de la imagen. Es el de la máquina donde corre dockerd.", "en": "It is not the image kernel. It is the kernel of the machine where dockerd runs." }
+        },
+        {
+          "type": "TRUE_FALSE",
+          "question": { "es": "Una imagen es una máquina ya encendida.", "en": "An image is a machine that is already running." },
+          "correct": false,
+          "explanation": { "es": "La imagen es la plantilla. El contenedor es la instancia en ejecución.", "en": "The image is the template. The container is the running instance." }
+        }
+      ]
+    },
+    "docker-architecture": {
+      "diagram": {
+        "type": "flowchart",
+        "title": { "es": "Del comando al contenedor", "en": "From the command to the container" },
+        "nodes": [
+          {
+            "icon": "⌨️",
+            "label": { "es": "Cliente docker", "en": "docker client" },
+            "description": { "es": "Envía la petición y no crea el contenedor él mismo", "en": "Sends the request and does not create the container itself" }
+          },
+          {
+            "icon": "🔌",
+            "label": { "es": "docker.sock", "en": "docker.sock" },
+            "description": { "es": "Quien escribe aquí manda al daemon", "en": "Whoever writes here commands the daemon" }
+          },
+          {
+            "icon": "⚙️",
+            "label": { "es": "dockerd", "en": "dockerd" },
+            "description": { "es": "Crea contenedores, redes y volúmenes", "en": "Creates containers, networks, and volumes" }
+          },
+          {
+            "icon": "📚",
+            "label": { "es": "Registro", "en": "Registry" },
+            "description": { "es": "De ahí el daemon baja las imágenes que no tiene", "en": "The daemon pulls images it does not have from here" }
+          }
+        ]
+      },
+      "terminal": [
+        {
+          "command": "docker version",
+          "output": "Client:\n Version:           28.3.2\n OS/Arch:           linux/amd64\n\nServer: Docker Engine - Community\n Engine:\n  Version:          28.3.2\n  OS/Arch:          linux/amd64",
+          "explanation": {
+            "es": "Client es tu comando. Server es dockerd. Si Server no sale, no hay daemon.",
+            "en": "Client is your command. Server is dockerd. If Server is missing, there is no daemon."
+          }
+        },
+        {
+          "command": "ls -l /var/run/docker.sock",
+          "output": "srw-rw---- 1 root docker 0 Dec 16 10:04 /var/run/docker.sock",
+          "explanation": {
+            "es": "La s inicial es un socket. El grupo docker puede escribir, y eso equivale a administrar el host.",
+            "en": "The leading s is a socket. The docker group can write, and that equals administering the host."
+          }
+        }
+      ],
+      "practice": {
+        "title": { "es": "Separa cliente, daemon y socket", "en": "Separate client, daemon, and socket" },
+        "goal": {
+          "es": "Ver que docker solo habla con dockerd, y quién puede usar ese socket.",
+          "en": "See that docker only talks to dockerd, and who can use that socket."
+        },
+        "steps": [
+          {
+            "instruction": { "es": "Separa la versión del cliente y la del servidor.", "en": "Separate the client version from the server version." },
+            "command": "docker version",
+            "expected": { "es": "Un bloque Client y un bloque Server.", "en": "A Client block and a Server block." }
+          },
+          {
+            "instruction": { "es": "Mira dueño, grupo y permisos del socket.", "en": "Look at the socket owner, group, and mode." },
+            "command": "ls -l /var/run/docker.sock",
+            "expected": { "es": "Empieza por s. Grupo docker y escritura para ese grupo.", "en": "It starts with s. Group docker, and write permission for that group." }
+          },
+          {
+            "instruction": { "es": "Comprueba si tu usuario está en el grupo docker.", "en": "Check whether your user is in the docker group." },
+            "command": "groups",
+            "expected": { "es": "Si sale docker, tu usuario puede hablar con el daemon. Si no, hace falta sudo o que un admin te agregue.", "en": "If docker is listed, your user can talk to the daemon. If not, you need sudo or an admin to add you." }
+          }
+        ]
+      },
+      "quiz": [
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": { "es": "¿Qué comando separa la versión del cliente y la del daemon?", "en": "Which command separates the client version from the daemon version?" },
+          "options": {
+            "es": ["docker images", "docker version", "docker rm", "docker tag"],
+            "en": ["docker images", "docker version", "docker rm", "docker tag"]
+          },
+          "correct": 1,
+          "explanation": { "es": "docker version muestra Client y Server. docker --version solo muestra el cliente.", "en": "docker version shows Client and Server. docker --version shows only the client." }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": { "es": "El socket sale como srw-rw---- root docker. ¿Quién puede ordenar al daemon?", "en": "The socket shows srw-rw---- root docker. Who can command the daemon?" },
+          "options": {
+            "es": ["root y el grupo docker", "Cualquier usuario del sistema", "Solo quien tenga la imagen alpine", "Nadie: el socket es de lectura"],
+            "en": ["root and the docker group", "Any user on the system", "Only someone who has the alpine image", "Nobody: the socket is read-only"]
+          },
+          "correct": 0,
+          "explanation": { "es": "Escribir en el socket es administrar el daemon, y el daemon actúa como root.", "en": "Writing to the socket administers the daemon, and the daemon acts as root." }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": { "es": "¿A dónde manda el cliente la orden de docker run?", "en": "Where does the client send a docker run order?" },
+          "options": {
+            "es": ["Al registro, que crea el contenedor", "A bash, que hace el fork", "Al archivo Dockerfile", "Al daemon, por el socket"],
+            "en": ["To the registry, which creates the container", "To bash, which forks", "To the Dockerfile", "To the daemon, over the socket"]
+          },
+          "correct": 3,
+          "explanation": { "es": "El cliente no crea el contenedor. dockerd lo hace.", "en": "The client does not create the container. dockerd does." }
+        },
+        {
+          "type": "TRUE_FALSE",
+          "question": { "es": "Montar docker.sock en un contenedor de aplicación es inocuo.", "en": "Mounting docker.sock into an application container is harmless." },
+          "correct": false,
+          "explanation": { "es": "Ese contenedor puede ordenar al daemon y, con eso, controlar el host.", "en": "That container can command the daemon and, with that, control the host." }
+        }
+      ]
+    },
+    "images": {
+      "gaps": {
+        "es": "docker images muestra un id corto. docker image inspect con {{.Id}} muestra el id local completo, sha256 de la configuración de la imagen.\nEse id no es el digest del registro. El digest que no se mueve está en RepoDigests, y se fija en el nombre como imagen@sha256:....\nEn la misma máquina, Id y RepoDigests suelen ser hashes distintos. Para repetir un despliegue, fija el digest, no el tag latest.",
+        "en": "docker images shows a short id. docker image inspect with {{.Id}} shows the full local id, the sha256 of the image config.\nThat id is not the registry digest. The digest that does not move is in RepoDigests, and you pin it in the name as image@sha256:....\nOn the same machine, Id and RepoDigests are usually different hashes. To repeat a deploy, pin the digest, not the latest tag."
+      },
+      "diagram": {
+        "type": "flowchart",
+        "title": { "es": "Del nombre a las capas", "en": "From the name to the layers" },
+        "nodes": [
+          {
+            "icon": "🏷️",
+            "label": { "es": "registro/repo:tag", "en": "registry/repo:tag" },
+            "description": { "es": "El tag es un puntero y se puede mover", "en": "The tag is a pointer and it can move" }
+          },
+          {
+            "icon": "⬇️",
+            "label": { "es": "docker pull", "en": "docker pull" },
+            "description": { "es": "Baja las capas que aún no tienes", "en": "Downloads the layers you do not have yet" }
+          },
+          {
+            "icon": "🧱",
+            "label": { "es": "Capas", "en": "Layers" },
+            "description": { "es": "Solo lectura, apiladas, compartidas entre imágenes", "en": "Read-only, stacked, shared across images" }
+          },
+          {
+            "icon": "🔐",
+            "label": { "es": "Digest", "en": "Digest" },
+            "description": { "es": "Identifica el contenido publicado y no cambia", "en": "Identifies the published content and does not change" }
+          }
+        ]
+      },
+      "terminal": [
+        {
+          "command": "docker pull alpine:3.22",
+          "output": "3.22: Pulling from library/alpine\nDigest: sha256:0e1d2c3b4a5968778695a4b3c2d1e0f16e9a2e6c4f8b1d0a9c7e5f3b2a184756\nStatus: Downloaded newer image for alpine:3.22\ndocker.io/library/alpine:3.22",
+          "explanation": {
+            "es": "Digest es el del registro. El tag 3.22 queda apuntando a ese contenido en este momento.",
+            "en": "Digest is the registry one. The 3.22 tag points at that content right now."
+          }
+        },
+        {
+          "command": "docker images alpine",
+          "output": "REPOSITORY   TAG       IMAGE ID       CREATED       SIZE\nalpine       3.22      6e9a2e6c4f8b   3 weeks ago   8.1MB",
+          "explanation": {
+            "es": "IMAGE ID es un prefijo del id local. SIZE es la suma de las capas, no un solo archivo.",
+            "en": "IMAGE ID is a prefix of the local id. SIZE is the sum of the layers, not one file."
+          }
+        },
+        {
+          "command": "docker image inspect alpine:3.22 --format '{{json .RepoDigests}}'",
+          "output": "[\"alpine@sha256:0e1d2c3b4a5968778695a4b3c2d1e0f16e9a2e6c4f8b1d0a9c7e5f3b2a184756\"]",
+          "explanation": {
+            "es": "Esto es lo que fijas para no depender del tag. El hash de tu pull será otro; el formato es el mismo.",
+            "en": "This is what you pin so you do not depend on the tag. The hash from your pull will differ; the format is the same."
+          }
+        }
+      ],
+      "practice": {
+        "title": { "es": "Baja un tag y mira id y digest", "en": "Pull a tag and read the id and digest" },
+        "goal": {
+          "es": "Distinguir el tag, el id corto de docker images y el digest del registro.",
+          "en": "Tell the tag, the short id from docker images, and the registry digest apart."
+        },
+        "steps": [
+          {
+            "instruction": { "es": "Descarga un tag concreto, no latest.", "en": "Download a concrete tag, not latest." },
+            "command": "docker pull alpine:3.22",
+            "expected": { "es": "Una línea Digest: sha256: y Status: Downloaded o Image is up to date.", "en": "A Digest: sha256: line and Status: Downloaded or Image is up to date." }
+          },
+          {
+            "instruction": { "es": "Lista la imagen local.", "en": "List the local image." },
+            "command": "docker images alpine",
+            "expected": { "es": "TAG 3.22, un IMAGE ID corto y un SIZE de unos pocos MB.", "en": "TAG 3.22, a short IMAGE ID, and a SIZE of a few MB." }
+          },
+          {
+            "instruction": { "es": "Lee el id local completo.", "en": "Read the full local id." },
+            "command": "docker image inspect alpine:3.22 --format '{{.Id}}'",
+            "expected": { "es": "sha256: y 64 hexadecimales. Empieza igual que el IMAGE ID corto.", "en": "sha256: and 64 hex digits. It starts the same as the short IMAGE ID." }
+          },
+          {
+            "instruction": { "es": "Lee el digest del registro.", "en": "Read the registry digest." },
+            "command": "docker image inspect alpine:3.22 --format '{{json .RepoDigests}}'",
+            "expected": { "es": "Una lista con alpine@sha256:.... Ese valor puede diferir del Id.", "en": "A list with alpine@sha256:.... That value can differ from the Id." }
+          }
+        ]
+      },
+      "quiz": [
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": { "es": "En el nombre ubuntu:22.04, ¿qué parte es el tag?", "en": "In the name ubuntu:22.04, which part is the tag?" },
+          "options": {
+            "es": ["ubuntu", "El registro", "22.04", "El digest"],
+            "en": ["ubuntu", "The registry", "22.04", "The digest"]
+          },
+          "correct": 2,
+          "explanation": { "es": "ubuntu es el repositorio. 22.04 es el tag. El digest va después de @.", "en": "ubuntu is the repository. 22.04 is the tag. The digest comes after @." }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": { "es": "RepoDigests en inspect es…", "en": "RepoDigests in inspect is…" },
+          "options": {
+            "es": ["El digest del manifiesto en el registro", "El contenedor en ejecución", "El puerto publicado", "La fecha de creación"],
+            "en": ["The manifest digest in the registry", "The running container", "The published port", "The creation date"]
+          },
+          "correct": 0,
+          "explanation": { "es": "Es el identificador que no se reasigna. El Id local es otra cosa.", "en": "It is the identifier that is not reassigned. The local Id is something else." }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": { "es": "¿Qué comando descarga una imagen sin arrancarla?", "en": "Which command downloads an image without starting it?" },
+          "options": {
+            "es": ["docker run", "docker rm", "docker logs", "docker pull"],
+            "en": ["docker run", "docker rm", "docker logs", "docker pull"]
+          },
+          "correct": 3,
+          "explanation": { "es": "pull solo trae capas. run es el que crea el contenedor.", "en": "pull only fetches layers. run is what creates the container." }
+        },
+        {
+          "type": "TRUE_FALSE",
+          "question": { "es": "El tag latest puede pasar a señalar otra imagen.", "en": "The latest tag can later point at another image." },
+          "correct": true,
+          "explanation": { "es": "latest es un tag más. Quien publica la imagen lo mueve cuando quiere.", "en": "latest is just another tag. Whoever publishes the image moves it when they want." }
+        }
+      ]
+    },
+    "docker-run": {
+      "gaps": {
+        "es": "EXPOSE en el Dockerfile solo documenta el puerto. No lo abre en el host.\nQuien lo publica es -p host:contenedor. -P usa los puertos de EXPOSE y elige un puerto alto del host.\nDocker vigila el proceso principal. Si ese proceso se manda a segundo plano y termina, el contenedor termina aunque un hijo siga vivo.\ndocker ps sin -a esconde los que ya salieron. El código entre paréntesis en Exited es el exit code: 0 es salida limpia.",
+        "en": "EXPOSE in the Dockerfile only documents the port. It does not open it on the host.\nWhat publishes it is -p host:container. -P uses the EXPOSE ports and picks a high port on the host.\nDocker watches the main process. If that process backgrounds itself and exits, the container exits even if a child is still alive.\ndocker ps without -a hides containers that already exited. The number in parentheses in Exited is the exit code: 0 is a clean exit."
+      },
+      "diagram": {
+        "type": "flowchart",
+        "title": { "es": "Vida de un contenedor", "en": "Life of a container" },
+        "nodes": [
+          {
+            "icon": "▶️",
+            "label": { "es": "docker run", "en": "docker run" },
+            "description": { "es": "Crea el contenedor y arranca el proceso principal", "en": "Creates the container and starts the main process" }
+          },
+          {
+            "icon": "1️⃣",
+            "label": { "es": "PID 1", "en": "PID 1" },
+            "description": { "es": "Si sale, el contenedor termina", "en": "If it exits, the container stops" }
+          },
+          {
+            "icon": "📋",
+            "label": { "es": "docker ps", "en": "docker ps" },
+            "description": { "es": "Lista los que siguen en marcha", "en": "Lists the ones still running" }
+          },
+          {
+            "icon": "🛑",
+            "label": { "es": "docker stop", "en": "docker stop" },
+            "description": { "es": "Manda SIGTERM y, si no sale, lo mata", "en": "Sends SIGTERM and kills it if it does not exit" }
+          },
+          {
+            "icon": "🗑️",
+            "label": { "es": "docker rm", "en": "docker rm" },
+            "description": { "es": "Borra un contenedor ya parado", "en": "Removes a container that has stopped" }
+          }
+        ]
+      },
+      "terminal": [
+        {
+          "command": "docker run --name practica-eco alpine:3.22 echo hola",
+          "output": "hola",
+          "explanation": {
+            "es": "La única línea es stdout del proceso. Al terminar echo, el contenedor queda parado, no borrado.",
+            "en": "The only line is the process stdout. When echo finishes, the container is stopped, not removed."
+          }
+        },
+        {
+          "command": "docker ps -a --filter name=practica-eco",
+          "output": "CONTAINER ID   IMAGE         COMMAND      CREATED         STATUS                     NAMES\n9f3a1c2b7d01   alpine:3.22   \"echo hola\"   6 seconds ago   Exited (0) 5 seconds ago   practica-eco",
+          "explanation": {
+            "es": "Exited (0) es salida correcta. Sin -a, esta fila no aparece. --rm habría borrado el contenedor.",
+            "en": "Exited (0) is a successful exit. Without -a, this row is hidden. --rm would have removed the container."
+          }
+        }
+      ],
+      "practice": {
+        "title": { "es": "Arranca, lista y borra", "en": "Start, list, and remove" },
+        "goal": {
+          "es": "Ver la diferencia entre un contenedor que sale, uno que queda parado y --rm.",
+          "en": "See the difference between a container that exits, one that stays stopped, and --rm."
+        },
+        "steps": [
+          {
+            "instruction": { "es": "Lanza un echo con nombre y sin --rm.", "en": "Run echo with a name and without --rm." },
+            "command": "docker run --name practica-eco alpine:3.22 echo hola",
+            "expected": { "es": "Imprime hola y el comando termina.", "en": "It prints hola and the command finishes." }
+          },
+          {
+            "instruction": { "es": "Búscalo entre todos, no solo entre los que corren.", "en": "Find it among all containers, not only the running ones." },
+            "command": "docker ps -a --filter name=practica-eco",
+            "expected": { "es": "STATUS Exited (0) y el nombre practica-eco.", "en": "STATUS Exited (0) and the name practica-eco." }
+          },
+          {
+            "instruction": { "es": "Bórralo.", "en": "Remove it." },
+            "command": "docker rm practica-eco",
+            "expected": { "es": "Imprime practica-eco. docker ps -a ya no lo muestra.", "en": "It prints practica-eco. docker ps -a no longer shows it." }
+          },
+          {
+            "instruction": { "es": "Repite el echo con --rm y confirma que no queda rastro.", "en": "Repeat echo with --rm and confirm nothing remains." },
+            "command": "docker run --rm --name practica-eco alpine:3.22 echo hola && docker ps -a --filter name=practica-eco",
+            "expected": { "es": "Imprime hola y la tabla sale vacía, solo con el encabezado.", "en": "It prints hola and the table is empty, header only." }
+          }
+        ]
+      },
+      "quiz": [
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": { "es": "docker ps sin -a muestra…", "en": "docker ps without -a shows…" },
+          "options": {
+            "es": ["Solo contenedores en ejecución", "También los que ya salieron", "Solo las imágenes", "Solo los volúmenes"],
+            "en": ["Only running containers", "Also the ones that already exited", "Only images", "Only volumes"]
+          },
+          "correct": 0,
+          "explanation": { "es": "Para ver parados y el exit code hace falta docker ps -a.", "en": "To see stopped ones and the exit code you need docker ps -a." }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": { "es": "STATUS Exited (0) significa…", "en": "STATUS Exited (0) means…" },
+          "options": {
+            "es": ["Sigue en marcha", "Falló con código 137", "El proceso principal terminó bien", "Falta publicar el puerto"],
+            "en": ["It is still running", "It failed with code 137", "The main process exited cleanly", "The port was not published"]
+          },
+          "correct": 2,
+          "explanation": { "es": "0 es éxito. 137 suele ser un SIGKILL, por ejemplo tras docker stop si no obedeció.", "en": "0 is success. 137 is usually a SIGKILL, for example after docker stop if it did not obey." }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": { "es": "¿Qué hace --rm?", "en": "What does --rm do?" },
+          "options": {
+            "es": ["Publica todos los puertos", "Borra el contenedor al salir", "Deja el contenedor en pausa", "Monta el socket de Docker"],
+            "en": ["Publishes every port", "Removes the container on exit", "Pauses the container", "Mounts the Docker socket"]
+          },
+          "correct": 1,
+          "explanation": { "es": "No borra la imagen ni los volúmenes nombrados. Borra ese contenedor.", "en": "It does not delete the image or named volumes. It removes that container." }
+        },
+        {
+          "type": "TRUE_FALSE",
+          "question": { "es": "EXPOSE en el Dockerfile publica el puerto en el host.", "en": "EXPOSE in the Dockerfile publishes the port on the host." },
+          "correct": false,
+          "explanation": { "es": "EXPOSE documenta. El puerto del host lo abre -p o -P.", "en": "EXPOSE documents. -p or -P opens the host port." }
+        }
+      ]
+    },
+    "dockerfile": {
+      "fixes": {
+        "concept": {
+          "es": "FROM elige la base. WORKDIR fija el directorio. COPY mete archivos del contexto y crea una capa. RUN ejecuta durante la construcción y deja otra capa. ENV y EXPOSE documentan entorno y puertos: no copian archivos. CMD es el proceso por defecto al hacer run; ENTRYPOINT es el ejecutable fijo. Las capas con archivos salen de FROM, RUN, COPY y ADD.",
+          "en": "FROM picks the base. WORKDIR sets the directory. COPY brings files from the context and creates a layer. RUN executes during the build and leaves another layer. ENV and EXPOSE document environment and ports: they do not copy files. CMD is the default process for run; ENTRYPOINT is the fixed executable. Filesystem layers come from FROM, RUN, COPY, and ADD."
+        }
+      },
+      "gaps": {
+        "es": "Una imagen de producción no necesita el compilador ni el código fuente.\nUn build de varias etapas usa un FROM para compilar y otro FROM más pequeño. COPY --from=0 copia solo el binario a la imagen final.\nAsí lo que publicas no arrastra herramientas de build.\nCMD se puede sustituir al hacer docker run. ENTRYPOINT no, salvo --entrypoint. Si defines los dos, CMD son los argumentos por defecto del ENTRYPOINT.",
+        "en": "A production image does not need the compiler or the source code.\nA multi-stage build uses one FROM to compile and another, smaller FROM. COPY --from=0 copies only the binary into the final image.\nThat way what you publish does not carry build tools.\nCMD can be replaced when you docker run. ENTRYPOINT cannot, except with --entrypoint. If you set both, CMD is the default arguments to ENTRYPOINT."
+      },
+      "diagram": {
+        "type": "flowchart",
+        "title": { "es": "Qué hace cada instrucción", "en": "What each instruction does" },
+        "nodes": [
+          {
+            "icon": "🐧",
+            "label": { "es": "FROM", "en": "FROM" },
+            "description": { "es": "Elige la imagen base y sus capas", "en": "Picks the base image and its layers" }
+          },
+          {
+            "icon": "🛠️",
+            "label": { "es": "RUN y COPY", "en": "RUN and COPY" },
+            "description": { "es": "Crean capas con archivos durante el build", "en": "Create filesystem layers during the build" }
+          },
+          {
+            "icon": "📝",
+            "label": { "es": "ENV y EXPOSE", "en": "ENV and EXPOSE" },
+            "description": { "es": "Documentan entorno y puertos, sin copiar archivos", "en": "Document environment and ports, without copying files" }
+          },
+          {
+            "icon": "🚀",
+            "label": { "es": "CMD", "en": "CMD" },
+            "description": { "es": "El proceso por defecto cuando haces run", "en": "The default process when you run" }
+          }
+        ]
+      },
+      "terminal": [
+        {
+          "command": "printf '%s\\n' 'FROM alpine:3.22' 'CMD [\"echo\", \"listo\"]' > Dockerfile && docker build -t practica:1 .",
+          "output": " => [internal] load build definition from Dockerfile\n => => transferring dockerfile: 78B\n => [1/1] FROM docker.io/library/alpine:3.22\n => exporting to image\n => => naming to docker.io/library/practica:1",
+          "explanation": {
+            "es": "FROM es el único paso con capa de archivos. CMD no aparece como una copia de archivos: queda en la configuración.",
+            "en": "FROM is the only step with a filesystem layer. CMD does not show up as a file copy: it stays in the config."
+          }
+        },
+        {
+          "command": "docker run --rm practica:1",
+          "output": "listo",
+          "explanation": {
+            "es": "Esa palabra sale al arrancar, no durante el build. Es el CMD.",
+            "en": "That word appears at start, not during the build. It is the CMD."
+          }
+        },
+        {
+          "command": "docker history practica:1",
+          "output": "IMAGE          CREATED         CREATED BY                                      SIZE\na1b2c3d4e5f6   8 seconds ago   CMD [\"echo\" \"listo\"]                            0B\n6e9a2e6c4f8b   3 weeks ago     /bin/sh -c #(nop)  CMD [\"/bin/sh\"]               0B",
+          "explanation": {
+            "es": "SIZE 0B en CMD: no agregó archivos. Las capas pesadas son las de la base y las de RUN o COPY.",
+            "en": "SIZE 0B on CMD: it added no files. The heavy layers are the base and those from RUN or COPY."
+          }
+        }
+      ],
+      "practice": {
+        "title": { "es": "Un Dockerfile mínimo", "en": "A minimal Dockerfile" },
+        "goal": {
+          "es": "Construir una imagen cuyo único proceso sea un echo, y ver que CMD no pesa.",
+          "en": "Build an image whose only process is echo, and see that CMD adds no size."
+        },
+        "steps": [
+          {
+            "instruction": { "es": "Crea una carpeta de práctica vacía.", "en": "Create an empty practice folder." },
+            "command": "mkdir -p ~/practica/imagen && cd ~/practica/imagen && rm -f Dockerfile",
+            "expected": { "es": "La carpeta existe y no hay un Dockerfile viejo.", "en": "The folder exists and there is no old Dockerfile." }
+          },
+          {
+            "instruction": { "es": "Escribe FROM y CMD con un tag fijo.", "en": "Write FROM and CMD with a pinned tag." },
+            "command": "printf '%s\\n' 'FROM alpine:3.22' 'CMD [\"echo\", \"listo\"]' > ~/practica/imagen/Dockerfile",
+            "expected": { "es": "El archivo tiene dos líneas: FROM alpine:3.22 y el CMD.", "en": "The file has two lines: FROM alpine:3.22 and the CMD." }
+          },
+          {
+            "instruction": { "es": "Construye la imagen con un tag local.", "en": "Build the image with a local tag." },
+            "command": "docker build -t practica:1 ~/practica/imagen",
+            "expected": { "es": "Termina con naming to docker.io/library/practica:1.", "en": "It finishes with naming to docker.io/library/practica:1." }
+          },
+          {
+            "instruction": { "es": "Arranca el CMD y mira el tamaño de esa instrucción.", "en": "Run the CMD and look at that instruction's size." },
+            "command": "docker run --rm practica:1 && docker history practica:1",
+            "expected": { "es": "Imprime listo. En history, la línea del CMD tiene SIZE 0B.", "en": "It prints listo. In history, the CMD line has SIZE 0B." }
+          }
+        ]
+      },
+      "quiz": [
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": { "es": "docker history muestra SIZE 0B en la línea de CMD. Eso significa…", "en": "docker history shows SIZE 0B on the CMD line. That means…" },
+          "options": {
+            "es": ["CMD copió el contexto entero", "El build falló", "Hay que publicar la imagen", "Esa instrucción no agregó archivos"],
+            "en": ["CMD copied the whole context", "The build failed", "The image must be published", "That instruction added no files"]
+          },
+          "correct": 3,
+          "explanation": { "es": "CMD queda en la configuración. Los archivos los agregan RUN, COPY y ADD.", "en": "CMD stays in the config. RUN, COPY, and ADD add the files." }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": { "es": "Si hay ENTRYPOINT y CMD, CMD es…", "en": "If there is an ENTRYPOINT and a CMD, CMD is…" },
+          "options": {
+            "es": ["La carpeta de trabajo", "Los argumentos por defecto del ejecutable", "Un paso que corre en el build", "El tag de la imagen"],
+            "en": ["The working directory", "The executable's default arguments", "A step that runs at build time", "The image tag"]
+          },
+          "correct": 1,
+          "explanation": { "es": "ENTRYPOINT fija el programa. CMD aporta los argumentos si no pasas otros en docker run.", "en": "ENTRYPOINT fixes the program. CMD supplies the arguments if you do not pass others in docker run." }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": { "es": "En un build de dos etapas, COPY --from=0 sirve para…", "en": "In a two-stage build, COPY --from=0 is for…" },
+          "options": {
+            "es": ["Copiar el resultado de la etapa de build a la imagen final", "Publicar el puerto 80", "Borrar el contexto", "Hacer push al registro"],
+            "en": ["Copying the build stage result into the final image", "Publishing port 80", "Deleting the context", "Pushing to the registry"]
+          },
+          "correct": 0,
+          "explanation": { "es": "La etapa final no tiene por qué traer el compilador. Solo copia lo que va a correr.", "en": "The final stage does not have to bring the compiler. It only copies what will run." }
+        },
+        {
+          "type": "TRUE_FALSE",
+          "question": { "es": "ENV y EXPOSE copian archivos a la imagen.", "en": "ENV and EXPOSE copy files into the image." },
+          "correct": false,
+          "explanation": { "es": "Solo anotan configuración. Los archivos los meten COPY, ADD y RUN.", "en": "They only record configuration. COPY, ADD, and RUN bring the files." }
+        }
+      ]
+    },
+    "docker-build": {
+      "gaps": {
+        "es": "Si el build necesita una clave para bajar dependencias, no la pongas en COPY, en un RUN echo ni en ENV.\nBuildKit puede montarla solo durante ese RUN con --mount=type=secret, y no la deja en la capa.\n.dockerignore evita que el secreto entre al contexto. No lo borra si un COPY anterior ya lo metió en una capa.\nCambiar una instrucción invalida la caché desde esa línea hacia abajo, aunque las de arriba sigan en CACHED.",
+        "en": "If the build needs a key to download dependencies, do not put it in COPY, in a RUN echo, or in ENV.\nBuildKit can mount it only for that RUN with --mount=type=secret, and it does not leave it in the layer.\n.dockerignore keeps the secret out of the context. It does not remove it if an earlier COPY already put it in a layer.\nChanging an instruction invalidates the cache from that line downward, even if the lines above stay CACHED."
+      },
+      "diagram": {
+        "type": "flowchart",
+        "title": { "es": "Qué viaja en un build", "en": "What travels in a build" },
+        "nodes": [
+          {
+            "icon": "📁",
+            "label": { "es": "Contexto", "en": "Context" },
+            "description": { "es": "La carpeta que envías al daemon, no todo el disco", "en": "The folder you send to the daemon, not the whole disk" }
+          },
+          {
+            "icon": "🙈",
+            "label": { "es": ".dockerignore", "en": ".dockerignore" },
+            "description": { "es": "Saca secretos, .git y node_modules de ese paquete", "en": "Keeps secrets, .git, and node_modules out of that package" }
+          },
+          {
+            "icon": "⚙️",
+            "label": { "es": "Daemon", "en": "Daemon" },
+            "description": { "es": "Ejecuta el Dockerfile con lo que recibió", "en": "Runs the Dockerfile with what it received" }
+          },
+          {
+            "icon": "♻️",
+            "label": { "es": "Caché", "en": "Cache" },
+            "description": { "es": "Reutiliza capas si la instrucción y las anteriores no cambiaron", "en": "Reuses layers if the instruction and the earlier ones did not change" }
+          }
+        ]
+      },
+      "terminal": [
+        {
+          "command": "docker build -t practica:1 ~/practica/imagen",
+          "output": " => [internal] load build context\n => => transferring context: 2.1kB\n => CACHED [1/1] FROM docker.io/library/alpine:3.22\n => => naming to docker.io/library/practica:1",
+          "explanation": {
+            "es": "CACHED significa que esa capa no se rehizo. transferring context es el paquete que sí viajó.",
+            "en": "CACHED means that layer was not rebuilt. transferring context is the package that did travel."
+          }
+        },
+        {
+          "command": "docker run --rm practica:1",
+          "output": "hola.txt",
+          "explanation": {
+            "es": "El CMD hizo ls. secreto.txt no está: .dockerignore lo dejó fuera del contexto y COPY no pudo verlo.",
+            "en": "The CMD ran ls. secreto.txt is absent: .dockerignore kept it out of the context and COPY could not see it."
+          }
+        }
+      ],
+      "practice": {
+        "title": { "es": "Construye y deja un secreto fuera", "en": "Build and keep a secret out" },
+        "goal": {
+          "es": "Ver la caché al cambiar solo el CMD, y comprobar que .dockerignore no copia un secreto.",
+          "en": "See the cache when only CMD changes, and check that .dockerignore does not copy a secret."
+        },
+        "steps": [
+          {
+            "instruction": { "es": "Prepara la carpeta con un archivo visible y un secreto.", "en": "Prepare the folder with a visible file and a secret." },
+            "command": "mkdir -p ~/practica/imagen && printf 'hola\\n' > ~/practica/imagen/hola.txt && printf 'clave=123\\n' > ~/practica/imagen/secreto.txt && printf 'secreto.txt\\n' > ~/practica/imagen/.dockerignore",
+            "expected": { "es": "Existen hola.txt, secreto.txt y .dockerignore.", "en": "hola.txt, secreto.txt, and .dockerignore exist." }
+          },
+          {
+            "instruction": { "es": "Escribe un Dockerfile que copie el contexto y liste /app.", "en": "Write a Dockerfile that copies the context and lists /app." },
+            "command": "printf '%s\\n' 'FROM alpine:3.22' 'COPY . /app' 'CMD [\"ls\", \"/app\"]' > ~/practica/imagen/Dockerfile",
+            "expected": { "es": "Tres líneas: FROM, COPY y CMD.", "en": "Three lines: FROM, COPY, and CMD." }
+          },
+          {
+            "instruction": { "es": "Construye y arranca.", "en": "Build and run." },
+            "command": "docker build -t practica:1 ~/practica/imagen && docker run --rm practica:1",
+            "expected": { "es": "La lista incluye hola.txt y no incluye secreto.txt.", "en": "The list includes hola.txt and does not include secreto.txt." }
+          },
+          {
+            "instruction": { "es": "Cambia solo el CMD y vuelve a construir.", "en": "Change only the CMD and build again." },
+            "command": "printf '%s\\n' 'FROM alpine:3.22' 'COPY . /app' 'CMD [\"echo\", \"listo\"]' > ~/practica/imagen/Dockerfile && docker build -t practica:1 ~/practica/imagen",
+            "expected": { "es": "FROM sale CACHED. El paso final se rehace porque el CMD cambió.", "en": "FROM shows CACHED. The final step is rebuilt because CMD changed." }
+          }
+        ]
+      },
+      "quiz": [
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": { "es": "El build dice CACHED en FROM. ¿Qué significa?", "en": "The build says CACHED on FROM. What does it mean?" },
+          "options": {
+            "es": ["El daemon se apagó", "El tag se borró", "Esa capa no se reconstruyó", "El contexto se subió otra vez entero"],
+            "en": ["The daemon stopped", "The tag was deleted", "That layer was not rebuilt", "The whole context was uploaded again"]
+          },
+          "correct": 2,
+          "explanation": { "es": "La caché sirve mientras la instrucción y las anteriores no cambien.", "en": "The cache applies while the instruction and the earlier ones stay the same." }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": { "es": "¿Qué archivo deja node_modules y .env fuera del contexto?", "en": "Which file keeps node_modules and .env out of the context?" },
+          "options": {
+            "es": [".dockerignore", "Dockerfile", "compose.yaml", "/etc/hosts"],
+            "en": [".dockerignore", "Dockerfile", "compose.yaml", "/etc/hosts"]
+          },
+          "correct": 0,
+          "explanation": { "es": "El daemon nunca recibe esos caminos, así que COPY no puede copiarlos.", "en": "The daemon never receives those paths, so COPY cannot copy them." }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": { "es": "¿Qué comando construye y pone el tag practica:1?", "en": "Which command builds and sets the tag practica:1?" },
+          "options": {
+            "es": ["docker run -t practica:1 .", "docker pull practica:1", "docker tag . practica:1", "docker build -t practica:1 ."],
+            "en": ["docker run -t practica:1 .", "docker pull practica:1", "docker tag . practica:1", "docker build -t practica:1 ."]
+          },
+          "correct": 3,
+          "explanation": { "es": "El punto es el contexto. -t es el nombre local de la imagen.", "en": "The dot is the context. -t is the local image name." }
+        },
+        {
+          "type": "TRUE_FALSE",
+          "question": { "es": "Borrar un secreto en un RUN posterior lo quita de las capas anteriores.", "en": "Deleting a secret in a later RUN removes it from earlier layers." },
+          "correct": false,
+          "explanation": { "es": "La capa vieja sigue en la imagen. docker history y un pull pueden recuperarla.", "en": "The old layer stays in the image. docker history and a pull can still recover it." }
+        }
+      ]
+    },
+    "docker-networks": {
+      "fixes": {
+        "concept": {
+          "es": "La red bridge por defecto deja salir a Internet. Ahí los contenedores se alcanzan por IP, no por nombre. -p publica un puerto en el host; no enciende el DNS entre ellos. En una red creada con docker network create, Docker resuelve el nombre del contenedor. --network la asigna en el run. La red host comparte la red del host y none deja el contenedor sin interfaces, salvo loopback.",
+          "en": "The default bridge lets containers reach the Internet. On it, containers reach each other by IP, not by name. -p publishes a port on the host; it does not turn on DNS between them. On a network created with docker network create, Docker resolves the container name. --network assigns it at run. The host network shares the host network and none leaves the container with no interfaces except loopback."
+        }
+      },
+      "diagram": {
+        "type": "comparison",
+        "title": { "es": "Cuatro redes que ya vienen o puedes crear", "en": "Four networks that already exist or you can create" },
+        "nodes": [
+          {
+            "icon": "🌉",
+            "label": { "es": "bridge", "en": "bridge" },
+            "description": { "es": "Salida a Internet y charla por IP, sin DNS de nombres", "en": "Internet access and talk by IP, with no name DNS" }
+          },
+          {
+            "icon": "🧭",
+            "label": { "es": "Red tuya", "en": "Your network" },
+            "description": { "es": "Los contenedores se resuelven por nombre", "en": "Containers resolve each other by name" }
+          },
+          {
+            "icon": "🖥️",
+            "label": { "es": "host", "en": "host" },
+            "description": { "es": "Comparte la pila de red del host; -p no aplica", "en": "Shares the host network stack; -p does not apply" }
+          },
+          {
+            "icon": "🚫",
+            "label": { "es": "none", "en": "none" },
+            "description": { "es": "Sin interfaces de red, salvo loopback", "en": "No network interfaces, except loopback" }
+          }
+        ]
+      },
+      "terminal": [
+        {
+          "command": "docker network ls",
+          "output": "NETWORK ID     NAME      DRIVER    SCOPE\na1b2c3d4e5f6   bridge    bridge    local\nb2c3d4e5f6a1   host      host      local\nc3d4e5f6a1b2   none      null      local",
+          "explanation": {
+            "es": "Estas tres existen siempre. DRIVER null en none: no hay red que conectar.",
+            "en": "These three always exist. DRIVER null on none: there is no network to attach."
+          }
+        },
+        {
+          "command": "docker run --rm --network practica-red alpine:3.22 ping -c 1 practica-a",
+          "output": "PING practica-a (172.18.0.2): 56 data bytes\n64 bytes from 172.18.0.2: seq=0 ttl=64 time=0.084 ms\n1 packets transmitted, 1 packets received, 0% packet loss",
+          "explanation": {
+            "es": "El nombre practica-a se volvió una IP de la red. Eso no pasa en la bridge por defecto.",
+            "en": "The name practica-a became an IP on the network. That does not happen on the default bridge."
+          }
+        }
+      ],
+      "practice": {
+        "title": { "es": "Haz ping por nombre", "en": "Ping by name" },
+        "goal": {
+          "es": "Crear una red y comprobar que un contenedor resuelve el nombre del otro.",
+          "en": "Create a network and check that one container resolves the other's name."
+        },
+        "steps": [
+          {
+            "instruction": { "es": "Mira las redes que ya existen.", "en": "Look at the networks that already exist." },
+            "command": "docker network ls",
+            "expected": { "es": "Aparecen bridge, host y none.", "en": "bridge, host, and none are listed." }
+          },
+          {
+            "instruction": { "es": "Crea una red de práctica.", "en": "Create a practice network." },
+            "command": "docker network create practica-red",
+            "expected": { "es": "Imprime un id largo. docker network ls muestra practica-red con driver bridge.", "en": "It prints a long id. docker network ls shows practica-red with driver bridge." }
+          },
+          {
+            "instruction": { "es": "Deja un Alpine vivo con ese nombre en la red.", "en": "Leave an Alpine alive with that name on the network." },
+            "command": "docker run -d --name practica-a --network practica-red alpine:3.22 sleep 90",
+            "expected": { "es": "Imprime un id y docker ps muestra practica-a en Up.", "en": "It prints an id and docker ps shows practica-a as Up." }
+          },
+          {
+            "instruction": { "es": "Desde otro contenedor de la misma red, haz ping al nombre.", "en": "From another container on the same network, ping the name." },
+            "command": "docker run --rm --network practica-red alpine:3.22 ping -c 1 practica-a",
+            "expected": { "es": "1 packets received y una IP 172.x. El nombre se resolvió.", "en": "1 packets received and a 172.x IP. The name resolved." }
+          },
+          {
+            "instruction": { "es": "Borra el contenedor y la red de práctica.", "en": "Remove the practice container and network." },
+            "command": "docker rm -f practica-a && docker network rm practica-red",
+            "expected": { "es": "Confirma practica-a y practica-red. Ya no salen en docker ps ni en docker network ls.", "en": "It confirms practica-a and practica-red. They no longer appear in docker ps or docker network ls." }
+          }
+        ]
+      },
+      "quiz": [
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": { "es": "En la red bridge por defecto, otro contenedor se alcanza…", "en": "On the default bridge network, another container is reached…" },
+          "options": {
+            "es": ["Por su nombre, siempre", "Por su IP, no por su nombre", "Solo si publicas un puerto con -p", "Por el tag de la imagen"],
+            "en": ["By its name, always", "By its IP, not by its name", "Only if you publish a port with -p", "By the image tag"]
+          },
+          "correct": 1,
+          "explanation": { "es": "-p abre el puerto en el host. El DNS por nombre pide una red creada por ti.", "en": "-p opens the port on the host. Name DNS requires a network you created." }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": { "es": "ping practica-a responde 172.18.0.2. Eso indica…", "en": "ping practica-a answers 172.18.0.2. That means…" },
+          "options": {
+            "es": ["Que practica-a es el host", "Que no hay red", "Que el puerto 80 está publicado", "Que el DNS de la red resolvió ese nombre"],
+            "en": ["That practica-a is the host", "That there is no network", "That port 80 is published", "That the network DNS resolved that name"]
+          },
+          "correct": 3,
+          "explanation": { "es": "La IP sale del rango de la red Docker. El nombre ya no hizo falta escribirlo a mano.", "en": "The IP is from the Docker network range. You no longer had to type the address by hand." }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": { "es": "¿Qué comando crea una red?", "en": "Which command creates a network?" },
+          "options": {
+            "es": ["docker network create practica", "docker network rm practica", "docker volume create practica", "docker compose down"],
+            "en": ["docker network create practica", "docker network rm practica", "docker volume create practica", "docker compose down"]
+          },
+          "correct": 0,
+          "explanation": { "es": "create la agrega. rm la borra, si ningún contenedor la está usando.", "en": "create adds it. rm deletes it, if no container is using it." }
+        },
+        {
+          "type": "TRUE_FALSE",
+          "question": { "es": "La red host aísla la pila de red del contenedor.", "en": "The host network isolates the container's network stack." },
+          "correct": false,
+          "explanation": { "es": "host comparte la red del host. La que no tiene red es none.", "en": "host shares the host network. The one with no network is none." }
+        }
+      ]
+    },
+    "docker-volumes": {
+      "diagram": {
+        "type": "comparison",
+        "title": { "es": "Dónde pueden vivir los datos", "en": "Where data can live" },
+        "nodes": [
+          {
+            "icon": "✏️",
+            "label": { "es": "Capa escribible", "en": "Writable layer" },
+            "description": { "es": "Muere con docker rm", "en": "Dies with docker rm" }
+          },
+          {
+            "icon": "💾",
+            "label": { "es": "Volumen", "en": "Volume" },
+            "description": { "es": "Lo gestiona Docker y sobrevive al contenedor", "en": "Docker manages it and it outlives the container" }
+          },
+          {
+            "icon": "📂",
+            "label": { "es": "Bind mount", "en": "Bind mount" },
+            "description": { "es": "Es una carpeta tuya, con sus permisos", "en": "It is a folder of yours, with its permissions" }
+          }
+        ]
+      },
+      "terminal": [
+        {
+          "command": "docker run --rm -v practica-datos:/data alpine:3.22 cat /data/nota.txt",
+          "output": "hola",
+          "explanation": {
+            "es": "El contenedor anterior ya no existe. El archivo sigue porque está en el volumen, no en la capa.",
+            "en": "The previous container is already gone. The file remains because it is on the volume, not in the layer."
+          }
+        },
+        {
+          "command": "docker run --rm -v \"$HOME/practica/html:/data\" alpine:3.22 cat /data/nota.txt",
+          "output": "desde-el-host",
+          "explanation": {
+            "es": "La ruta antes de los dos puntos es una carpeta del host. Lo que escribas ahí se ve en los dos lados.",
+            "en": "The path before the colon is a host folder. What you write there shows up on both sides."
+          }
+        }
+      ],
+      "practice": {
+        "title": { "es": "Guarda un archivo fuera del contenedor", "en": "Keep a file outside the container" },
+        "goal": {
+          "es": "Comprobar que un volumen sobrevive a borrar el contenedor y que un bind mount enseña tu carpeta.",
+          "en": "Check that a volume survives deleting the container and that a bind mount shows your folder."
+        },
+        "steps": [
+          {
+            "instruction": { "es": "Crea un volumen de práctica.", "en": "Create a practice volume." },
+            "command": "docker volume create practica-datos",
+            "expected": { "es": "Imprime practica-datos.", "en": "It prints practica-datos." }
+          },
+          {
+            "instruction": { "es": "Escribe un archivo dentro y deja que el contenedor se borre.", "en": "Write a file inside and let the container be removed." },
+            "command": "docker run --rm -v practica-datos:/data alpine:3.22 sh -c 'echo hola > /data/nota.txt'",
+            "expected": { "es": "El comando termina y docker ps -a no muestra ese contenedor.", "en": "The command finishes and docker ps -a does not show that container." }
+          },
+          {
+            "instruction": { "es": "Lee el archivo con otro contenedor y el mismo volumen.", "en": "Read the file with another container and the same volume." },
+            "command": "docker run --rm -v practica-datos:/data alpine:3.22 cat /data/nota.txt",
+            "expected": { "es": "Imprime hola.", "en": "It prints hola." }
+          },
+          {
+            "instruction": { "es": "Monta una carpeta tuya y lee un archivo del host.", "en": "Mount a folder of yours and read a host file." },
+            "command": "mkdir -p ~/practica/html && printf 'desde-el-host\\n' > ~/practica/html/nota.txt && docker run --rm -v \"$HOME/practica/html:/data\" alpine:3.22 cat /data/nota.txt",
+            "expected": { "es": "Imprime desde-el-host.", "en": "It prints desde-el-host." }
+          },
+          {
+            "instruction": { "es": "Borra el volumen de práctica.", "en": "Remove the practice volume." },
+            "command": "docker volume rm practica-datos",
+            "expected": { "es": "Imprime practica-datos. Un cat posterior con ese volumen falla porque ya no existe.", "en": "It prints practica-datos. A later cat with that volume fails because it no longer exists." }
+          }
+        ]
+      },
+      "quiz": [
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": { "es": "Tras docker rm, un archivo escrito en un volumen nombrado…", "en": "After docker rm, a file written on a named volume…" },
+          "options": {
+            "es": ["Se publica en el registro", "Desaparece con la capa", "Sigue en el volumen", "Pasa a /etc/fstab"],
+            "en": ["Is published to the registry", "Disappears with the layer", "Stays on the volume", "Moves to /etc/fstab"]
+          },
+          "correct": 2,
+          "explanation": { "es": "El volumen lo guarda el daemon, no el contenedor.", "en": "The volume is kept by the daemon, not by the container." }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": { "es": "¿Cuál de estos es un bind mount?", "en": "Which of these is a bind mount?" },
+          "options": {
+            "es": ["-v ~/practica/html:/data", "-v datos:/data", "docker volume create datos", "-p 8088:80"],
+            "en": ["-v ~/practica/html:/data", "-v datos:/data", "docker volume create datos", "-p 8088:80"]
+          },
+          "correct": 0,
+          "explanation": { "es": "Una ruta del host antes de los dos puntos es un bind mount. Un nombre solo es un volumen.", "en": "A host path before the colon is a bind mount. A bare name is a volume." }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": { "es": "docker volume rm imprime volume is in use. Eso significa…", "en": "docker volume rm prints volume is in use. That means…" },
+          "options": {
+            "es": ["El volumen está vacío", "El tag es latest", "No hay Dockerfile", "Un contenedor todavía lo usa"],
+            "en": ["The volume is empty", "The tag is latest", "There is no Dockerfile", "A container is still using it"]
+          },
+          "correct": 3,
+          "explanation": { "es": "Hay que parar y borrar ese contenedor, o quitarle el volumen, antes del rm.", "en": "You have to stop and remove that container, or detach the volume, before rm." }
+        },
+        {
+          "type": "TRUE_FALSE",
+          "question": { "es": "La capa escribible del contenedor sobrevive a docker rm.", "en": "The container's writable layer survives docker rm." },
+          "correct": false,
+          "explanation": { "es": "Se borra con el contenedor. Lo que debe durar va a un volumen o a un bind mount.", "en": "It is deleted with the container. What must last goes on a volume or a bind mount." }
+        }
+      ]
+    },
+    "docker-compose": {
+      "diagram": {
+        "type": "flowchart",
+        "title": { "es": "Un proyecto con Compose", "en": "A project with Compose" },
+        "nodes": [
+          {
+            "icon": "📄",
+            "label": { "es": "compose.yaml", "en": "compose.yaml" },
+            "description": { "es": "Servicios, puertos, volúmenes y red del proyecto", "en": "The project's services, ports, volumes, and network" }
+          },
+          {
+            "icon": "⬆️",
+            "label": { "es": "up -d", "en": "up -d" },
+            "description": { "es": "Crea y arranca en segundo plano", "en": "Creates and starts in the background" }
+          },
+          {
+            "icon": "🌐",
+            "label": { "es": "Red del proyecto", "en": "Project network" },
+            "description": { "es": "Los servicios se hablan por su nombre", "en": "Services talk to each other by name" }
+          },
+          {
+            "icon": "📜",
+            "label": { "es": "logs", "en": "logs" },
+            "description": { "es": "La salida de todos los servicios", "en": "The output of every service" }
+          },
+          {
+            "icon": "⬇️",
+            "label": { "es": "down", "en": "down" },
+            "description": { "es": "Quita contenedores y red; con -v, también los volúmenes", "en": "Removes containers and the network; with -v, the volumes too" }
+          }
+        ]
+      },
+      "terminal": [
+        {
+          "command": "docker compose ps",
+          "output": "NAME               IMAGE               COMMAND                  SERVICE   STATUS         PORTS\ncompose-web-1      nginx:1.28-alpine   \"/docker-entrypoint.…\"   web       Up 4 seconds   0.0.0.0:8088->80/tcp",
+          "explanation": {
+            "es": "SERVICE es la clave del yaml. PORTS muestra el mapeo del host al contenedor. El nombre lleva el proyecto y un índice.",
+            "en": "SERVICE is the yaml key. PORTS shows the host-to-container mapping. The name carries the project and an index."
+          }
+        },
+        {
+          "command": "docker compose down",
+          "output": "Container compose-web-1 Stopped\nContainer compose-web-1 Removed\nNetwork compose_default Removed",
+          "explanation": {
+            "es": "Sin -v no hay una línea de volumen borrado. down sí quita la red del proyecto.",
+            "en": "Without -v there is no deleted-volume line. down does remove the project network."
+          }
+        }
+      ],
+      "practice": {
+        "title": { "es": "Levanta Nginx con un yaml", "en": "Start Nginx with a yaml" },
+        "goal": {
+          "es": "Definir un servicio, verlo con compose ps y bajarlo sin tocar volúmenes de otros proyectos.",
+          "en": "Define a service, see it with compose ps, and stop it without touching other projects' volumes."
+        },
+        "steps": [
+          {
+            "instruction": { "es": "Crea la carpeta y el archivo compose.", "en": "Create the folder and the compose file." },
+            "command": "mkdir -p ~/practica/compose && printf '%s\\n' 'services:' '  web:' '    image: nginx:1.28-alpine' '    ports:' '      - \"8088:80\"' > ~/practica/compose/compose.yaml",
+            "expected": { "es": "compose.yaml declara un servicio web y el puerto 8088.", "en": "compose.yaml declares a web service and port 8088." }
+          },
+          {
+            "instruction": { "es": "Levántalo en segundo plano desde esa carpeta.", "en": "Start it in the background from that folder." },
+            "command": "docker compose -f ~/practica/compose/compose.yaml --project-directory ~/practica/compose up -d",
+            "expected": { "es": "Started y el contenedor del servicio web.", "en": "Started and the web service container." }
+          },
+          {
+            "instruction": { "es": "Pide la página y mira el estado.", "en": "Request the page and check the status." },
+            "command": "curl -s -o /dev/null -w '%{http_code}\\n' http://127.0.0.1:8088/ && docker compose -f ~/practica/compose/compose.yaml --project-directory ~/practica/compose ps",
+            "expected": { "es": "200 y el servicio web en Up, con 0.0.0.0:8088->80/tcp.", "en": "200 and the web service Up, with 0.0.0.0:8088->80/tcp." }
+          },
+          {
+            "instruction": { "es": "Bájalo sin -v.", "en": "Stop it without -v." },
+            "command": "docker compose -f ~/practica/compose/compose.yaml --project-directory ~/practica/compose down",
+            "expected": { "es": "Removed el contenedor y la red. No debe decir que borró un volumen.", "en": "Removed the container and the network. It should not say it deleted a volume." }
+          }
+        ]
+      },
+      "quiz": [
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": { "es": "¿Qué comando levanta en segundo plano lo declarado en el yaml?", "en": "Which command starts in the background what the yaml declares?" },
+          "options": {
+            "es": ["docker compose up -d", "docker compose down -v", "docker build", "docker push"],
+            "en": ["docker compose up -d", "docker compose down -v", "docker build", "docker push"]
+          },
+          "correct": 0,
+          "explanation": { "es": "-d lo deja corriendo y te devuelve la terminal. Sin -d, los logs se quedan en primer plano.", "en": "-d leaves it running and returns the terminal. Without -d, the logs stay in the foreground." }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": { "es": "docker compose down sin -v…", "en": "docker compose down without -v…" },
+          "options": {
+            "es": ["Borra los volúmenes del proyecto", "Borra las imágenes que usó", "Quita contenedores y la red, y deja los volúmenes", "Hace push del proyecto"],
+            "en": ["Deletes the project volumes", "Deletes the images it used", "Removes containers and the network, and keeps the volumes", "Pushes the project"]
+          },
+          "correct": 2,
+          "explanation": { "es": "-v es el que borra los volúmenes declarados en ese proyecto.", "en": "-v is what deletes the volumes declared in that project." }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": { "es": "Dos servicios del mismo compose se hablan…", "en": "Two services in the same compose file talk…" },
+          "options": {
+            "es": ["Por localhost del host", "Por el nombre del servicio", "Solo por una IP pública", "Por el socket de Docker"],
+            "en": ["Over the host's localhost", "By the service name", "Only over a public IP", "Over the Docker socket"]
+          },
+          "correct": 1,
+          "explanation": { "es": "Compose los pone en una red del proyecto. El nombre del servicio resuelve.", "en": "Compose puts them on a project network. The service name resolves." }
+        },
+        {
+          "type": "TRUE_FALSE",
+          "question": { "es": "depends_on espera a que la base acepte conexiones.", "en": "depends_on waits until the database accepts connections." },
+          "correct": false,
+          "explanation": { "es": "Solo ordena el arranque. Que el servicio esté listo pide un healthcheck, y la app debe reintentar.", "en": "It only orders startup. Readiness needs a healthcheck, and the app should retry." }
+        }
+      ]
+    },
+    "registries": {
+      "gaps": {
+        "es": "docker login no mete la clave en la imagen. La deja en ~/.docker/config.json, a menudo como base64 de usuario:secreto, o en un credential helper.\nEse archivo equivale a la contraseña: no lo copies a otra máquina ni lo subas al repositorio.\nEn Docker Hub usa un token de acceso, no la contraseña de la cuenta.\nPara un registro privado el nombre lleva el host: registry.ejemplo:5000/app:1. Sin ese host, push asume Docker Hub.",
+        "en": "docker login does not put the secret in the image. It leaves it in ~/.docker/config.json, often as base64 of user:secret, or in a credential helper.\nThat file is the password: do not copy it to another machine or commit it.\nOn Docker Hub use an access token, not the account password.\nFor a private registry the name includes the host: registry.example:5000/app:1. Without that host, push assumes Docker Hub."
+      },
+      "diagram": {
+        "type": "flowchart",
+        "title": { "es": "Publicar una imagen", "en": "Publish an image" },
+        "nodes": [
+          {
+            "icon": "🏗️",
+            "label": { "es": "Imagen local", "en": "Local image" },
+            "description": { "es": "Tiene un nombre que solo existe en tu daemon", "en": "It has a name that exists only on your daemon" }
+          },
+          {
+            "icon": "🏷️",
+            "label": { "es": "docker tag", "en": "docker tag" },
+            "description": { "es": "Le pone el nombre del registro, el repo y el tag", "en": "Gives it the registry name, the repo, and the tag" }
+          },
+          {
+            "icon": "🔑",
+            "label": { "es": "docker login", "en": "docker login" },
+            "description": { "es": "Guarda la credencial fuera de la imagen", "en": "Stores the credential outside the image" }
+          },
+          {
+            "icon": "⬆️",
+            "label": { "es": "docker push", "en": "docker push" },
+            "description": { "es": "Sube las capas que el registro aún no tiene", "en": "Uploads the layers the registry does not have yet" }
+          }
+        ]
+      },
+      "terminal": [
+        {
+          "command": "docker images --format '{{.Repository}}:{{.Tag}} {{.ID}}'",
+          "output": "alpine:3.22 6e9a2e6c4f8b\npractica:1 a1b2c3d4e5f6",
+          "explanation": {
+            "es": "Sin un host en el nombre, el registro es Docker Hub. practica es un repositorio local, no un destino de push.",
+            "en": "With no host in the name, the registry is Docker Hub. practica is a local repository, not a push destination."
+          }
+        },
+        {
+          "command": "docker tag alpine:3.22 127.0.0.1:5000/alpine:1 && docker images 127.0.0.1:5000/alpine",
+          "output": "REPOSITORY                 TAG       IMAGE ID       CREATED       SIZE\n127.0.0.1:5000/alpine      1         6e9a2e6c4f8b   3 weeks ago   8.1MB",
+          "explanation": {
+            "es": "El IMAGE ID no cambió: es el mismo contenido con otro nombre. El host 127.0.0.1:5000 es el registro de destino. Aún no hubo push.",
+            "en": "The IMAGE ID did not change: it is the same content with another name. The host 127.0.0.1:5000 is the destination registry. There was no push yet."
+          }
+        }
+      ],
+      "practice": {
+        "title": { "es": "Prepara un nombre de registro sin subir nada", "en": "Prepare a registry name without uploading" },
+        "goal": {
+          "es": "Leer registro, repositorio y tag, y crear un tag de destino sin hacer push.",
+          "en": "Read registry, repository, and tag, and create a destination tag without pushing."
+        },
+        "steps": [
+          {
+            "instruction": { "es": "Asegúrate de tener Alpine y lista nombre e id.", "en": "Make sure you have Alpine and list the name and id." },
+            "command": "docker pull alpine:3.22 && docker images --format '{{.Repository}}:{{.Tag}} {{.ID}}'",
+            "expected": { "es": "Una línea alpine:3.22 y un id corto.", "en": "A line alpine:3.22 and a short id." }
+          },
+          {
+            "instruction": { "es": "Crea un tag que apunte a un registro local. No hagas push.", "en": "Create a tag that points at a local registry. Do not push." },
+            "command": "docker tag alpine:3.22 127.0.0.1:5000/alpine:1",
+            "expected": { "es": "El comando no imprime nada si salió bien.", "en": "The command prints nothing if it succeeded." }
+          },
+          {
+            "instruction": { "es": "Comprueba que el id es el mismo.", "en": "Check that the id is the same." },
+            "command": "docker images 127.0.0.1:5000/alpine",
+            "expected": { "es": "REPOSITORY 127.0.0.1:5000/alpine, TAG 1, y el mismo IMAGE ID que alpine:3.22.", "en": "REPOSITORY 127.0.0.1:5000/alpine, TAG 1, and the same IMAGE ID as alpine:3.22." }
+          },
+          {
+            "instruction": { "es": "Quita solo ese tag, no la imagen alpine.", "en": "Remove only that tag, not the alpine image." },
+            "command": "docker rmi 127.0.0.1:5000/alpine:1 && docker images alpine",
+            "expected": { "es": "Untagged el nombre del registro. alpine:3.22 sigue en la lista.", "en": "Untagged the registry name. alpine:3.22 is still listed." }
+          }
+        ]
+      },
+      "quiz": [
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": { "es": "Ya etiquetaste ghcr.io/ana/practica:1. ¿Qué falta para subirla?", "en": "You already tagged ghcr.io/ana/practica:1. What is left to upload it?" },
+          "options": {
+            "es": ["docker rmi", "Cambiar el CMD", "Un bind mount de /", "docker push ghcr.io/ana/practica:1, con sesión si el registro es privado"],
+            "en": ["docker rmi", "Changing the CMD", "A bind mount of /", "docker push ghcr.io/ana/practica:1, with a session if the registry is private"]
+          },
+          "correct": 3,
+          "explanation": { "es": "El tag dice el destino. push sube las capas. Un registro privado pide login.", "en": "The tag says the destination. push uploads the layers. A private registry requires login." }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": { "es": "config.json muestra auth en base64. Eso significa…", "en": "config.json shows auth as base64. That means…" },
+          "options": {
+            "es": ["La prueba de que la imagen ya se publicó", "El secreto de login, fácil de revertir", "El socket en solo lectura", "El digest de la imagen"],
+            "en": ["Proof the image was already published", "The login secret, easy to reverse", "The socket in read-only mode", "The image digest"]
+          },
+          "correct": 1,
+          "explanation": { "es": "base64 no es cifrado. Trata ese archivo como una contraseña.", "en": "base64 is not encryption. Treat that file as a password." }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": { "es": "En registro.ejemplo/app:1, el registro es…", "en": "In registro.ejemplo/app:1, the registry is…" },
+          "options": {
+            "es": ["registro.ejemplo", "app", "1", "latest"],
+            "en": ["registro.ejemplo", "app", "1", "latest"]
+          },
+          "correct": 0,
+          "explanation": { "es": "app es el repositorio y 1 es el tag. El host va primero.", "en": "app is the repository and 1 is the tag. The host comes first." }
+        },
+        {
+          "type": "TRUE_FALSE",
+          "question": { "es": "Un secreto que quedó en una capa vieja se sube al hacer push.", "en": "A secret left in an old layer is uploaded when you push." },
+          "correct": true,
+          "explanation": { "es": "push manda las capas, no solo el sistema de archivos final. Borrarlo en un RUN posterior no alcanza.", "en": "push sends the layers, not only the final filesystem. Deleting it in a later RUN is not enough." }
+        }
+      ]
+    },
+    "docker-logs": {
+      "gaps": {
+        "es": "Por defecto Docker guarda stdout y stderr en archivos json del host, uno por contenedor.\nEsos archivos crecen sin límite y pueden llenar el disco. Se acotan con max-size y max-file en el daemon o en el servicio.\nSi la app escribe solo a un archivo dentro del contenedor, docker logs no lo muestra.\nO loguea a la consola, o montas ese archivo en un volumen que puedas leer desde el host.",
+        "en": "By default Docker stores stdout and stderr in json files on the host, one per container.\nThose files grow without a limit and can fill the disk. Cap them with max-size and max-file on the daemon or the service.\nIf the app writes only to a file inside the container, docker logs does not show it.\nEither log to the console, or mount that file on a volume you can read from the host."
+      },
+      "diagram": {
+        "type": "flowchart",
+        "title": { "es": "De la app al diagnóstico", "en": "From the app to the diagnosis" },
+        "nodes": [
+          {
+            "icon": "📤",
+            "label": { "es": "stdout y stderr", "en": "stdout and stderr" },
+            "description": { "es": "Lo único que docker logs sabe leer", "en": "The only thing docker logs knows how to read" }
+          },
+          {
+            "icon": "🧾",
+            "label": { "es": "Archivo json", "en": "json file" },
+            "description": { "es": "El driver por defecto lo guarda en el host", "en": "The default driver stores it on the host" }
+          },
+          {
+            "icon": "👀",
+            "label": { "es": "docker logs", "en": "docker logs" },
+            "description": { "es": "-f sigue y --tail recorta", "en": "-f follows and --tail trims" }
+          },
+          {
+            "icon": "🔎",
+            "label": { "es": "inspect y exec", "en": "inspect and exec" },
+            "description": { "es": "Estado, red y una visita que no reemplaza al PID 1", "en": "State, network, and a visit that does not replace PID 1" }
+          }
+        ]
+      },
+      "terminal": [
+        {
+          "command": "docker logs practica-log",
+          "output": "hola-log",
+          "explanation": {
+            "es": "Es la línea que echo escribió a stdout. No hubo que entrar al contenedor.",
+            "en": "It is the line echo wrote to stdout. You did not have to enter the container."
+          }
+        },
+        {
+          "command": "docker inspect practica-log --format '{{.State.Status}} {{.State.ExitCode}}'",
+          "output": "exited 0",
+          "explanation": {
+            "es": "Status y ExitCode resumen el final. 0 coincide con un echo que terminó bien.",
+            "en": "Status and ExitCode summarize the end. 0 matches an echo that finished cleanly."
+          }
+        }
+      ],
+      "practice": {
+        "title": { "es": "Lee la salida y el estado", "en": "Read the output and the state" },
+        "goal": {
+          "es": "Dejar un contenedor parado a propósito y sacar su log y su exit code sin entrar.",
+          "en": "Leave a container stopped on purpose and get its log and exit code without going in."
+        },
+        "steps": [
+          {
+            "instruction": { "es": "Arranca un echo con nombre y sin --rm, para que el log sobreviva.", "en": "Start a named echo without --rm, so the log survives." },
+            "command": "docker rm -f practica-log >/dev/null 2>&1 || true; docker run --name practica-log alpine:3.22 echo hola-log",
+            "expected": { "es": "Imprime hola-log.", "en": "It prints hola-log." }
+          },
+          {
+            "instruction": { "es": "Lee el log guardado.", "en": "Read the stored log." },
+            "command": "docker logs practica-log",
+            "expected": { "es": "hola-log, la misma línea.", "en": "hola-log, the same line." }
+          },
+          {
+            "instruction": { "es": "Mira estado y código de salida.", "en": "Look at the state and the exit code." },
+            "command": "docker inspect practica-log --format '{{.State.Status}} {{.State.ExitCode}}'",
+            "expected": { "es": "exited 0.", "en": "exited 0." }
+          },
+          {
+            "instruction": { "es": "Borra el contenedor de práctica.", "en": "Remove the practice container." },
+            "command": "docker rm practica-log",
+            "expected": { "es": "Imprime practica-log. docker logs practica-log ya no encuentra el contenedor.", "en": "It prints practica-log. docker logs practica-log no longer finds the container." }
+          }
+        ]
+      },
+      "quiz": [
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": { "es": "docker logs muestra hola-log y no entraste al contenedor. ¿De dónde salió?", "en": "docker logs shows hola-log and you did not enter the container. Where did it come from?" },
+          "options": {
+            "es": ["De cualquier archivo en /var/log", "Del Dockerfile", "De stdout o stderr del proceso principal", "Del registro de imágenes"],
+            "en": ["From any file in /var/log", "From the Dockerfile", "From the main process stdout or stderr", "From the image registry"]
+          },
+          "correct": 2,
+          "explanation": { "es": "Un archivo que la app abra por su cuenta no entra en docker logs.", "en": "A file the app opens on its own does not show up in docker logs." }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": { "es": "¿Qué comando sigue en vivo solo las últimas 100 líneas?", "en": "Which command follows only the last 100 lines live?" },
+          "options": {
+            "es": ["docker logs -f --tail 100 nombre", "docker logs --build nombre", "docker exec logs nombre", "docker inspect -f nombre"],
+            "en": ["docker logs -f --tail 100 name", "docker logs --build name", "docker exec logs name", "docker inspect -f name"]
+          },
+          "correct": 0,
+          "explanation": { "es": "-f no corta solo. --tail limita cuánto historial imprime al engancharse.", "en": "-f does not stop by itself. --tail limits how much history it prints when you attach." }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": { "es": "inspect imprime exited 0. El contenedor…", "en": "inspect prints exited 0. The container…" },
+          "options": {
+            "es": ["Sigue corriendo", "Falló al arrancar", "No existe", "Terminó bien y ya no corre"],
+            "en": ["Is still running", "Failed to start", "Does not exist", "Finished cleanly and is not running"]
+          },
+          "correct": 3,
+          "explanation": { "es": "Status exited significa parado. ExitCode 0 es éxito.", "en": "Status exited means stopped. ExitCode 0 is success." }
+        },
+        {
+          "type": "TRUE_FALSE",
+          "question": { "es": "docker exec sustituye al proceso principal.", "en": "docker exec replaces the main process." },
+          "correct": false,
+          "explanation": { "es": "Abre un proceso extra. El PID 1 sigue siendo el que arrancó con el contenedor.", "en": "It starts an extra process. PID 1 is still the one that started with the container." }
+        }
+      ]
+    },
+    "container-security": {
+      "gaps": {
+        "es": "--read-only impide escribir en la capa del contenedor. Si la app necesita /tmp, se lo das con --tmpfs /tmp.\nEl usuario no root tiene que existir en la imagen, con USER en el Dockerfile, o lo pasas numérico con --user 1000:1000.\n--privileged no arregla permisos: abre dispositivos y quita filtros. Casi nunca hace falta.\nActualizar es reconstruir con una base nueva, no entrar a instalar paquetes a mano: eso se pierde al borrar el contenedor y no queda en el Dockerfile.",
+        "en": "--read-only stops writes to the container layer. If the app needs /tmp, give it --tmpfs /tmp.\nThe non-root user has to exist in the image, with USER in the Dockerfile, or you pass it as a number with --user 1000:1000.\n--privileged does not fix permissions: it opens devices and drops filters. It is almost never needed.\nUpdating means rebuilding with a new base, not going in to install packages by hand: that is lost when you delete the container and it is not in the Dockerfile."
+      },
+      "diagram": {
+        "type": "flowchart",
+        "title": { "es": "Menos privilegio en el run", "en": "Less privilege at run" },
+        "nodes": [
+          {
+            "icon": "👤",
+            "label": { "es": "Usuario no root", "en": "Non-root user" },
+            "description": { "es": "USER o --user, para no ser uid 0", "en": "USER or --user, so you are not uid 0" }
+          },
+          {
+            "icon": "🔒",
+            "label": { "es": "--read-only", "en": "--read-only" },
+            "description": { "es": "Congela la capa; /tmp va aparte con tmpfs", "en": "Freezes the layer; /tmp goes aside with tmpfs" }
+          },
+          {
+            "icon": "🚫",
+            "label": { "es": "Sin --privileged", "en": "No --privileged" },
+            "description": { "es": "No entregues dispositivos ni el host por un permiso", "en": "Do not hand over devices or the host for a permission" }
+          },
+          {
+            "icon": "🔄",
+            "label": { "es": "Base fija", "en": "Pinned base" },
+            "description": { "es": "Reconstruye cuando haya parches, y no montes el socket", "en": "Rebuild when there are patches, and do not mount the socket" }
+          }
+        ]
+      },
+      "terminal": [
+        {
+          "command": "docker run --rm alpine:3.22 id",
+          "output": "uid=0(root) gid=0(root) groups=0(root),1(bin),2(daemon),3(sys),4(adm)",
+          "explanation": {
+            "es": "uid=0 es root. La imagen oficial de Alpine no cambia de usuario sola.",
+            "en": "uid=0 is root. The official Alpine image does not switch user by itself."
+          }
+        },
+        {
+          "command": "docker run --rm --user 1000:1000 alpine:3.22 id",
+          "output": "uid=1000 gid=1000",
+          "explanation": {
+            "es": "No hay nombre entre paréntesis: ese uid no está en /etc/passwd de la imagen, y aun así ya no es root.",
+            "en": "There is no name in parentheses: that uid is not in the image /etc/passwd, and it is still not root."
+          }
+        },
+        {
+          "command": "docker run --rm --read-only alpine:3.22 touch /etc/demo",
+          "output": "touch: /etc/demo: Read-only file system",
+          "explanation": {
+            "es": "El fallo es la capa congelada, no un permiso de chmod. Para un temporal, --tmpfs /tmp.",
+            "en": "The failure is the frozen layer, not a chmod permission. For a temporary directory, --tmpfs /tmp."
+          }
+        }
+      ],
+      "practice": {
+        "title": { "es": "Corre sin root y sin escribir", "en": "Run without root and without writing" },
+        "goal": {
+          "es": "Ver el uid por defecto, bajarlo con --user y comprobar que --read-only bloquea escrituras.",
+          "en": "See the default uid, lower it with --user, and check that --read-only blocks writes."
+        },
+        "steps": [
+          {
+            "instruction": { "es": "Mira con qué usuario arranca Alpine.", "en": "See which user Alpine starts as." },
+            "command": "docker run --rm alpine:3.22 id",
+            "expected": { "es": "uid=0(root).", "en": "uid=0(root)." }
+          },
+          {
+            "instruction": { "es": "Repite con un uid que no es root.", "en": "Repeat with a uid that is not root." },
+            "command": "docker run --rm --user 1000:1000 alpine:3.22 id",
+            "expected": { "es": "uid=1000 gid=1000, sin (root).", "en": "uid=1000 gid=1000, without (root)." }
+          },
+          {
+            "instruction": { "es": "Intenta escribir en la capa de solo lectura.", "en": "Try to write on the read-only layer." },
+            "command": "docker run --rm --read-only alpine:3.22 touch /etc/demo",
+            "expected": { "es": "Read-only file system y un código de salida distinto de 0.", "en": "Read-only file system and an exit code other than 0." }
+          },
+          {
+            "instruction": { "es": "Escribe solo en un tmpfs, que sí está permitido.", "en": "Write only on a tmpfs, which is allowed." },
+            "command": "docker run --rm --read-only --tmpfs /tmp alpine:3.22 touch /tmp/demo",
+            "expected": { "es": "El comando termina sin error. /etc sigue sin poder escribirse.", "en": "The command finishes without error. /etc still cannot be written." }
+          }
+        ]
+      },
+      "quiz": [
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": { "es": "id imprime uid=0(root). El proceso…", "en": "id prints uid=0(root). The process…" },
+          "options": {
+            "es": ["Ya es un usuario sin privilegios", "Corre como root", "No tiene red", "Está en solo lectura"],
+            "en": ["Is already an unprivileged user", "Runs as root", "Has no network", "Is read-only"]
+          },
+          "correct": 1,
+          "explanation": { "es": "uid 0 dentro del contenedor sigue siendo root en ese namespace de usuario, salvo que uses user namespaces.", "en": "uid 0 inside the container is still root in that user namespace, unless you use user namespaces." }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": { "es": "touch dice Read-only file system. ¿Por qué?", "en": "touch says Read-only file system. Why?" },
+          "options": {
+            "es": ["Falta el tag de la imagen", "El volumen está lleno", "Nginx no recargó", "Arrancaste con --read-only"],
+            "en": ["The image tag is missing", "The volume is full", "Nginx did not reload", "You started with --read-only"]
+          },
+          "correct": 3,
+          "explanation": { "es": "La capa escribible está congelada. Un tmpfs es la excepción que declares.", "en": "The writable layer is frozen. A tmpfs is the exception you declare." }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": { "es": "La imagen no trae USER. ¿Qué flag evita root en ese run?", "en": "The image has no USER. Which flag avoids root for that run?" },
+          "options": {
+            "es": ["--user 1000:1000", "--privileged", "-p 80:80", "--rm"],
+            "en": ["--user 1000:1000", "--privileged", "-p 80:80", "--rm"]
+          },
+          "correct": 0,
+          "explanation": { "es": "--privileged hace lo contrario: afloja el aislamiento. --rm solo borra al salir.", "en": "--privileged does the opposite: it loosens isolation. --rm only removes on exit." }
+        },
+        {
+          "type": "TRUE_FALSE",
+          "question": { "es": "Una contraseña puesta en ENV queda visible con docker inspect.", "en": "A password set in ENV stays visible with docker inspect." },
+          "correct": true,
+          "explanation": { "es": "También sale en docker history si venía del Dockerfile. No es un lugar para secretos.", "en": "It also shows in docker history if it came from the Dockerfile. It is not a place for secrets." }
+        }
+      ]
+    }
+  }
+}
