@@ -1,0 +1,1481 @@
+{
+  "level": 14,
+  "lessons": {
+    "terraform-concepts": {
+      "diagram": {
+        "type": "flowchart",
+        "title": {
+          "es": "De los .tf al archivo real",
+          "en": "From the .tf files to the real file"
+        },
+        "nodes": [
+          {
+            "icon": "📄",
+            "label": {
+              "es": "Archivos .tf",
+              "en": ".tf files"
+            },
+            "description": {
+              "es": "Declaras el archivo que quieres.",
+              "en": "You declare the file you want."
+            }
+          },
+          {
+            "icon": "📥",
+            "label": {
+              "es": "init",
+              "en": "init"
+            },
+            "description": {
+              "es": "Baja el provider local y escribe el lock.",
+              "en": "Downloads the local provider and writes the lock."
+            }
+          },
+          {
+            "icon": "🔍",
+            "label": {
+              "es": "plan",
+              "en": "plan"
+            },
+            "description": {
+              "es": "Muestra 1 to add y todavía no escribe.",
+              "en": "Shows 1 to add and does not write yet."
+            }
+          },
+          {
+            "icon": "✅",
+            "label": {
+              "es": "apply",
+              "en": "apply"
+            },
+            "description": {
+              "es": "Crea nota.txt y lo anota en el state.",
+              "en": "Creates nota.txt and records it in state."
+            }
+          }
+        ]
+      },
+      "terminal": [
+        {
+          "command": "terraform version",
+          "output": "Terraform v1.17.3\non linux_amd64",
+          "explanation": {
+            "es": "La primera línea es la versión del binario. En Linux dice linux_amd64; en Mac dice darwin.",
+            "en": "The first line is the binary version. On Linux it says linux_amd64; on a Mac it says darwin."
+          }
+        },
+        {
+          "command": "terraform validate",
+          "output": "Success! The configuration is valid.",
+          "explanation": {
+            "es": "Success solo dice que el HCL se puede leer. No crea el archivo.",
+            "en": "Success only says the HCL can be read. It does not create the file."
+          }
+        },
+        {
+          "command": "terraform plan -input=false -no-color",
+          "output": "  # local_file.nota will be created\n  + resource \"local_file\" \"nota\" {\n      + filename        = \"./nota.txt\"\n      + file_permission = \"0777\"\n      + id              = (known after apply)\n    }\n\nPlan: 1 to add, 0 to change, 0 to destroy.",
+          "explanation": {
+            "es": "Plan: 1 to add es el diff. El plan real también lista hashes del contenido. file_permission 0777 es el valor por defecto de local_file: abierto de más para una clave.",
+            "en": "Plan: 1 to add is the diff. The real plan also lists content hashes. file_permission 0777 is local_file's default: too open for a key."
+          }
+        }
+      ],
+      "practice": {
+        "title": {
+          "es": "Crea un archivo con el provider local",
+          "en": "Create a file with the local provider"
+        },
+        "goal": {
+          "es": "Ver init, validate, plan y apply sobre un local_file, y destruirlo al final.",
+          "en": "See init, validate, plan, and apply on a local_file, and destroy it at the end."
+        },
+        "steps": [
+          {
+            "instruction": {
+              "es": "Escribe el manifiesto en ~/practica/tf-conceptos.",
+              "en": "Write the manifest in ~/practica/tf-conceptos."
+            },
+            "command": "mkdir -p ~/practica/tf-conceptos\ncat > ~/practica/tf-conceptos/main.tf << 'EOF'\nterraform {\n  required_providers {\n    local = {\n      source  = \"hashicorp/local\"\n      version = \"~> 2.5\"\n    }\n  }\n}\n\nresource \"local_file\" \"nota\" {\n  filename = \"${path.module}/nota.txt\"\n  content  = \"hola desde terraform\\n\"\n}\nEOF\n",
+            "expected": {
+              "es": "Existe ~/practica/tf-conceptos/main.tf con resource local_file.",
+              "en": "~/practica/tf-conceptos/main.tf exists with a local_file resource."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Descarga el provider.",
+              "en": "Download the provider."
+            },
+            "command": "cd ~/practica/tf-conceptos && terraform init -input=false -no-color",
+            "expected": {
+              "es": "Installed hashicorp/local y Terraform has been successfully initialized.",
+              "en": "Installed hashicorp/local and Terraform has been successfully initialized."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Valida la sintaxis.",
+              "en": "Validate the syntax."
+            },
+            "command": "cd ~/practica/tf-conceptos && terraform validate -no-color",
+            "expected": {
+              "es": "Success! The configuration is valid.",
+              "en": "Success! The configuration is valid."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Lee el plan completo antes de crear nada.",
+              "en": "Read the whole plan before creating anything."
+            },
+            "command": "cd ~/practica/tf-conceptos && terraform plan -input=false -no-color",
+            "expected": {
+              "es": "Plan: 1 to add, 0 to change, 0 to destroy. nota.txt todavía no existe.",
+              "en": "Plan: 1 to add, 0 to change, 0 to destroy. nota.txt does not exist yet."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Aplica y comprueba el archivo.",
+              "en": "Apply and check the file."
+            },
+            "command": "cd ~/practica/tf-conceptos && terraform apply -input=false -auto-approve -no-color && cat nota.txt",
+            "expected": {
+              "es": "Apply complete! Resources: 1 added y el archivo imprime hola desde terraform.",
+              "en": "Apply complete! Resources: 1 added and the file prints hola desde terraform."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Borra lo que el state conoce.",
+              "en": "Delete what the state knows."
+            },
+            "command": "cd ~/practica/tf-conceptos && terraform destroy -input=false -auto-approve -no-color",
+            "expected": {
+              "es": "Destroy complete! Resources: 1 destroyed. nota.txt ya no está.",
+              "en": "Destroy complete! Resources: 1 destroyed. nota.txt is gone."
+            }
+          }
+        ]
+      },
+      "quiz": [
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "El plan dice Plan: 1 to add, 0 to change, 0 to destroy. ¿Qué ocurrió ya?",
+            "en": "The plan says Plan: 1 to add, 0 to change, 0 to destroy. What has already happened?"
+          },
+          "options": {
+            "es": [
+              "Se creó nota.txt",
+              "Se borró el state",
+              "Nada en disco: solo se calculó el diff",
+              "Se aplicó destroy"
+            ],
+            "en": [
+              "nota.txt was created",
+              "State was deleted",
+              "Nothing on disk: only the diff was calculated",
+              "Destroy was applied"
+            ]
+          },
+          "correct": 2,
+          "explanation": {
+            "es": "Add en el plan es una intención. El archivo aparece en apply.",
+            "en": "Add in the plan is an intention. The file appears on apply."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "¿Qué comando descarga el provider antes del primer plan?",
+            "en": "Which command downloads the provider before the first plan?"
+          },
+          "options": {
+            "es": [
+              "terraform fmt",
+              "terraform init",
+              "terraform destroy",
+              "terraform state rm"
+            ],
+            "en": [
+              "terraform fmt",
+              "terraform init",
+              "terraform destroy",
+              "terraform state rm"
+            ]
+          },
+          "correct": 1,
+          "explanation": {
+            "es": "Sin init no hay plugin local con el que hablar.",
+            "en": "Without init there is no local plugin to talk to."
+          }
+        },
+        {
+          "type": "TRUE_FALSE",
+          "question": {
+            "es": "terraform validate crea los recursos del plan.",
+            "en": "terraform validate creates the resources in the plan."
+          },
+          "correct": false,
+          "explanation": {
+            "es": "Validate solo revisa la sintaxis. Crear es apply.",
+            "en": "Validate only checks syntax. Creating is apply."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "file_permission = \"0777\" en el plan de local_file significa…",
+            "en": "file_permission = \"0777\" in the local_file plan means…"
+          },
+          "options": {
+            "es": [
+              "El archivo queda legible y escribible por todos si no lo cambias",
+              "Terraform cifra el contenido",
+              "El state no se guarda",
+              "El provider es de AWS"
+            ],
+            "en": [
+              "The file is left readable and writable by everyone if you do not change it",
+              "Terraform encrypts the content",
+              "State is not stored",
+              "The provider is AWS"
+            ]
+          },
+          "correct": 0,
+          "explanation": {
+            "es": "0777 es el default. Para una clave pondrías 0600.",
+            "en": "0777 is the default. For a key you would set 0600."
+          }
+        }
+      ],
+      "gaps": {
+        "es": "plan y apply no arrancan sin terraform init: baja el provider y escribe .terraform.lock.hcl. Si no guardas el plan con -out, Terraform avisa que un apply posterior puede no ser ese diff. -auto-approve se usa en esta práctica porque ya leíste el plan; en un cambio nuevo, lee el plan y confirma a mano. local_file deja el archivo en 0777 si no pones file_permission.",
+        "en": "plan and apply do not start without terraform init: it downloads the provider and writes .terraform.lock.hcl. If you do not save the plan with -out, Terraform warns that a later apply may not be that diff. -auto-approve is used in this practice because you already read the plan; on a new change, read the plan and confirm by hand. local_file leaves the file at 0777 if you do not set file_permission."
+      }
+    },
+    "providers": {
+      "diagram": {
+        "type": "comparison",
+        "title": {
+          "es": "Tres providers sin cuenta de nube",
+          "en": "Three providers with no cloud account"
+        },
+        "nodes": [
+          {
+            "icon": "📁",
+            "label": {
+              "es": "local",
+              "en": "local"
+            },
+            "description": {
+              "es": "Escribe archivos en tu disco.",
+              "en": "Writes files on your disk."
+            }
+          },
+          {
+            "icon": "🎲",
+            "label": {
+              "es": "random",
+              "en": "random"
+            },
+            "description": {
+              "es": "Genera un id y lo guarda en el state.",
+              "en": "Generates an id and stores it in state."
+            }
+          },
+          {
+            "icon": "🐳",
+            "label": {
+              "es": "docker",
+              "en": "docker"
+            },
+            "description": {
+              "es": "Habla con el daemon local, no con AWS.",
+              "en": "Talks to the local daemon, not to AWS."
+            }
+          }
+        ]
+      },
+      "terminal": [
+        {
+          "command": "terraform providers",
+          "output": "Providers required by configuration:\n.\n├── provider[registry.terraform.io/hashicorp/local] ~> 2.5\n├── provider[registry.terraform.io/hashicorp/random] ~> 3.6\n└── provider[registry.terraform.io/kreuzwerker/docker] ~> 4.0",
+          "explanation": {
+            "es": "Tres orígenes distintos. Docker no es hashicorp/docker: es kreuzwerker/docker.",
+            "en": "Three different sources. Docker is not hashicorp/docker: it is kreuzwerker/docker."
+          }
+        },
+        {
+          "command": "terraform version",
+          "output": "Terraform v1.17.3\non linux_amd64\n+ provider registry.terraform.io/hashicorp/local v2.9.1\n+ provider registry.terraform.io/hashicorp/random v3.9.1\n+ provider registry.terraform.io/kreuzwerker/docker v4.7.0",
+          "explanation": {
+            "es": "El ~> del código permitió estas versiones exactas. El lock las fija para el próximo init.",
+            "en": "The ~> in the code allowed these exact versions. The lock pins them for the next init."
+          }
+        },
+        {
+          "command": "terraform init -input=false -no-color",
+          "output": "- Installing kreuzwerker/docker v4.7.0...\n- Installed kreuzwerker/docker v4.7.0 (self-signed, key ID 0DCE698927DAF8EC)\n- Installed hashicorp/local v2.9.1 (signed by HashiCorp)\n- Installed hashicorp/random v3.9.1 (signed by HashiCorp)",
+          "explanation": {
+            "es": "self-signed en el provider de la comunidad no es un fallo: lo firma su autor. HashiCorp firma local y random.",
+            "en": "self-signed on the community provider is not a failure: its author signs it. HashiCorp signs local and random."
+          }
+        }
+      ],
+      "practice": {
+        "title": {
+          "es": "Instala local, random y docker",
+          "en": "Install local, random, and docker"
+        },
+        "goal": {
+          "es": "Fijar tres providers locales, bajarlos con init y leer el árbol de terraform providers.",
+          "en": "Pin three local providers, download them with init, and read the terraform providers tree."
+        },
+        "steps": [
+          {
+            "instruction": {
+              "es": "Escribe required_providers sin claves y sin un contenedor.",
+              "en": "Write required_providers with no keys and no container."
+            },
+            "command": "mkdir -p ~/practica/tf-providers\ncat > ~/practica/tf-providers/main.tf << 'EOF'\nterraform {\n  required_providers {\n    local = {\n      source  = \"hashicorp/local\"\n      version = \"~> 2.5\"\n    }\n    random = {\n      source  = \"hashicorp/random\"\n      version = \"~> 3.6\"\n    }\n    docker = {\n      source  = \"kreuzwerker/docker\"\n      version = \"~> 4.0\"\n    }\n  }\n}\n\nresource \"random_pet\" \"mascota\" {\n  length = 2\n}\n\nresource \"local_file\" \"nota\" {\n  filename = \"${path.module}/nota.txt\"\n  content  = random_pet.mascota.id\n}\nEOF\n",
+            "expected": {
+              "es": "main.tf nombra hashicorp/local, hashicorp/random y kreuzwerker/docker.",
+              "en": "main.tf names hashicorp/local, hashicorp/random, and kreuzwerker/docker."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Descarga los tres plugins.",
+              "en": "Download the three plugins."
+            },
+            "command": "cd ~/practica/tf-providers && terraform init -input=false -no-color",
+            "expected": {
+              "es": "Installed local, random y docker. Docker puede decir self-signed.",
+              "en": "Installed local, random, and docker. Docker may say self-signed."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Lista los providers que pide la configuración.",
+              "en": "List the providers the configuration requires."
+            },
+            "command": "cd ~/practica/tf-providers && terraform providers",
+            "expected": {
+              "es": "El árbol muestra local ~> 2.5, random ~> 3.6 y docker ~> 4.0.",
+              "en": "The tree shows local ~> 2.5, random ~> 3.6, and docker ~> 4.0."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Confirma que el .tf no tiene una access key.",
+              "en": "Confirm the .tf has no access key."
+            },
+            "command": "grep -E 'AKIA|aws_secret|password' ~/practica/tf-providers/main.tf || echo 'sin claves'",
+            "expected": {
+              "es": "Imprime sin claves.",
+              "en": "It prints sin claves."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Borra la práctica. No hubo contenedor que apagar.",
+              "en": "Delete the practice. There was no container to stop."
+            },
+            "command": "rm -rf ~/practica/tf-providers",
+            "expected": {
+              "es": "El directorio ya no está. No se creó ningún recurso en la nube.",
+              "en": "The directory is gone. No cloud resource was created."
+            }
+          }
+        ]
+      },
+      "quiz": [
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "terraform providers muestra kreuzwerker/docker. ¿Qué es?",
+            "en": "terraform providers shows kreuzwerker/docker. What is it?"
+          },
+          "options": {
+            "es": [
+              "El provider de AWS",
+              "El plugin que habla con el Docker de tu máquina",
+              "El archivo de state",
+              "Un módulo de VPC"
+            ],
+            "en": [
+              "The AWS provider",
+              "The plugin that talks to Docker on your machine",
+              "The state file",
+              "A VPC module"
+            ]
+          },
+          "correct": 1,
+          "explanation": {
+            "es": "El origen va en source. No basta con el nombre docker.",
+            "en": "The origin goes in source. The name docker is not enough."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "Installed ... (self-signed) durante init del provider docker significa…",
+            "en": "Installed ... (self-signed) during docker provider init means…"
+          },
+          "options": {
+            "es": [
+              "El init falló y no hay plugin",
+              "Lo firmó el autor del provider, no HashiCorp",
+              "Se borró el lock",
+              "Hay una clave dentro del .tf"
+            ],
+            "en": [
+              "Init failed and there is no plugin",
+              "The provider's author signed it, not HashiCorp",
+              "The lock was deleted",
+              "There is a key inside the .tf"
+            ]
+          },
+          "correct": 1,
+          "explanation": {
+            "es": "local y random dicen signed by HashiCorp. docker, self-signed. Los tres quedan instalados.",
+            "en": "local and random say signed by HashiCorp. docker says self-signed. All three are installed."
+          }
+        },
+        {
+          "type": "TRUE_FALSE",
+          "question": {
+            "es": "~> 2.5 acepta la 3.0 del mismo provider.",
+            "en": "~> 2.5 accepts 3.0 of the same provider."
+          },
+          "correct": false,
+          "explanation": {
+            "es": "~> 2.5 acepta 2.x a partir de 2.5, no la 3.0.",
+            "en": "~> 2.5 accepts 2.x from 2.5 up, not 3.0."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "¿Qué archivo debes commitear para que el próximo init baje las mismas versiones?",
+            "en": "Which file should you commit so the next init downloads the same versions?"
+          },
+          "options": {
+            "es": [
+              ".terraform/",
+              "terraform.tfstate",
+              ".terraform.lock.hcl",
+              "nota.txt"
+            ],
+            "en": [
+              ".terraform/",
+              "terraform.tfstate",
+              ".terraform.lock.hcl",
+              "nota.txt"
+            ]
+          },
+          "correct": 2,
+          "explanation": {
+            "es": "El lock guarda versión y checksums. La carpeta .terraform no se commitea.",
+            "en": "The lock stores the version and checksums. The .terraform directory is not committed."
+          }
+        }
+      ],
+      "gaps": {
+        "es": "terraform init escribe .terraform.lock.hcl. Ese archivo sí va a git: fija la versión exacta y los checksums. La carpeta .terraform/ no se commitea. El provider de Docker que se usa en local es kreuzwerker/docker, no uno publicado por HashiCorp. La línea self-signed es la firma de ese autor. Esta práctica no abre el daemon: no hay resource docker_container, así que init no necesita el servicio docker encendido.",
+        "en": "terraform init writes .terraform.lock.hcl. That file does go in git: it pins the exact version and the checksums. The .terraform/ directory is not committed. The local Docker provider is kreuzwerker/docker, not one published by HashiCorp. The self-signed line is that author's signature. This practice does not open the daemon: there is no docker_container resource, so init does not need the docker service running."
+      }
+    },
+    "variables-outputs": {
+      "diagram": {
+        "type": "flowchart",
+        "title": {
+          "es": "Entra un valor, sale un nombre",
+          "en": "A value goes in, a name comes out"
+        },
+        "nodes": [
+          {
+            "icon": "🔤",
+            "label": {
+              "es": "Variable",
+              "en": "Variable"
+            },
+            "description": {
+              "es": "nombre y token entran por TF_VAR_.",
+              "en": "nombre and token come in through TF_VAR_."
+            }
+          },
+          {
+            "icon": "🎲",
+            "label": {
+              "es": "random_pet",
+              "en": "random_pet"
+            },
+            "description": {
+              "es": "Terraform inventa el sufijo y lo recuerda.",
+              "en": "Terraform invents the suffix and remembers it."
+            }
+          },
+          {
+            "icon": "📁",
+            "label": {
+              "es": "local_file",
+              "en": "local_file"
+            },
+            "description": {
+              "es": "El archivo junta nombre y mascota.",
+              "en": "The file joins the name and the pet."
+            }
+          },
+          {
+            "icon": "📤",
+            "label": {
+              "es": "output",
+              "en": "output"
+            },
+            "description": {
+              "es": "archivo se imprime. token sale tapado.",
+              "en": "archivo is printed. token comes out hidden."
+            }
+          }
+        ]
+      },
+      "terminal": [
+        {
+          "command": "TF_VAR_nombre=practica TF_VAR_token=cambia-esto terraform plan -input=false -no-color",
+          "output": "Changes to Outputs:\n  + archivo = \"./nota.txt\"\n  + token   = (sensitive value)\n\nPlan: 2 to add, 0 to change, 0 to destroy.",
+          "explanation": {
+            "es": "(sensitive value) es el plan tapando el token. No quiere decir que el state vaya a omitirlo.",
+            "en": "(sensitive value) is the plan hiding the token. It does not mean state will omit it."
+          }
+        },
+        {
+          "command": "terraform output",
+          "output": "archivo = \"./nota.txt\"\ntoken = <sensitive>",
+          "explanation": {
+            "es": "En terraform output el secreto se ve como <sensitive>, con ángulos. En el plan eran paréntesis.",
+            "en": "In terraform output the secret shows as <sensitive>, with angle brackets. In the plan it was parentheses."
+          }
+        },
+        {
+          "command": "terraform output -raw archivo",
+          "output": "./nota.txt",
+          "explanation": {
+            "es": "-raw deja solo el valor, sin el nombre ni las comillas. Sirve para guardarlo en una variable del shell.",
+            "en": "-raw leaves only the value, with no name and no quotes. It is useful for storing it in a shell variable."
+          }
+        }
+      ],
+      "practice": {
+        "title": {
+          "es": "Pasa un valor con TF_VAR_ y míralo en el state",
+          "en": "Pass a value with TF_VAR_ and see it in state"
+        },
+        "goal": {
+          "es": "Comprobar que sensitive tapa la terminal y que el state sigue teniendo el token de práctica.",
+          "en": "Check that sensitive hides the terminal and that state still holds the practice token."
+        },
+        "steps": [
+          {
+            "instruction": {
+              "es": "Escribe variables, un random_pet y dos outputs.",
+              "en": "Write variables, a random_pet, and two outputs."
+            },
+            "command": "mkdir -p ~/practica/tf-vars\ncat > ~/practica/tf-vars/main.tf << 'EOF'\nterraform {\n  required_providers {\n    local = {\n      source  = \"hashicorp/local\"\n      version = \"~> 2.5\"\n    }\n    random = {\n      source  = \"hashicorp/random\"\n      version = \"~> 3.6\"\n    }\n  }\n}\n\nvariable \"nombre\" {\n  type = string\n}\n\nvariable \"token\" {\n  type      = string\n  sensitive = true\n}\n\nresource \"random_pet\" \"mascota\" {\n  length = 2\n}\n\nresource \"local_file\" \"nota\" {\n  filename = \"${path.module}/nota.txt\"\n  content  = \"${var.nombre}-${random_pet.mascota.id}\\n\"\n}\n\noutput \"archivo\" {\n  value = local_file.nota.filename\n}\n\noutput \"token\" {\n  value     = var.token\n  sensitive = true\n}\nEOF\n",
+            "expected": {
+              "es": "main.tf declara variable token con sensitive = true.",
+              "en": "main.tf declares variable token with sensitive = true."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Inicializa y aplica con el entorno, no con un tfvars.",
+              "en": "Initialize and apply with the environment, not with a tfvars file."
+            },
+            "command": "cd ~/practica/tf-vars && terraform init -input=false -no-color && TF_VAR_nombre=practica TF_VAR_token=cambia-esto terraform apply -input=false -auto-approve -no-color",
+            "expected": {
+              "es": "Apply complete y la salida dice token = <sensitive>. nota.txt empieza por practica-.",
+              "en": "Apply complete and the output says token = <sensitive>. nota.txt starts with practica-."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Lee el output sin comillas.",
+              "en": "Read the output without quotes."
+            },
+            "command": "cd ~/practica/tf-vars && terraform output -raw archivo && echo",
+            "expected": {
+              "es": "./nota.txt",
+              "en": "./nota.txt"
+            }
+          },
+          {
+            "instruction": {
+              "es": "Busca el token dentro del state.",
+              "en": "Search for the token inside state."
+            },
+            "command": "cd ~/practica/tf-vars && terraform state pull | grep cambia-esto",
+            "expected": {
+              "es": "Aparece cambia-esto. sensitive no lo sacó del state.",
+              "en": "cambia-esto appears. sensitive did not remove it from state."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Destruye la práctica para no dejar el state en disco.",
+              "en": "Destroy the practice so the state does not stay on disk."
+            },
+            "command": "cd ~/practica/tf-vars && TF_VAR_nombre=practica TF_VAR_token=cambia-esto terraform destroy -input=false -auto-approve -no-color && rm -f terraform.tfstate terraform.tfstate.backup",
+            "expected": {
+              "es": "Destroy complete! Resources: 2 destroyed.",
+              "en": "Destroy complete! Resources: 2 destroyed."
+            }
+          }
+        ]
+      },
+      "quiz": [
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "terraform output muestra token = <sensitive>. ¿Dónde sigue el valor?",
+            "en": "terraform output shows token = <sensitive>. Where is the value still?"
+          },
+          "options": {
+            "es": [
+              "En ningún lado",
+              "En el state, en claro",
+              "Solo en el plan, cifrado",
+              "En el lock de providers"
+            ],
+            "en": [
+              "Nowhere",
+              "In state, in clear text",
+              "Only in the plan, encrypted",
+              "In the provider lock"
+            ]
+          },
+          "correct": 1,
+          "explanation": {
+            "es": "sensitive cambia la terminal. terraform state pull sigue mostrando el texto.",
+            "en": "sensitive changes the terminal. terraform state pull still shows the text."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "¿Qué comando imprime solo ./nota.txt, sin el nombre del output?",
+            "en": "Which command prints only ./nota.txt, without the output name?"
+          },
+          "options": {
+            "es": [
+              "terraform output -raw archivo",
+              "terraform validate",
+              "terraform fmt",
+              "terraform providers"
+            ],
+            "en": [
+              "terraform output -raw archivo",
+              "terraform validate",
+              "terraform fmt",
+              "terraform providers"
+            ]
+          },
+          "correct": 0,
+          "explanation": {
+            "es": "-raw quita comillas y el prefijo archivo =.",
+            "en": "-raw removes the quotes and the archivo = prefix."
+          }
+        },
+        {
+          "type": "TRUE_FALSE",
+          "question": {
+            "es": "Marcar una variable sensitive impide que el valor entre al state.",
+            "en": "Marking a variable sensitive stops the value from entering state."
+          },
+          "correct": false,
+          "explanation": {
+            "es": "Para no persistirlo hace falta ephemeral = true, desde Terraform 1.10.",
+            "en": "To keep it out of state you need ephemeral = true, since Terraform 1.10."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "El plan dice token = (sensitive value) y terraform output dice token = <sensitive>. ¿Qué tienen en común?",
+            "en": "The plan says token = (sensitive value) and terraform output says token = <sensitive>. What do they share?"
+          },
+          "options": {
+            "es": [
+              "Los dos cifran el state",
+              "Los dos tapan el valor en la terminal, con un texto distinto",
+              "Los dos borran la variable",
+              "Los dos escriben el token en git"
+            ],
+            "en": [
+              "Both encrypt state",
+              "Both hide the value in the terminal, with different text",
+              "Both delete the variable",
+              "Both write the token into git"
+            ]
+          },
+          "correct": 1,
+          "explanation": {
+            "es": "Paréntesis en el plan, ángulos en output. Ninguno de los dos lo quita del state.",
+            "en": "Parentheses in the plan, angle brackets in output. Neither removes it from state."
+          }
+        }
+      ],
+      "gaps": {
+        "es": "TF_VAR_token queda en el historial del shell si lo escribes en la línea del comando. En esta práctica el valor es falso. En un token real, expórtalo en la sesión y no lo dejes en un script del repo. terraform output muestra <sensitive>, pero terraform state pull trae el texto. ephemeral = true, desde Terraform 1.10, es lo que omite el valor del state y del plan. No todo recurso acepta un valor ephemeral.",
+        "en": "TF_VAR_token stays in the shell history if you type it on the command line. In this practice the value is fake. For a real token, export it in the session and do not leave it in a script in the repo. terraform output shows <sensitive>, but terraform state pull brings the text back. ephemeral = true, since Terraform 1.10, is what omits the value from state and from the plan. Not every resource accepts an ephemeral value."
+      },
+      "fixes": {
+        "concept": {
+          "es": "variable \"region\" { type = string }. El valor llega por terraform.tfvars, por -var o por TF_VAR_region. No pongas secretos en tfvars que se commitean: pásalos por el entorno. sensitive solo los oculta en la terminal; el state los sigue guardando. output \"vpc_id\" { value = aws_vpc.main.id } expone el resultado. Los outputs no son un almacén de contraseñas.",
+          "en": "variable \"region\" { type = string }. The value arrives through terraform.tfvars, -var, or TF_VAR_region. Do not put secrets in committed tfvars: pass them through the environment. sensitive only hides them in the terminal; state still stores them. output \"vpc_id\" { value = aws_vpc.main.id } exposes the result. Outputs are not a password store."
+        },
+        "warning": {
+          "es": "sensitive solo tapa el valor en la terminal. El state lo guarda igual: no lo subas a git. Para dejarlo fuera del state hace falta ephemeral = true (Terraform 1.10 o posterior).",
+          "en": "sensitive only hides the value in the terminal. State stores it anyway: do not commit state. To keep it out of state you need ephemeral = true (Terraform 1.10 or later)."
+        }
+      }
+    },
+    "state": {
+      "diagram": {
+        "type": "flowchart",
+        "title": {
+          "es": "El state recuerda el archivo real",
+          "en": "State remembers the real file"
+        },
+        "nodes": [
+          {
+            "icon": "📄",
+            "label": {
+              "es": "Código",
+              "en": "Code"
+            },
+            "description": {
+              "es": "Pide nota.txt con un texto.",
+              "en": "It asks for nota.txt with some text."
+            }
+          },
+          {
+            "icon": "🗂️",
+            "label": {
+              "es": "tfstate",
+              "en": "tfstate"
+            },
+            "description": {
+              "es": "Guarda el id del local_file ya creado.",
+              "en": "It stores the id of the local_file already created."
+            }
+          },
+          {
+            "icon": "🔍",
+            "label": {
+              "es": "plan",
+              "en": "plan"
+            },
+            "description": {
+              "es": "Resta el código contra ese recuerdo.",
+              "en": "It subtracts the code from that memory."
+            }
+          },
+          {
+            "icon": "🔒",
+            "label": {
+              "es": "Lock",
+              "en": "Lock"
+            },
+            "description": {
+              "es": "En equipo, un .tflock impide dos apply.",
+              "en": "On a team, a .tflock stops two applies."
+            }
+          }
+        ]
+      },
+      "terminal": [
+        {
+          "command": "terraform state list",
+          "output": "local_file.nota",
+          "explanation": {
+            "es": "Una línea por recurso que el state conoce. Si borras el tfstate, esta lista queda vacía y el próximo plan quiere crear todo de nuevo.",
+            "en": "One line per resource the state knows. If you delete the tfstate, this list is empty and the next plan wants to create everything again."
+          }
+        },
+        {
+          "command": "git check-ignore -v terraform.tfstate",
+          "output": ".gitignore:2:*.tfstate\tterraform.tfstate",
+          "explanation": {
+            "es": "La regla *.tfstate ignora el state. El número 2 es la línea del .gitignore.",
+            "en": "The *.tfstate rule ignores state. The 2 is the line in .gitignore."
+          }
+        }
+      ],
+      "practice": {
+        "title": {
+          "es": "Mira el state local y no lo subas",
+          "en": "Look at local state and do not commit it"
+        },
+        "goal": {
+          "es": "Crear un local_file, listar el state y comprobar que git lo ignora.",
+          "en": "Create a local_file, list the state, and check that git ignores it."
+        },
+        "steps": [
+          {
+            "instruction": {
+              "es": "Escribe el código y un .gitignore.",
+              "en": "Write the code and a .gitignore."
+            },
+            "command": "mkdir -p ~/practica/tf-state\ncat > ~/practica/tf-state/main.tf << 'EOF'\nterraform {\n  required_providers {\n    local = {\n      source  = \"hashicorp/local\"\n      version = \"~> 2.5\"\n    }\n  }\n}\n\nresource \"local_file\" \"nota\" {\n  filename = \"${path.module}/nota.txt\"\n  content  = \"state local\\n\"\n}\nEOF\nprintf '.terraform/\\n*.tfstate\\n*.tfstate.*\\n' > ~/practica/tf-state/.gitignore\n",
+            "expected": {
+              "es": "Hay main.tf y .gitignore con *.tfstate.",
+              "en": "There is a main.tf and a .gitignore with *.tfstate."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Inicializa el repo y aplica.",
+              "en": "Initialize the repo and apply."
+            },
+            "command": "git init -b main ~/practica/tf-state && git -C ~/practica/tf-state config user.email alumno@ejemplo.com && git -C ~/practica/tf-state config user.name Alumno && cd ~/practica/tf-state && terraform init -input=false -no-color && terraform apply -input=false -auto-approve -no-color",
+            "expected": {
+              "es": "Apply complete! Resources: 1 added.",
+              "en": "Apply complete! Resources: 1 added."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Lista lo que el state recuerda.",
+              "en": "List what the state remembers."
+            },
+            "command": "cd ~/practica/tf-state && terraform state list",
+            "expected": {
+              "es": "local_file.nota",
+              "en": "local_file.nota"
+            }
+          },
+          {
+            "instruction": {
+              "es": "Comprueba que git no quiere el state.",
+              "en": "Check that git does not want the state."
+            },
+            "command": "git -C ~/practica/tf-state check-ignore -v terraform.tfstate",
+            "expected": {
+              "es": "Una línea *.tfstate que menciona terraform.tfstate.",
+              "en": "A *.tfstate line that mentions terraform.tfstate."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Destruye el archivo de práctica.",
+              "en": "Destroy the practice file."
+            },
+            "command": "cd ~/practica/tf-state && terraform destroy -input=false -auto-approve -no-color",
+            "expected": {
+              "es": "Destroy complete! Resources: 1 destroyed.",
+              "en": "Destroy complete! Resources: 1 destroyed."
+            }
+          }
+        ]
+      },
+      "quiz": [
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "terraform state list imprime local_file.nota. ¿Qué es esa línea?",
+            "en": "terraform state list prints local_file.nota. What is that line?"
+          },
+          "options": {
+            "es": [
+              "El recurso que el state ya relaciona con un archivo real",
+              "Un provider",
+              "Una variable sin valor",
+              "El lock de la nube"
+            ],
+            "en": [
+              "The resource the state already links to a real file",
+              "A provider",
+              "A variable with no value",
+              "The cloud lock"
+            ]
+          },
+          "correct": 0,
+          "explanation": {
+            "es": "El plan compara el código con esta lista.",
+            "en": "The plan compares the code with this list."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "git check-ignore muestra .gitignore:2:*.tfstate. ¿Qué haría git add terraform.tfstate?",
+            "en": "git check-ignore shows .gitignore:2:*.tfstate. What would git add terraform.tfstate do?"
+          },
+          "options": {
+            "es": [
+              "Lo commitea igual",
+              "No lo agrega, porque la regla lo ignora",
+              "Borra el código .tf",
+              "Sube el state a S3"
+            ],
+            "en": [
+              "It commits it anyway",
+              "It does not add it, because the rule ignores it",
+              "It deletes the .tf code",
+              "It uploads the state to S3"
+            ]
+          },
+          "correct": 1,
+          "explanation": {
+            "es": "check-ignore confirma la regla antes de un add por error.",
+            "en": "check-ignore confirms the rule before an accidental add."
+          }
+        },
+        {
+          "type": "TRUE_FALSE",
+          "question": {
+            "es": "Borrar terraform.tfstate a mano hace que el próximo plan crea que no hay recursos.",
+            "en": "Deleting terraform.tfstate by hand makes the next plan think there are no resources."
+          },
+          "correct": true,
+          "explanation": {
+            "es": "Sin ese recuerdo, plan propone crear otra vez lo que ya existe.",
+            "en": "Without that memory, plan proposes creating again what already exists."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "¿Para qué sirve use_lockfile = true en un backend S3, desde Terraform 1.11?",
+            "en": "What is use_lockfile = true for on an S3 backend, since Terraform 1.11?"
+          },
+          "options": {
+            "es": [
+              "Cifrar el .tf",
+              "Borrar DynamoDB",
+              "Publicar el state en git",
+              "Crear un objeto .tflock para que dos apply no corran juntos"
+            ],
+            "en": [
+              "Encrypting the .tf",
+              "Deleting DynamoDB",
+              "Publishing state to git",
+              "Creating a .tflock object so two applies do not run together"
+            ]
+          },
+          "correct": 3,
+          "explanation": {
+            "es": "El lock con DynamoDB está en desuso. El archivo .tflock vive junto al state, solo mientras corre el apply.",
+            "en": "DynamoDB locking is deprecated. The .tflock file lives next to the state, only while apply is running."
+          }
+        }
+      ],
+      "gaps": {
+        "es": "Sin bloque backend, el state queda en terraform.tfstate al lado del código. Dos apply a la vez se pisan ese archivo. Con S3 y use_lockfile = true, Terraform crea un objeto que termina en .tflock durante el apply y lo borra al terminar. Si ves Error acquiring the state lock, otro plan sigue corriendo: no borres el state para «destrabar». dynamodb_table sigue existiendo, pero está en desuso desde Terraform 1.11 y la 1.15 ya imprime un aviso.",
+        "en": "Without a backend block, state stays in terraform.tfstate next to the code. Two applies at once overwrite that file. With S3 and use_lockfile = true, Terraform creates an object ending in .tflock during the apply and deletes it when it finishes. If you see Error acquiring the state lock, another plan is still running: do not delete the state to \"unstick\" it. dynamodb_table still exists, but it has been deprecated since Terraform 1.11 and 1.15 already prints a warning."
+      },
+      "fixes": {
+        "concept": {
+          "es": "terraform.tfstate guarda ids y atributos. En equipo se guarda en un backend remoto, por ejemplo S3 con use_lockfile = true, para que dos apply no corran a la vez. El lock con DynamoDB (dynamodb_table) está en desuso desde Terraform 1.11. El state puede contener secretos: no va a git. terraform state list muestra lo que conoce. Borrar el state a mano hace que el próximo plan quiera recrear todo.",
+          "en": "terraform.tfstate stores ids and attributes. On a team it lives in a remote backend, for example S3 with use_lockfile = true, so two applies do not run at once. The DynamoDB lock (dynamodb_table) has been deprecated since Terraform 1.11. State can contain secrets: it does not go in git. terraform state list shows what it knows. Deleting state by hand makes the next plan want to recreate everything."
+        },
+        "commands": {
+          "es": "terraform {\n  backend \"s3\" {\n    bucket       = \"tf-state-ejemplo\"\n    key          = \"app/terraform.tfstate\"\n    region       = \"us-east-1\"\n    use_lockfile = true\n  }\n}",
+          "en": "terraform {\n  backend \"s3\" {\n    bucket       = \"tf-state-example\"\n    key          = \"app/terraform.tfstate\"\n    region       = \"us-east-1\"\n    use_lockfile = true\n  }\n}"
+        }
+      }
+    },
+    "modules": {
+      "diagram": {
+        "type": "flowchart",
+        "title": {
+          "es": "El raíz llama al módulo",
+          "en": "The root calls the module"
+        },
+        "nodes": [
+          {
+            "icon": "📦",
+            "label": {
+              "es": "Raíz",
+              "en": "Root"
+            },
+            "description": {
+              "es": "El directorio donde corres terraform.",
+              "en": "The directory where you run terraform."
+            }
+          },
+          {
+            "icon": "🧱",
+            "label": {
+              "es": "module",
+              "en": "module"
+            },
+            "description": {
+              "es": "source apunta a ./modules/nota.",
+              "en": "source points at ./modules/nota."
+            }
+          },
+          {
+            "icon": "📁",
+            "label": {
+              "es": "Recurso",
+              "en": "Resource"
+            },
+            "description": {
+              "es": "La dirección pasa a llevar module.nota.",
+              "en": "The address now starts with module.nota."
+            }
+          },
+          {
+            "icon": "🔀",
+            "label": {
+              "es": "state mv",
+              "en": "state mv"
+            },
+            "description": {
+              "es": "Conserva el archivo si la dirección cambió.",
+              "en": "Keeps the file if the address changed."
+            }
+          }
+        ]
+      },
+      "terminal": [
+        {
+          "command": "terraform plan -input=false -no-color",
+          "output": "  # local_file.nota will be destroyed\n  # module.nota.local_file.nota will be created\nPlan: 1 to add, 0 to change, 1 to destroy.",
+          "explanation": {
+            "es": "No es un archivo nuevo: es la misma nota con otra dirección. Apply aquí borraría nota.txt y lo crearía otra vez.",
+            "en": "It is not a new file: it is the same note with another address. Apply here would delete nota.txt and create it again."
+          }
+        },
+        {
+          "command": "terraform state mv local_file.nota module.nota.local_file.nota",
+          "output": "Move \"local_file.nota\" to \"module.nota.local_file.nota\"\nSuccessfully moved 1 object(s).",
+          "explanation": {
+            "es": "state mv solo cambia el recuerdo. No toca el archivo hasta el próximo apply.",
+            "en": "state mv only changes the memory. It does not touch the file until the next apply."
+          }
+        },
+        {
+          "command": "terraform plan -input=false -no-color",
+          "output": "No changes. Your infrastructure matches the configuration.",
+          "explanation": {
+            "es": "Después del mv, si el filename y el contenido coinciden, el plan ya no quiere destruir.",
+            "en": "After the mv, if the filename and the content match, the plan no longer wants to destroy."
+          }
+        }
+      ],
+      "practice": {
+        "title": {
+          "es": "Mueve un recurso a un módulo sin destruirlo",
+          "en": "Move a resource into a module without destroying it"
+        },
+        "goal": {
+          "es": "Ver el destroy del plan al cambiar la dirección, y evitarlo con state mv.",
+          "en": "See the plan's destroy when the address changes, and avoid it with state mv."
+        },
+        "steps": [
+          {
+            "instruction": {
+              "es": "Crea la nota en el módulo raíz y aplícala.",
+              "en": "Create the note in the root module and apply it."
+            },
+            "command": "mkdir -p ~/practica/tf-modulos\ncat > ~/practica/tf-modulos/main.tf << 'EOF'\nterraform {\n  required_providers {\n    local = {\n      source  = \"hashicorp/local\"\n      version = \"~> 2.5\"\n    }\n  }\n}\n\nresource \"local_file\" \"nota\" {\n  filename = \"${path.module}/nota.txt\"\n  content  = \"hola\\n\"\n}\nEOF\ncd ~/practica/tf-modulos && terraform init -input=false -no-color && terraform apply -input=false -auto-approve -no-color\n",
+            "expected": {
+              "es": "Apply complete! Resources: 1 added. Existe nota.txt.",
+              "en": "Apply complete! Resources: 1 added. nota.txt exists."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Pasa el recurso a ./modules/nota, con el mismo path.root.",
+              "en": "Move the resource to ./modules/nota, with the same path.root."
+            },
+            "command": "mkdir -p ~/practica/tf-modulos/modules/nota\ncat > ~/practica/tf-modulos/modules/nota/main.tf << 'EOF'\nresource \"local_file\" \"nota\" {\n  filename = \"${path.root}/nota.txt\"\n  content  = \"hola\\n\"\n}\nEOF\ncat > ~/practica/tf-modulos/main.tf << 'EOF'\nterraform {\n  required_providers {\n    local = {\n      source  = \"hashicorp/local\"\n      version = \"~> 2.5\"\n    }\n  }\n}\n\nmodule \"nota\" {\n  source = \"./modules/nota\"\n}\nEOF\n",
+            "expected": {
+              "es": "main.tf ahora solo tiene module \"nota\". El recurso vive en modules/nota/main.tf.",
+              "en": "main.tf now only has module \"nota\". The resource lives in modules/nota/main.tf."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Reinstala el módulo y lee el plan. No apliques.",
+              "en": "Reinstall the module and read the plan. Do not apply."
+            },
+            "command": "cd ~/practica/tf-modulos && terraform init -input=false -no-color && terraform plan -input=false -no-color",
+            "expected": {
+              "es": "Plan: 1 to add, 0 to change, 1 to destroy.",
+              "en": "Plan: 1 to add, 0 to change, 1 to destroy."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Conserva el objeto real cambiando su dirección en el state.",
+              "en": "Keep the real object by changing its address in state."
+            },
+            "command": "cd ~/practica/tf-modulos && terraform state mv local_file.nota module.nota.local_file.nota",
+            "expected": {
+              "es": "Successfully moved 1 object(s).",
+              "en": "Successfully moved 1 object(s)."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Vuelve a leer el plan.",
+              "en": "Read the plan again."
+            },
+            "command": "cd ~/practica/tf-modulos && terraform plan -input=false -no-color",
+            "expected": {
+              "es": "No changes. Your infrastructure matches the configuration.",
+              "en": "No changes. Your infrastructure matches the configuration."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Destruye la práctica.",
+              "en": "Destroy the practice."
+            },
+            "command": "cd ~/practica/tf-modulos && terraform destroy -input=false -auto-approve -no-color",
+            "expected": {
+              "es": "Destroy complete! Resources: 1 destroyed.",
+              "en": "Destroy complete! Resources: 1 destroyed."
+            }
+          }
+        ]
+      },
+      "quiz": [
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "El plan dice 1 to add y 1 to destroy al meter el recurso en un módulo. ¿Por qué?",
+            "en": "The plan says 1 to add and 1 to destroy when you put the resource in a module. Why?"
+          },
+          "options": {
+            "es": [
+              "La dirección cambió de local_file.nota a module.nota.local_file.nota",
+              "El provider falló",
+              "El lock está corrupto",
+              "Hace falta una cuenta de AWS"
+            ],
+            "en": [
+              "The address changed from local_file.nota to module.nota.local_file.nota",
+              "The provider failed",
+              "The lock is corrupt",
+              "An AWS account is required"
+            ]
+          },
+          "correct": 0,
+          "explanation": {
+            "es": "Terraform no adivina que es el mismo objeto. La dirección es la identidad.",
+            "en": "Terraform does not guess that it is the same object. The address is the identity."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "¿Qué comando evita ese destroy si el archivo real es el mismo?",
+            "en": "Which command avoids that destroy if the real file is the same?"
+          },
+          "options": {
+            "es": [
+              "terraform fmt",
+              "terraform state mv local_file.nota module.nota.local_file.nota",
+              "terraform validate",
+              "terraform workspace list"
+            ],
+            "en": [
+              "terraform fmt",
+              "terraform state mv local_file.nota module.nota.local_file.nota",
+              "terraform validate",
+              "terraform workspace list"
+            ]
+          },
+          "correct": 1,
+          "explanation": {
+            "es": "state mv reescribe la dirección. El plan siguiente puede decir No changes.",
+            "en": "state mv rewrites the address. The next plan can say No changes."
+          }
+        },
+        {
+          "type": "TRUE_FALSE",
+          "question": {
+            "es": "Un módulo remoto sin versión fija puede cambiar de comportamiento en el próximo init.",
+            "en": "A remote module with no pinned version can change behavior on the next init."
+          },
+          "correct": true,
+          "explanation": {
+            "es": "Igual que el provider: el salto de versión tiene que ser un diff que tú ves.",
+            "en": "Same as a provider: a version jump has to be a diff you see."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "No changes. Your infrastructure matches the configuration. significa…",
+            "en": "No changes. Your infrastructure matches the configuration. means…"
+          },
+          "options": {
+            "es": [
+              "Hay un destroy pendiente",
+              "Falta terraform init",
+              "El módulo no existe",
+              "El código y el state describen lo mismo"
+            ],
+            "en": [
+              "A destroy is pending",
+              "terraform init is missing",
+              "The module does not exist",
+              "The code and the state describe the same thing"
+            ]
+          },
+          "correct": 3,
+          "explanation": {
+            "es": "Es el plan que quieres ver después de un state mv bien hecho.",
+            "en": "It is the plan you want to see after a state mv done right."
+          }
+        }
+      ],
+      "gaps": {
+        "es": "Mover un recurso a un módulo cambia su dirección: de local_file.nota pasa a module.nota.local_file.nota. El plan quiere destruir el viejo y crear el nuevo, aunque el archivo sea el mismo. terraform state mv local_file.nota module.nota.local_file.nota conserva el objeto. Si el filename del módulo no es idéntico, el plan sigue pidiendo un reemplazo: path.root ayuda a no cambiar la ruta. Lee ese segundo plan antes de apply.",
+        "en": "Moving a resource into a module changes its address: from local_file.nota to module.nota.local_file.nota. The plan wants to destroy the old one and create the new one, even if the file is the same. terraform state mv local_file.nota module.nota.local_file.nota keeps the object. If the module filename is not identical, the plan still asks for a replacement: path.root helps you keep the path. Read that second plan before apply."
+      }
+    },
+    "workspaces": {
+      "diagram": {
+        "type": "comparison",
+        "title": {
+          "es": "Tres formas de separar entornos",
+          "en": "Three ways to separate environments"
+        },
+        "nodes": [
+          {
+            "icon": "🗂️",
+            "label": {
+              "es": "default",
+              "en": "default"
+            },
+            "description": {
+              "es": "El state de todos los días, en terraform.tfstate.",
+              "en": "The everyday state, in terraform.tfstate."
+            }
+          },
+          {
+            "icon": "🧪",
+            "label": {
+              "es": "practica",
+              "en": "practice"
+            },
+            "description": {
+              "es": "Otro state, en terraform.tfstate.d/practica.",
+              "en": "Another state, in terraform.tfstate.d/practica."
+            }
+          },
+          {
+            "icon": "📁",
+            "label": {
+              "es": "Un directorio",
+              "en": "One directory"
+            },
+            "description": {
+              "es": "Más explícito: otro backend y otros tfvars.",
+              "en": "More explicit: another backend and other tfvars."
+            }
+          }
+        ]
+      },
+      "terminal": [
+        {
+          "command": "terraform workspace list",
+          "output": "  default\n* practica",
+          "explanation": {
+            "es": "El asterisco es el workspace seleccionado. El código es el mismo. El state no.",
+            "en": "The asterisk is the selected workspace. The code is the same. The state is not."
+          }
+        },
+        {
+          "command": "terraform workspace show",
+          "output": "practica",
+          "explanation": {
+            "es": "Una sola palabra. Léela antes de apply. Si dice default y tú querías practica, estás en el state equivocado.",
+            "en": "A single word. Read it before apply. If it says default and you wanted practica, you are in the wrong state."
+          }
+        },
+        {
+          "command": "terraform workspace new practica",
+          "output": "Created and switched to workspace \"practica\"!\n\nYou're now on a new, empty workspace. Workspaces isolate their state,\nso if you run \"terraform plan\" Terraform will not see any existing state\nfor this configuration.",
+          "explanation": {
+            "es": "new crea el state y además te deja parado ahí. No hace falta un select después.",
+            "en": "new creates the state and also leaves you standing there. You do not need a select afterwards."
+          }
+        }
+      ],
+      "practice": {
+        "title": {
+          "es": "Separa un state de práctica",
+          "en": "Separate a practice state"
+        },
+        "goal": {
+          "es": "Crear el workspace practica, aplicar un archivo solo ahí y borrarlo.",
+          "en": "Create the practica workspace, apply a file only there, and delete it."
+        },
+        "steps": [
+          {
+            "instruction": {
+              "es": "Escribe un local_file cuyo nombre usa terraform.workspace.",
+              "en": "Write a local_file whose name uses terraform.workspace."
+            },
+            "command": "mkdir -p ~/practica/tf-workspaces\ncat > ~/practica/tf-workspaces/main.tf << 'EOF'\nterraform {\n  required_providers {\n    local = {\n      source  = \"hashicorp/local\"\n      version = \"~> 2.5\"\n    }\n  }\n}\n\nresource \"local_file\" \"nota\" {\n  filename = \"${path.module}/nota-${terraform.workspace}.txt\"\n  content  = terraform.workspace\n}\nEOF\n",
+            "expected": {
+              "es": "main.tf contiene terraform.workspace en el filename.",
+              "en": "main.tf contains terraform.workspace in the filename."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Inicializa y crea el workspace. new ya lo deja seleccionado.",
+              "en": "Initialize and create the workspace. new already leaves it selected."
+            },
+            "command": "cd ~/practica/tf-workspaces && terraform init -input=false -no-color && terraform workspace new practica && terraform workspace show",
+            "expected": {
+              "es": "La última línea es practica.",
+              "en": "The last line is practica."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Aplica y mira qué archivo apareció.",
+              "en": "Apply and see which file appeared."
+            },
+            "command": "cd ~/practica/tf-workspaces && terraform apply -input=false -auto-approve -no-color && ls nota-*.txt",
+            "expected": {
+              "es": "nota-practica.txt y su contenido es practica.",
+              "en": "nota-practica.txt and its content is practica."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Confirma el asterisco en la lista.",
+              "en": "Confirm the asterisk in the list."
+            },
+            "command": "cd ~/practica/tf-workspaces && terraform workspace list",
+            "expected": {
+              "es": "El asterisco está en practica, no en default.",
+              "en": "The asterisk is on practica, not on default."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Destruye, vuelve a default y borra el workspace vacío.",
+              "en": "Destroy, return to default, and delete the empty workspace."
+            },
+            "command": "cd ~/practica/tf-workspaces && terraform destroy -input=false -auto-approve -no-color && terraform workspace select default && terraform workspace delete practica && terraform workspace list",
+            "expected": {
+              "es": "Deleted workspace \"practica\"! y el asterisco vuelve a default.",
+              "en": "Deleted workspace \"practica\"! and the asterisk returns to default."
+            }
+          }
+        ]
+      },
+      "quiz": [
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "terraform workspace list muestra * practica. ¿Qué state usará el próximo apply?",
+            "en": "terraform workspace list shows * practica. Which state will the next apply use?"
+          },
+          "options": {
+            "es": [
+              "El de default",
+              "El de practica",
+              "Los dos a la vez",
+              "El que esté en git"
+            ],
+            "en": [
+              "The default one",
+              "The practica one",
+              "Both at once",
+              "Whichever is in git"
+            ]
+          },
+          "correct": 1,
+          "explanation": {
+            "es": "El asterisco es la selección. El código no cambia al cambiar de workspace.",
+            "en": "The asterisk is the selection. The code does not change when you switch workspaces."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "¿Qué comando imprime solo el nombre del workspace actual?",
+            "en": "Which command prints only the current workspace name?"
+          },
+          "options": {
+            "es": [
+              "terraform workspace show",
+              "terraform state list",
+              "terraform fmt",
+              "terraform version"
+            ],
+            "en": [
+              "terraform workspace show",
+              "terraform state list",
+              "terraform fmt",
+              "terraform version"
+            ]
+          },
+          "correct": 0,
+          "explanation": {
+            "es": "show imprime una palabra, por ejemplo practica o default.",
+            "en": "show prints one word, for example practica or default."
+          }
+        },
+        {
+          "type": "TRUE_FALSE",
+          "question": {
+            "es": "Se puede borrar el workspace default.",
+            "en": "The default workspace can be deleted."
+          },
+          "correct": false,
+          "explanation": {
+            "es": "default siempre está. Puedes borrar practica después de salir de él y de destruir sus recursos.",
+            "en": "default is always there. You can delete practica after leaving it and destroying its resources."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "terraform workspace new practica te deja…",
+            "en": "terraform workspace new practica leaves you…"
+          },
+          "options": {
+            "es": [
+              "En default, hasta que hagas select",
+              "Ya dentro de practica, con un state vacío",
+              "Sin código .tf",
+              "Con el state de producción copiado"
+            ],
+            "en": [
+              "On default, until you select",
+              "Already inside practica, with an empty state",
+              "With no .tf code",
+              "With production state copied"
+            ]
+          },
+          "correct": 1,
+          "explanation": {
+            "es": "new crea y selecciona. El mensaje dice Created and switched.",
+            "en": "new creates and selects. The message says Created and switched."
+          }
+        }
+      ],
+      "gaps": {
+        "es": "El workspace cambia el state, no el código ni los tfvars. Un terraform.tfvars de producción se aplica al workspace que muestre terraform workspace show. El state de practica queda en terraform.tfstate.d/practica/terraform.tfstate; el de default queda en terraform.tfstate. No se puede borrar default. Por eso muchos equipos prefieren un directorio por entorno, con su propio backend, en lugar de workspaces.",
+        "en": "A workspace changes the state, not the code or the tfvars. A production terraform.tfvars is applied to whichever workspace terraform workspace show prints. practica's state lives in terraform.tfstate.d/practica/terraform.tfstate; default's lives in terraform.tfstate. default cannot be deleted. That is why many teams prefer one directory per environment, with its own backend, instead of workspaces."
+      }
+    }
+  }
+}
