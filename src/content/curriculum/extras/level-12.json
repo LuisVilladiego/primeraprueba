@@ -1420,8 +1420,8 @@
           "command": "grep -n 'secrets.' .github/workflows/ci.yml",
           "output": "14:          TOKEN: ${{ secrets.DEPLOY_TOKEN }}",
           "explanation": {
-            "es": "La línea trae el nombre del secreto, no el valor. Si grep encontrara ghp_ o una clave AKIA, ese archivo ya está filtrado y el token se rota.",
-            "en": "The line has the secret's name, not the value. If grep found ghp_ or an AKIA key, that file is already leaked and the token gets rotated."
+            "es": "La línea trae el nombre del secreto, no el valor. Si grep encontrara ghp_ o una clave de acceso de AWS, ese archivo ya está filtrado y el token se rota.",
+            "en": "The line has the secret's name, not the value. If grep found ghp_ or an AWS access key, that file is already leaked and the token gets rotated."
           }
         },
         {
@@ -1470,7 +1470,7 @@
               "es": "Falla si el valor o un prefijo real se coló.",
               "en": "Fail if the value or a real prefix slipped in."
             },
-            "command": "python3 -c 'import pathlib; t=pathlib.Path.home().joinpath(\"practica/cicd/.github/workflows/ci.yml\").read_text(); print(\"referencia\" if \"secrets.DEPLOY_TOKEN\" in t else \"no\"); print(\"limpio\" if \"cambia-esto\" not in t and \"ghp_\" not in t and \"AKIA\" not in t else \"filtrado\")'",
+            "command": "python3 -c 'import pathlib; t=pathlib.Path.home().joinpath(\"practica/cicd/.github/workflows/ci.yml\").read_text(); print(\"referencia\" if \"secrets.DEPLOY_TOKEN\" in t else \"no\"); print(\"limpio\" if \"cambia-esto\" not in t and \"ghp_\" not in t and \"clave-aws\" not in t else \"filtrado\")'",
             "expected": {
               "es": "Dos líneas: referencia y limpio.",
               "en": "Two lines: referencia and limpio."

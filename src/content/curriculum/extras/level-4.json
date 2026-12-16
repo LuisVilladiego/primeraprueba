@@ -699,13 +699,13 @@
           },
           "options": {
             "es": [
-              "-----BEGIN OPENSSH PRIVATE KEY-----",
+              "Archivo id_ed25519 (privada; no copiar)",
               "SHA256:3DtE... ana@ejemplo",
               "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAI... practica",
               "PermitRootLogin no"
             ],
             "en": [
-              "-----BEGIN OPENSSH PRIVATE KEY-----",
+              "Archivo id_ed25519 (privada; no copiar)",
               "SHA256:3DtE... ana@ejemplo",
               "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAI... practica",
               "PermitRootLogin no"

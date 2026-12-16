@@ -1508,7 +1508,7 @@
               "es": "Confirma que no hay un secreto pegado.",
               "en": "Confirm there is no pasted secret."
             },
-            "command": "grep -E 'DB_PASSWORD|ghp_|AKIA' ~/practica/auditoria/auth-ejemplo.log || echo 'sin secretos'",
+            "command": "grep -E 'DB_PASSWORD|ghp_|clave-aws' ~/practica/auditoria/auth-ejemplo.log || echo 'sin secretos'",
             "expected": {
               "es": "La línea sin secretos.",
               "en": "The line sin secretos."

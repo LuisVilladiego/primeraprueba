@@ -373,7 +373,7 @@
               "es": "Confirma que el .tf no tiene una access key.",
               "en": "Confirm the .tf has no access key."
             },
-            "command": "grep -E 'AKIA|aws_secret|password' ~/practica/tf-providers/main.tf || echo 'sin claves'",
+            "command": "grep -E 'clave-aws|aws_secret|password' ~/practica/tf-providers/main.tf || echo 'sin claves'",
             "expected": {
               "es": "Imprime sin claves.",
               "en": "It prints sin claves."

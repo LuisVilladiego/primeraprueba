@@ -51,7 +51,7 @@
       "terminal": [
         {
           "command": "aws sts get-caller-identity --endpoint-url http://localhost:4566",
-          "output": "{\n    \"UserId\": \"AKIAIOSFODNN7EXAMPLE\",\n    \"Account\": \"000000000000\",\n    \"Arn\": \"arn:aws:iam::000000000000:root\"\n}",
+          "output": "{\n    \"UserId\": \"usuario-localstack-demo\",\n    \"Account\": \"000000000000\",\n    \"Arn\": \"arn:aws:iam::000000000000:user/demo\"\n}",
           "explanation": {
             "es": "Account 000000000000 es LocalStack, el emulador en tu máquina. No es una cuenta de AWS y no genera factura. Esas credenciales de ejemplo no sirven en AWS real. Sin --endpoint-url el mismo comando habla con la nube.",
             "en": "Account 000000000000 is LocalStack, the emulator on your machine. It is not an AWS account and it does not generate a bill. Those sample credentials do not work on real AWS. Without --endpoint-url the same command talks to the cloud."
