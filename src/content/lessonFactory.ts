@@ -54,11 +54,18 @@ function block(
   };
 }
 
+export function asBullets(text: string): string {
+  if (text.includes("\n")) return text;
+  const sentences = text.split(/(?<=[.!?])\s+(?=\S)/).map((item) => item.trim()).filter(Boolean);
+  if (sentences.length < 3) return text;
+  return sentences.map((item) => `- ${item}`).join("\n");
+}
+
 export function lessonFromSpec(level: number, order: number, spec: LessonSpec): Lesson {
   const id = `lesson-${level}-${order}`;
   const blocks: ContentBlock[] = [
     block(`${id}-why`, 1, "TEXT", "Por qué existe", spec.why.es, "Why it exists", spec.why.en),
-    block(`${id}-concept`, 2, "KEY_CONCEPT", "Idea central", spec.concept.es, "Core idea", spec.concept.en),
+    block(`${id}-concept`, 2, "KEY_CONCEPT", "Idea central", asBullets(spec.concept.es), "Core idea", asBullets(spec.concept.en)),
     block(`${id}-commands`, 3, "CODE", "Comandos", spec.commands.es, "Commands", spec.commands.en),
     block(`${id}-practice`, 4, "TIP", "Práctica", spec.practice.es, "Practice", spec.practice.en),
   ];

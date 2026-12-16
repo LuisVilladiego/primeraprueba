@@ -353,8 +353,12 @@ export function TerminalPage() {
             </div>
             <p className="text-sm text-zinc-600 dark:text-zinc-400">
               {locale === "es"
-                ? "Esta es una terminal REAL conectada a tu sistema Linux. Los comandos que ejecutes afectarán tu sistema."
-                : "This is a REAL terminal connected to your Linux system. Commands you run will affect your system."}
+                ? desktop
+                  ? "En la app de escritorio esta terminal es REAL: los comandos afectan tus archivos. Practica dentro de una carpeta como ~/practica."
+                  : "En la versión web no hay acceso a tu equipo. Abre la app de escritorio para ejecutar comandos reales."
+                : desktop
+                  ? "In the desktop app this terminal is REAL: commands affect your files. Practice inside a folder like ~/practica."
+                  : "The web version has no access to your computer. Open the desktop app to run real commands."}
             </p>
           </Card>
 

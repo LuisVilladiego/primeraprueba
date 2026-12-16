@@ -149,7 +149,9 @@ function extraBlocks(lesson: Lesson, extra: LessonExtra) {
 }
 
 function arrange(lesson: Lesson, video: SupportVideo | null, extra: LessonExtra | null): ContentBlock[] {
-  const blocks = [...lesson.contentBlocks].sort((a, b) => a.order - b.order);
+  const blocks = [...lesson.contentBlocks]
+    .filter((block) => !(extra?.practice && block.type === "TIP" && block.id === `${lesson.id}-practice`))
+    .sort((a, b) => a.order - b.order);
   const extras = extra ? extraBlocks(lesson, extra) : { diagram: null, terminal: null, practice: null, gaps: null };
 
   const insertAfter = (predicate: (block: ContentBlock) => boolean, block: ContentBlock | null, fallbackEnd = true) => {
