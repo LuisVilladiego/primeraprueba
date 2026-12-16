@@ -1,0 +1,2224 @@
+{
+  "level": 2,
+  "lessons": {
+    "users-and-groups": {
+      "fixes": {
+        "concept": {
+          "es": "Cada usuario tiene un uid y un grupo primario (gid). /etc/passwd lo lee todo el mundo: guarda el nombre, una x, el uid, el gid, el home y el shell. La x quiere decir que el hash de la contraseña está en /etc/shadow. En Ubuntu ese archivo es de root y del grupo shadow, modo 640: el resto no lo lee. /etc/group lista los miembros de cada grupo.",
+          "en": "Each user has a uid and a primary gid. /etc/passwd is world-readable: it stores the name, an x, the uid, the gid, the home, and the shell. The x means the password hash is in /etc/shadow. On Ubuntu that file belongs to root and the shadow group, mode 640: everyone else cannot read it. /etc/group lists the members of each group."
+        },
+        "commands": {
+          "es": "id\ngetent passwd \"$USER\"\nsudo useradd -m -s /bin/bash practica\nsudo passwd practica\nsudo groupadd devs\nsudo usermod -aG devs practica",
+          "en": "id\ngetent passwd \"$USER\"\nsudo useradd -m -s /bin/bash practice\nsudo passwd practice\nsudo groupadd devs\nsudo usermod -aG devs practice"
+        }
+      },
+      "gaps": {
+        "es": "getent consulta las cuentas del sistema, no solo el archivo: con LDAP o SSSD aparecen usuarios que cat /etc/passwd no muestra.\nEl grupo primario está en el cuarto campo de passwd. En /etc/group esa línea puede ir sin miembros.\nLos grupos secundarios sí listan a las personas.\nusermod -G sin -a reemplaza esa lista: puedes quitar el grupo sudo sin querer.",
+        "en": "getent asks the system accounts, not only the file: with LDAP or SSSD you see users that cat /etc/passwd does not show.\nThe primary group is the fourth field of passwd. In /etc/group that line can have no members.\nSupplementary groups do list people.\nusermod -G without -a replaces that list: you can remove the sudo group without meaning to."
+      },
+      "diagram": {
+        "type": "flowchart",
+        "title": {
+          "es": "De la cuenta al proceso",
+          "en": "From the account to the process"
+        },
+        "nodes": [
+          {
+            "icon": "👤",
+            "label": {
+              "es": "Cuenta",
+              "en": "Account"
+            },
+            "description": {
+              "es": "Nombre, home y shell en passwd",
+              "en": "Name, home, and shell in passwd"
+            }
+          },
+          {
+            "icon": "🔐",
+            "label": {
+              "es": "Hash",
+              "en": "Hash"
+            },
+            "description": {
+              "es": "La x apunta al hash en shadow",
+              "en": "The x points at the hash in shadow"
+            }
+          },
+          {
+            "icon": "🔢",
+            "label": {
+              "es": "uid y gid",
+              "en": "uid and gid"
+            },
+            "description": {
+              "es": "El kernel usa números, no el nombre",
+              "en": "The kernel uses numbers, not the name"
+            }
+          },
+          {
+            "icon": "👥",
+            "label": {
+              "es": "Grupos",
+              "en": "Groups"
+            },
+            "description": {
+              "es": "El primario va en passwd; el resto en group",
+              "en": "The primary is in passwd; the rest are in group"
+            }
+          },
+          {
+            "icon": "🏃",
+            "label": {
+              "es": "Proceso",
+              "en": "Process"
+            },
+            "description": {
+              "es": "Corre con ese uid y esos grupos",
+              "en": "It runs with that uid and those groups"
+            }
+          }
+        ]
+      },
+      "terminal": [
+        {
+          "command": "id",
+          "output": "uid=1000(ana) gid=1000(ana) groups=1000(ana),4(adm),27(sudo)",
+          "explanation": {
+            "es": "El primer número es tu uid. gid es el grupo primario. Si sudo aparece en groups, puedes elevar privilegios.",
+            "en": "The first number is your uid. gid is the primary group. If sudo appears in groups, you can raise privileges."
+          }
+        },
+        {
+          "command": "getent passwd \"$USER\"",
+          "output": "ana:x:1000:1000:Ana:/home/ana:/bin/bash",
+          "explanation": {
+            "es": "Siete campos separados por dos puntos: nombre, x, uid, gid, nombre completo, home y shell. La x no es la contraseña.",
+            "en": "Seven colon-separated fields: name, x, uid, gid, full name, home, and shell. The x is not the password."
+          }
+        },
+        {
+          "command": "ls -l /etc/shadow",
+          "output": "-rw-r----- 1 root shadow 1842 Dec 16 18:00 /etc/shadow",
+          "explanation": {
+            "es": "Mira rw-r----- y el grupo shadow. root y ese grupo leen el archivo. El resto de las cuentas no.",
+            "en": "Look at rw-r----- and the shadow group. root and that group can read the file. Other accounts cannot."
+          }
+        }
+      ],
+      "practice": {
+        "title": {
+          "es": "Lee tu cuenta sin modificar el sistema",
+          "en": "Read your account without changing the system"
+        },
+        "goal": {
+          "es": "Ver tu uid, la línea de passwd y la diferencia entre grupo primario y sudo.",
+          "en": "See your uid, the passwd line, and the difference between the primary group and sudo."
+        },
+        "steps": [
+          {
+            "instruction": {
+              "es": "Mira tu uid, tu gid y tus grupos",
+              "en": "See your uid, gid, and groups"
+            },
+            "command": "id",
+            "expected": {
+              "es": "Una línea uid= número (nombre). Anota el uid y si aparece sudo.",
+              "en": "One line uid= number (name). Note the uid and whether sudo appears."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Mira solo tu línea de cuenta",
+              "en": "See only your account line"
+            },
+            "command": "getent passwd \"$USER\"",
+            "expected": {
+              "es": "nombre:x:uid:gid:...:/home/...:/bin/bash. El segundo campo es x.",
+              "en": "name:x:uid:gid:...:/home/...:/bin/bash. The second field is x."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Mira tu grupo primario",
+              "en": "See your primary group"
+            },
+            "command": "getent group \"$(id -gn)\"",
+            "expected": {
+              "es": "nombre:x:gid: y, muchas veces, nadie después del último dos puntos. El primario no se lista como miembro.",
+              "en": "name:x:gid: and, often, nobody after the last colon. The primary group is not listed as a member."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Mira quién está en sudo",
+              "en": "See who is in sudo"
+            },
+            "command": "getent group sudo",
+            "expected": {
+              "es": "En Ubuntu tu usuario aparece al final si puedes usar sudo. En otras distros ese grupo se llama wheel.",
+              "en": "On Ubuntu your user appears at the end if you can use sudo. On other distros that group is called wheel."
+            }
+          }
+        ]
+      },
+      "quiz": [
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "¿Qué significa esta salida: uid=1000(ana) gid=1000(ana) groups=1000(ana),27(sudo)?",
+            "en": "What does this output mean: uid=1000(ana) gid=1000(ana) groups=1000(ana),27(sudo)?"
+          },
+          "options": {
+            "es": [
+              "uid 1000 y además perteneces al grupo sudo",
+              "la contraseña es 1000",
+              "el pid del shell es 27",
+              "shadow está vacío"
+            ],
+            "en": [
+              "uid 1000, and you also belong to the sudo group",
+              "the password is 1000",
+              "the shell pid is 27",
+              "shadow is empty"
+            ]
+          },
+          "correct": 0,
+          "explanation": {
+            "es": "uid y gid son la identidad. 27(sudo) es un grupo secundario, no un pid.",
+            "en": "uid and gid are the identity. 27(sudo) is a supplementary group, not a pid."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "En ana:x:1000:1000:Ana:/home/ana:/bin/bash, ¿qué es el tercer campo?",
+            "en": "In ana:x:1000:1000:Ana:/home/ana:/bin/bash, what is the third field?"
+          },
+          "options": {
+            "es": [
+              "el shell",
+              "el home",
+              "el uid",
+              "el hash de la contraseña"
+            ],
+            "en": [
+              "the shell",
+              "the home",
+              "the uid",
+              "the password hash"
+            ]
+          },
+          "correct": 2,
+          "explanation": {
+            "es": "Orden: nombre, x, uid, gid, nombre completo, home, shell.",
+            "en": "Order: name, x, uid, gid, full name, home, shell."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "¿Qué comando suma el grupo devs sin borrar los otros grupos secundarios?",
+            "en": "Which command adds the devs group without removing the other supplementary groups?"
+          },
+          "options": {
+            "es": [
+              "sudo usermod -G devs ana",
+              "sudo groupdel ana",
+              "sudo passwd -d ana",
+              "sudo usermod -aG devs ana"
+            ],
+            "en": [
+              "sudo usermod -G devs ana",
+              "sudo groupdel ana",
+              "sudo passwd -d ana",
+              "sudo usermod -aG devs ana"
+            ]
+          },
+          "correct": 3,
+          "explanation": {
+            "es": "-aG agrega. -G solo reemplaza la lista de grupos secundarios.",
+            "en": "-aG adds. -G alone replaces the supplementary group list."
+          }
+        },
+        {
+          "type": "TRUE_FALSE",
+          "question": {
+            "es": "Cualquier usuario puede leer /etc/shadow.",
+            "en": "Any user can read /etc/shadow."
+          },
+          "correct": false,
+          "explanation": {
+            "es": "En Ubuntu el modo es 640, dueño root y grupo shadow.",
+            "en": "On Ubuntu the mode is 640, owner root and group shadow."
+          }
+        }
+      ]
+    },
+    "permissions": {
+      "fixes": {
+        "commands": {
+          "es": "ls -l archivo.txt\nchmod 644 archivo.txt\nchmod u+x script.sh\nsudo chown usuario:grupo archivo.txt\nstat -c '%a %U %G' archivo.txt",
+          "en": "ls -l file.txt\nchmod 644 file.txt\nchmod u+x script.sh\nsudo chown user:group file.txt\nstat -c '%a %U %G' file.txt"
+        }
+      },
+      "gaps": {
+        "es": "El primer dígito octal es el bit especial.\n4 es SUID: el binario corre con el uid del dueño, como el programa passwd.\n2 es SGID: corre con el grupo y, en un directorio, los archivos nuevos heredan ese grupo.\n1 es sticky, el de /tmp.\nLinux no honra SUID en scripts de shell. Solo cuenta en binarios.",
+        "en": "The first octal digit is the special bit.\n4 is SUID: the binary runs with the owner's uid, as the passwd program does.\n2 is SGID: it runs as the group and, on a directory, new files inherit that group.\n1 is sticky, the bit on /tmp.\nLinux does not honor SUID on shell scripts. It only counts on binaries."
+      },
+      "diagram": {
+        "type": "comparison",
+        "title": {
+          "es": "Quién puede hacer qué",
+          "en": "Who can do what"
+        },
+        "nodes": [
+          {
+            "icon": "👤",
+            "label": {
+              "es": "Dueño",
+              "en": "Owner"
+            },
+            "description": {
+              "es": "La primera terna rwx",
+              "en": "The first rwx triad"
+            }
+          },
+          {
+            "icon": "👥",
+            "label": {
+              "es": "Grupo",
+              "en": "Group"
+            },
+            "description": {
+              "es": "La segunda terna, si el proceso está en ese grupo",
+              "en": "The second triad, if the process is in that group"
+            }
+          },
+          {
+            "icon": "🌍",
+            "label": {
+              "es": "Otros",
+              "en": "Others"
+            },
+            "description": {
+              "es": "La tercera terna, el resto del sistema",
+              "en": "The third triad, everyone else"
+            }
+          },
+          {
+            "icon": "📌",
+            "label": {
+              "es": "Bits extra",
+              "en": "Extra bits"
+            },
+            "description": {
+              "es": "SUID, SGID y sticky cambian esa regla",
+              "en": "SUID, SGID, and sticky change that rule"
+            }
+          }
+        ]
+      },
+      "terminal": [
+        {
+          "command": "ls -l ~/practica/notas.txt",
+          "output": "-rw-r--r-- 1 ana ana 5 Dec 16 18:08 /home/ana/practica/notas.txt",
+          "explanation": {
+            "es": "rw-r--r-- es 644. El dueño lee y escribe. Grupo y otros solo leen. El 5 es el tamaño en bytes.",
+            "en": "rw-r--r-- is 644. The owner reads and writes. Group and others only read. The 5 is the size in bytes."
+          }
+        },
+        {
+          "command": "ls -l ~/practica/notas.txt",
+          "output": "-rw------- 1 ana ana 5 Dec 16 18:08 /home/ana/practica/notas.txt",
+          "explanation": {
+            "es": "Después de chmod 600 desaparecen las r del grupo y de otros. El dueño sigue igual.",
+            "en": "After chmod 600 the r for group and others is gone. The owner stays the same."
+          }
+        },
+        {
+          "command": "ls -ld ~/practica/caja",
+          "output": "drwxr-xr-t 2 ana ana 4096 Dec 16 18:20 /home/ana/practica/caja",
+          "explanation": {
+            "es": "La t final es el sticky bit (el 1 de 1755). En /tmp verás drwxrwxrwt: ahí también pueden escribir los demás.",
+            "en": "The final t is the sticky bit (the 1 in 1755). On /tmp you will see drwxrwxrwt: others can write there too."
+          }
+        }
+      ],
+      "practice": {
+        "title": {
+          "es": "Cambia permisos dentro de ~/practica",
+          "en": "Change permissions inside ~/practica"
+        },
+        "goal": {
+          "es": "Ver 644, pasarlo a 600 y reconocer el sticky bit en una carpeta tuya.",
+          "en": "See 644, switch it to 600, and recognize the sticky bit on a folder of yours."
+        },
+        "steps": [
+          {
+            "instruction": {
+              "es": "Crea una nota de práctica",
+              "en": "Create a practice note"
+            },
+            "command": "mkdir -p ~/practica && printf 'hola\\n' > ~/practica/notas.txt",
+            "expected": {
+              "es": "No hay error. El archivo queda en tu home.",
+              "en": "No error. The file stays in your home."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Lee el modo inicial",
+              "en": "Read the initial mode"
+            },
+            "command": "ls -l ~/practica/notas.txt",
+            "expected": {
+              "es": "rw-r--r--. Eso es 644.",
+              "en": "rw-r--r--. That is 644."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Ciérralo al grupo y a otros",
+              "en": "Close it to the group and to others"
+            },
+            "command": "chmod 600 ~/practica/notas.txt && ls -l ~/practica/notas.txt",
+            "expected": {
+              "es": "rw-------. El grupo ya no tiene r.",
+              "en": "rw-------. The group no longer has r."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Vuelve a dejarlo legible",
+              "en": "Make it readable again"
+            },
+            "command": "chmod 644 ~/practica/notas.txt && ls -l ~/practica/notas.txt",
+            "expected": {
+              "es": "Otra vez rw-r--r--.",
+              "en": "rw-r--r-- again."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Mira cómo se ve el sticky y deja la carpeta en 755",
+              "en": "See how sticky looks, then leave the folder at 755"
+            },
+            "command": "mkdir -p ~/practica/caja && chmod 1755 ~/practica/caja && ls -ld ~/practica/caja && chmod 755 ~/practica/caja",
+            "expected": {
+              "es": "En el ls aparece drwxr-xr-t. La t es el sticky. Al final la carpeta queda en 755.",
+              "en": "The ls shows drwxr-xr-t. The t is sticky. The folder ends at 755."
+            }
+          }
+        ]
+      },
+      "quiz": [
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "ls -l muestra -rwxr-xr-x. ¿Qué octal es?",
+            "en": "ls -l shows -rwxr-xr-x. Which octal is that?"
+          },
+          "options": {
+            "es": [
+              "644",
+              "700",
+              "755",
+              "600"
+            ],
+            "en": [
+              "644",
+              "700",
+              "755",
+              "600"
+            ]
+          },
+          "correct": 2,
+          "explanation": {
+            "es": "rwx es 7. r-x es 5. Dueño 7, grupo 5, otros 5.",
+            "en": "rwx is 7. r-x is 5. Owner 7, group 5, others 5."
+          }
+        },
+        {
+          "type": "TRUE_FALSE",
+          "question": {
+            "es": "Con el sticky bit, el dueño del archivo sí puede borrarlo.",
+            "en": "With the sticky bit, the file owner can still delete it."
+          },
+          "correct": true,
+          "explanation": {
+            "es": "El sticky impide que otros borren lo tuyo. Tú sí puedes borrar tus archivos.",
+            "en": "Sticky stops others from deleting yours. You can still delete your own files."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "¿Qué comando suma ejecución solo al dueño?",
+            "en": "Which command adds execute for the owner only?"
+          },
+          "options": {
+            "es": [
+              "chmod u+x script.sh",
+              "chmod 000 script.sh",
+              "chown u+x script.sh",
+              "umask 777 script.sh"
+            ],
+            "en": [
+              "chmod u+x script.sh",
+              "chmod 000 script.sh",
+              "chown u+x script.sh",
+              "umask 777 script.sh"
+            ]
+          },
+          "correct": 0,
+          "explanation": {
+            "es": "u+x toca la terna del dueño. 000 quita todo. chown cambia el dueño, no los bits.",
+            "en": "u+x touches the owner's triad. 000 removes everything. chown changes the owner, not the bits."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "¿Qué significa esta salida: drwxrwxrwt?",
+            "en": "What does this output mean: drwxrwxrwt?"
+          },
+          "options": {
+            "es": [
+              "un archivo SUID",
+              "un enlace simbólico",
+              "un directorio donde nadie puede entrar",
+              "un directorio con sticky bit"
+            ],
+            "en": [
+              "a SUID file",
+              "a symbolic link",
+              "a directory nobody can enter",
+              "a directory with the sticky bit"
+            ]
+          },
+          "correct": 3,
+          "explanation": {
+            "es": "La d inicial es directorio. La t final es sticky. /tmp se ve así, con escritura para todos.",
+            "en": "The leading d is a directory. The final t is sticky. /tmp looks like this, with write for everyone."
+          }
+        }
+      ]
+    },
+    "sudo-and-root": {
+      "fixes": {
+        "commands": {
+          "es": "sudo -l\nsudo apt update\nsudo -u practica whoami\nsudo visudo",
+          "en": "sudo -l\nsudo apt update\nsudo -u practice whoami\nsudo visudo"
+        }
+      },
+      "gaps": {
+        "es": "su sin guion conserva tu PATH.\nsu - abre un login de root y limpia el entorno.\nPor eso un comando que encuentras con su puede no estar en el PATH de su -.\nLas reglas locales van en un archivo de /etc/sudoers.d/, siempre con visudo, no pegadas al archivo que trajo la distro.",
+        "en": "su without a dash keeps your PATH.\nsu - opens a root login and clears the environment.\nThat is why a command you find with su may be missing from the PATH of su -.\nLocal rules go in a file under /etc/sudoers.d/, always with visudo, not pasted into the file the distro shipped."
+      },
+      "diagram": {
+        "type": "flowchart",
+        "title": {
+          "es": "Qué pasa al escribir sudo",
+          "en": "What happens when you type sudo"
+        },
+        "nodes": [
+          {
+            "icon": "🧑",
+            "label": {
+              "es": "Tú",
+              "en": "You"
+            },
+            "description": {
+              "es": "Escribes sudo y un comando",
+              "en": "You type sudo and a command"
+            }
+          },
+          {
+            "icon": "🔑",
+            "label": {
+              "es": "Tu contraseña",
+              "en": "Your password"
+            },
+            "description": {
+              "es": "sudo pide la tuya, no la de root",
+              "en": "sudo asks for yours, not root's"
+            }
+          },
+          {
+            "icon": "📜",
+            "label": {
+              "es": "sudoers",
+              "en": "sudoers"
+            },
+            "description": {
+              "es": "visudo define si ese usuario puede",
+              "en": "visudo defines whether that user may"
+            }
+          },
+          {
+            "icon": "👑",
+            "label": {
+              "es": "root",
+              "en": "root"
+            },
+            "description": {
+              "es": "El comando corre como root, salvo que uses -u",
+              "en": "The command runs as root, unless you use -u"
+            }
+          }
+        ]
+      },
+      "terminal": [
+        {
+          "command": "sudo whoami",
+          "output": "root",
+          "explanation": {
+            "es": "whoami sin sudo imprime tu usuario. Con sudo imprime root: el comando ya corre con uid 0.",
+            "en": "whoami without sudo prints your user. With sudo it prints root: the command is already running as uid 0."
+          }
+        },
+        {
+          "command": "sudo -l",
+          "output": "User ana may run the following commands on laptop:\n    (ALL : ALL) ALL",
+          "explanation": {
+            "es": "(ALL : ALL) ALL significa cualquier comando, como cualquier usuario. En tu máquina la lista puede ser más corta.",
+            "en": "(ALL : ALL) ALL means any command, as any user. On your machine the list can be shorter."
+          }
+        },
+        {
+          "command": "sudo visudo -c",
+          "output": "/etc/sudoers: parsed OK\n/etc/sudoers.d/README: parsed OK",
+          "explanation": {
+            "es": "parsed OK es sintaxis válida. -c revisa y sale. No abre el editor.",
+            "en": "parsed OK means valid syntax. -c checks and exits. It does not open the editor."
+          }
+        }
+      ],
+      "practice": {
+        "title": {
+          "es": "Comprueba sudo sin editar reglas",
+          "en": "Check sudo without editing rules"
+        },
+        "goal": {
+          "es": "Ver la diferencia entre tu usuario y root, y validar sudoers sin abrirlo.",
+          "en": "See the difference between your user and root, and validate sudoers without opening it."
+        },
+        "steps": [
+          {
+            "instruction": {
+              "es": "Mira tu usuario",
+              "en": "See your user"
+            },
+            "command": "whoami",
+            "expected": {
+              "es": "Tu nombre, no root.",
+              "en": "Your name, not root."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Mira con quién corre sudo",
+              "en": "See who sudo runs as"
+            },
+            "command": "sudo whoami",
+            "expected": {
+              "es": "Pide tu contraseña y luego imprime root.",
+              "en": "It asks for your password, then prints root."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Lista lo que sudo te deja hacer",
+              "en": "List what sudo lets you do"
+            },
+            "command": "sudo -l",
+            "expected": {
+              "es": "Una lista de comandos permitidos. (ALL : ALL) ALL es acceso total.",
+              "en": "A list of allowed commands. (ALL : ALL) ALL is full access."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Revisa la sintaxis sin editar",
+              "en": "Check the syntax without editing"
+            },
+            "command": "sudo visudo -c",
+            "expected": {
+              "es": "Una o más líneas parsed OK. El archivo no se abre.",
+              "en": "One or more parsed OK lines. The file does not open."
+            }
+          }
+        ]
+      },
+      "quiz": [
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "¿Qué comando solo revisa la sintaxis de sudoers?",
+            "en": "Which command only checks sudoers syntax?"
+          },
+          "options": {
+            "es": [
+              "sudo visudo -c",
+              "sudo nano /etc/sudoers",
+              "sudo passwd root",
+              "chmod 777 /etc/sudoers"
+            ],
+            "en": [
+              "sudo visudo -c",
+              "sudo nano /etc/sudoers",
+              "sudo passwd root",
+              "chmod 777 /etc/sudoers"
+            ]
+          },
+          "correct": 0,
+          "explanation": {
+            "es": "visudo -c valida y termina. Un editor normal puede guardar un archivo roto.",
+            "en": "visudo -c validates and exits. A normal editor can save a broken file."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "sudo whoami imprime…",
+            "en": "sudo whoami prints…"
+          },
+          "options": {
+            "es": [
+              "tu usuario",
+              "root",
+              "sudo",
+              "nobody"
+            ],
+            "en": [
+              "your user",
+              "root",
+              "sudo",
+              "nobody"
+            ]
+          },
+          "correct": 1,
+          "explanation": {
+            "es": "El destino por defecto de sudo es root.",
+            "en": "sudo's default target is root."
+          }
+        },
+        {
+          "type": "TRUE_FALSE",
+          "question": {
+            "es": "sudo te pide la contraseña de root.",
+            "en": "sudo asks you for root's password."
+          },
+          "correct": false,
+          "explanation": {
+            "es": "En Ubuntu pide la contraseña de tu usuario. La de root es la de su.",
+            "en": "On Ubuntu it asks for your user's password. Root's password is what su asks for."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "¿Qué significa esta salida: (ALL : ALL) ALL?",
+            "en": "What does this output mean: (ALL : ALL) ALL?"
+          },
+          "options": {
+            "es": [
+              "sudo está desinstalado",
+              "solo puedes leer /etc/shadow",
+              "no puedes usar sudo",
+              "puedes correr cualquier comando como root"
+            ],
+            "en": [
+              "sudo is not installed",
+              "you can only read /etc/shadow",
+              "you cannot use sudo",
+              "you can run any command as root"
+            ]
+          },
+          "correct": 3,
+          "explanation": {
+            "es": "ALL en comando y ALL en usuario: no hay límite en esa regla.",
+            "en": "ALL for the command and ALL for the user: that rule has no limit."
+          }
+        }
+      ]
+    },
+    "processes": {
+      "gaps": {
+        "es": "El estado Z es un zombie: el proceso ya terminó y el padre no hizo wait.\nkill -9 no lo recoge. Hay que avisar al padre o reiniciar a ese padre.\nEl estado D está trabado dentro del kernel y tampoco muere hasta que esa espera termina.\npgrep nombre muestra el pid. pkill manda la señal por nombre: confirma antes.",
+        "en": "State Z is a zombie: the process already exited and the parent did not wait.\nkill -9 does not reap it. You signal the parent or restart that parent.\nState D is stuck inside the kernel and does not die until that wait ends.\npgrep name shows the pid. pkill sends the signal by name: confirm first."
+      },
+      "diagram": {
+        "type": "flowchart",
+        "title": {
+          "es": "Cómo termina un proceso",
+          "en": "How a process ends"
+        },
+        "nodes": [
+          {
+            "icon": "👀",
+            "label": {
+              "es": "ps",
+              "en": "ps"
+            },
+            "description": {
+              "es": "Encuentras el pid y la columna STAT",
+              "en": "You find the pid and the STAT column"
+            }
+          },
+          {
+            "icon": "📨",
+            "label": {
+              "es": "SIGTERM",
+              "en": "SIGTERM"
+            },
+            "description": {
+              "es": "kill pide que cierre solo",
+              "en": "kill asks it to exit on its own"
+            }
+          },
+          {
+            "icon": "💾",
+            "label": {
+              "es": "Cierre",
+              "en": "Cleanup"
+            },
+            "description": {
+              "es": "Suelta archivos y termina",
+              "en": "It releases files and exits"
+            }
+          },
+          {
+            "icon": "⛔",
+            "label": {
+              "es": "SIGKILL",
+              "en": "SIGKILL"
+            },
+            "description": {
+              "es": "kill -9 solo si no obedeció",
+              "en": "kill -9 only if it did not obey"
+            }
+          },
+          {
+            "icon": "🧟",
+            "label": {
+              "es": "Zombie",
+              "en": "Zombie"
+            },
+            "description": {
+              "es": "Si el padre no recoge, -9 ya no sirve",
+              "en": "If the parent does not reap it, -9 no longer helps"
+            }
+          }
+        ]
+      },
+      "terminal": [
+        {
+          "command": "ps -o pid,stat,cmd -p 2140",
+          "output": "    PID STAT CMD\n   2140 S    sleep 120",
+          "explanation": {
+            "es": "STAT en S es interruptible: está dormido y sí acepta señales. El pid es 2140, no el nombre sleep.",
+            "en": "STAT S means interruptible: it is sleeping and does accept signals. The pid is 2140, not the name sleep."
+          }
+        },
+        {
+          "command": "kill -l TERM",
+          "output": "15",
+          "explanation": {
+            "es": "TERM es la señal 15. kill sin número manda esa. El proceso puede atraparla y cerrar bien.",
+            "en": "TERM is signal 15. kill with no number sends that. The process can catch it and close cleanly."
+          }
+        },
+        {
+          "command": "kill -l KILL",
+          "output": "9",
+          "explanation": {
+            "es": "KILL es la 9. No se puede atrapar ni ignorar. Se deja para cuando TERM no bastó.",
+            "en": "KILL is 9. It cannot be caught or ignored. Save it for when TERM was not enough."
+          }
+        }
+      ],
+      "practice": {
+        "title": {
+          "es": "Arranca un sleep y termínalo con SIGTERM",
+          "en": "Start a sleep and stop it with SIGTERM"
+        },
+        "goal": {
+          "es": "Ver el pid, el estado S y comprobar que kill sin -9 alcanza.",
+          "en": "See the pid and state S, and confirm that kill without -9 is enough."
+        },
+        "steps": [
+          {
+            "instruction": {
+              "es": "Crea la carpeta de práctica",
+              "en": "Create the practice folder"
+            },
+            "command": "mkdir -p ~/practica",
+            "expected": {
+              "es": "Sin mensaje de error.",
+              "en": "No error message."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Deja un sleep en segundo plano y guarda el pid",
+              "en": "Leave a sleep in the background and save the pid"
+            },
+            "command": "sleep 300 & echo $! > ~/practica/sleep.pid",
+            "expected": {
+              "es": "Un número de pid en pantalla y el mismo número dentro del archivo.",
+              "en": "A pid number on screen and the same number inside the file."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Míralo entre los trabajos de esta terminal",
+              "en": "See it among this terminal's jobs"
+            },
+            "command": "jobs",
+            "expected": {
+              "es": "Una línea [1] Running sleep 300. Tiene que ser la misma terminal.",
+              "en": "A line [1] Running sleep 300. It has to be the same terminal."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Mira STAT con ps",
+              "en": "See STAT with ps"
+            },
+            "command": "ps -p \"$(cat ~/practica/sleep.pid)\" -o pid,stat,cmd",
+            "expected": {
+              "es": "STAT S y el comando sleep 300.",
+              "en": "STAT S and the command sleep 300."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Pide que termine, sin -9",
+              "en": "Ask it to exit, without -9"
+            },
+            "command": "kill \"$(cat ~/practica/sleep.pid)\"",
+            "expected": {
+              "es": "kill no imprime nada cuando la señal sale.",
+              "en": "kill prints nothing when the signal is sent."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Comprueba que ya no existe",
+              "en": "Confirm it is gone"
+            },
+            "command": "ps -p \"$(cat ~/practica/sleep.pid)\" -o pid,stat,cmd",
+            "expected": {
+              "es": "Solo el encabezado, sin la línea de sleep. ps además termina con error: el pid ya no está.",
+              "en": "Only the header, with no sleep line. ps also exits with an error: the pid is gone."
+            }
+          }
+        ]
+      },
+      "quiz": [
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "¿Qué comando manda SIGTERM al pid 4321?",
+            "en": "Which command sends SIGTERM to pid 4321?"
+          },
+          "options": {
+            "es": [
+              "kill 4321",
+              "kill -9 4321",
+              "kill -STOP 4321",
+              "kill -HUP 4321"
+            ],
+            "en": [
+              "kill 4321",
+              "kill -9 4321",
+              "kill -STOP 4321",
+              "kill -HUP 4321"
+            ]
+          },
+          "correct": 0,
+          "explanation": {
+            "es": "Sin número, kill manda 15. -9 es KILL, -STOP pausa y -HUP es hangup.",
+            "en": "With no number, kill sends 15. -9 is KILL, -STOP pauses, and -HUP is hangup."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "jobs muestra [1]+ Running sleep 60 &. ¿Qué lo trae al frente?",
+            "en": "jobs shows [1]+ Running sleep 60 &. What brings it to the foreground?"
+          },
+          "options": {
+            "es": [
+              "bg %1",
+              "disown %1",
+              "kill -9 1",
+              "fg %1"
+            ],
+            "en": [
+              "bg %1",
+              "disown %1",
+              "kill -9 1",
+              "fg %1"
+            ]
+          },
+          "correct": 3,
+          "explanation": {
+            "es": "%1 es el trabajo 1 de esta terminal, no el pid 1. fg lo pone delante.",
+            "en": "%1 is job 1 of this terminal, not pid 1. fg puts it in front."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "¿Qué significa esta salida de ps: STAT Z?",
+            "en": "What does this ps output mean: STAT Z?"
+          },
+          "options": {
+            "es": [
+              "está usando mucha CPU",
+              "es un servicio de systemd",
+              "es un zombie: ya terminó y el padre no lo recogió",
+              "está en estado D, trabado en disco"
+            ],
+            "en": [
+              "it is using a lot of CPU",
+              "it is a systemd service",
+              "it is a zombie: it already exited and the parent did not reap it",
+              "it is in state D, stuck on disk"
+            ]
+          },
+          "correct": 2,
+          "explanation": {
+            "es": "Z es zombie. D es la espera ininterrumpible. No son lo mismo.",
+            "en": "Z is a zombie. D is uninterruptible wait. They are not the same."
+          }
+        },
+        {
+          "type": "TRUE_FALSE",
+          "question": {
+            "es": "kill -9 recoge un proceso zombie.",
+            "en": "kill -9 reaps a zombie process."
+          },
+          "correct": false,
+          "explanation": {
+            "es": "El zombie ya murió. Lo recoge el padre con wait, no una señal al zombie.",
+            "en": "The zombie is already dead. The parent reaps it with wait, not a signal to the zombie."
+          }
+        }
+      ]
+    },
+    "systemd-services": {
+      "fixes": {
+        "why": {
+          "es": "Al encender la máquina nadie abre una terminal para lanzar el servidor web. systemd arranca las unidades del target. No reinicia un servicio al morir salvo que la unidad traiga Restart= (el valor por defecto es no).",
+          "en": "When the machine boots, nobody opens a terminal to start the web server. systemd starts the units of the target. It does not restart a service when it dies unless the unit sets Restart= (the default is no)."
+        }
+      },
+      "gaps": {
+        "es": "enable --now lo arranca ya y lo deja para el próximo boot.\nrestart mata el proceso y crea otro.\nreload pide releer la configuración sin cortar, si la unidad tiene ExecReload.\ndaemon-reload solo relee el archivo: el proceso que ya corre sigue con el ExecStart anterior hasta un restart.",
+        "en": "enable --now starts it now and leaves it for the next boot.\nrestart kills the process and creates another.\nreload asks it to reread the configuration without dropping it, if the unit has ExecReload.\ndaemon-reload only rereads the file: the process already running keeps the old ExecStart until a restart."
+      },
+      "diagram": {
+        "type": "flowchart",
+        "title": {
+          "es": "Del archivo .service al boot",
+          "en": "From the .service file to boot"
+        },
+        "nodes": [
+          {
+            "icon": "📄",
+            "label": {
+              "es": "Unidad",
+              "en": "Unit"
+            },
+            "description": {
+              "es": "ExecStart, usuario y Restart=",
+              "en": "ExecStart, user, and Restart="
+            }
+          },
+          {
+            "icon": "🔄",
+            "label": {
+              "es": "daemon-reload",
+              "en": "daemon-reload"
+            },
+            "description": {
+              "es": "systemd vuelve a leer el archivo",
+              "en": "systemd reads the file again"
+            }
+          },
+          {
+            "icon": "▶️",
+            "label": {
+              "es": "start",
+              "en": "start"
+            },
+            "description": {
+              "es": "Lo corre ahora",
+              "en": "It runs now"
+            }
+          },
+          {
+            "icon": "🔗",
+            "label": {
+              "es": "enable",
+              "en": "enable"
+            },
+            "description": {
+              "es": "Lo engancha al target del boot",
+              "en": "It hooks the unit to the boot target"
+            }
+          },
+          {
+            "icon": "📟",
+            "label": {
+              "es": "status",
+              "en": "status"
+            },
+            "description": {
+              "es": "active es ahora; enabled es el boot",
+              "en": "active is now; enabled is boot"
+            }
+          }
+        ]
+      },
+      "terminal": [
+        {
+          "command": "systemctl is-enabled systemd-journald",
+          "output": "static",
+          "explanation": {
+            "es": "static no es disabled. Otra unidad lo arrastra y no se habilita a mano. enabled sí arranca por el target.",
+            "en": "static is not disabled. Another unit pulls it in, and you do not enable it by hand. enabled does start from the target."
+          }
+        },
+        {
+          "command": "systemctl show systemd-journald -p ActiveState -p Restart --no-pager",
+          "output": "ActiveState=active\nRestart=always",
+          "explanation": {
+            "es": "active es el estado de ahora. Restart=always está escrito en esta unidad. Si la clave no existe, el valor es no.",
+            "en": "active is the state right now. Restart=always is written in this unit. If the key is missing, the value is no."
+          }
+        },
+        {
+          "command": "systemctl status ssh --no-pager -n 0",
+          "output": "● ssh.service - OpenBSD Secure Shell server\n     Loaded: loaded (/usr/lib/systemd/system/ssh.service; enabled; preset: enabled)\n     Active: active (running) since Wed 2026-12-16 18:01:04 UTC; 12min ago\n   Main PID: 912 (sshd)",
+          "explanation": {
+            "es": "enabled en Loaded es el boot. active (running) es ahora. Main PID es el proceso. Si el paquete no está, verás Unit ssh.service could not be found.",
+            "en": "enabled on Loaded is boot. active (running) is now. Main PID is the process. If the package is missing, you will see Unit ssh.service could not be found."
+          }
+        }
+      ],
+      "practice": {
+        "title": {
+          "es": "Lee un servicio que sí existe",
+          "en": "Read a service that does exist"
+        },
+        "goal": {
+          "es": "Separar la versión de systemd, los servicios en marcha y el Restart= de journald.",
+          "en": "Separate the systemd version, the running services, and journald's Restart=."
+        },
+        "steps": [
+          {
+            "instruction": {
+              "es": "Mira la versión",
+              "en": "See the version"
+            },
+            "command": "systemctl --version",
+            "expected": {
+              "es": "La primera línea dice systemd y un número.",
+              "en": "The first line says systemd and a number."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Lista solo lo que está corriendo",
+              "en": "List only what is running"
+            },
+            "command": "systemctl list-units --type=service --state=running --no-pager",
+            "expected": {
+              "es": "Una tabla con unidades active y running. No desactives ninguna.",
+              "en": "A table of units that are active and running. Do not disable any."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Mira el estado de journald, sin el log largo",
+              "en": "See journald's status, without the long log"
+            },
+            "command": "systemctl status systemd-journald --no-pager -n 3",
+            "expected": {
+              "es": "Active: active (running) y un Main PID.",
+              "en": "Active: active (running) and a Main PID."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Lee si reinicia solo",
+              "en": "Read whether it restarts on its own"
+            },
+            "command": "systemctl show systemd-journald -p ActiveState -p UnitFileState -p Restart --no-pager",
+            "expected": {
+              "es": "ActiveState=active, UnitFileState=static y Restart=always. Esa clave es de esta unidad, no de todas.",
+              "en": "ActiveState=active, UnitFileState=static, and Restart=always. That key belongs to this unit, not to every unit."
+            }
+          }
+        ]
+      },
+      "quiz": [
+        {
+          "type": "TRUE_FALSE",
+          "question": {
+            "es": "systemctl reload pide releer la configuración si la unidad define ExecReload.",
+            "en": "systemctl reload asks the service to reread its configuration if the unit defines ExecReload."
+          },
+          "correct": true,
+          "explanation": {
+            "es": "reload no mata el proceso. restart sí lo reemplaza.",
+            "en": "reload does not kill the process. restart does replace it."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "¿Qué comando lo arranca ahora y también en cada boot?",
+            "en": "Which command starts it now and also on every boot?"
+          },
+          "options": {
+            "es": [
+              "sudo systemctl enable --now nginx",
+              "sudo systemctl daemon-reload",
+              "sudo systemctl is-enabled nginx",
+              "sudo systemctl status nginx"
+            ],
+            "en": [
+              "sudo systemctl enable --now nginx",
+              "sudo systemctl daemon-reload",
+              "sudo systemctl is-enabled nginx",
+              "sudo systemctl status nginx"
+            ]
+          },
+          "correct": 0,
+          "explanation": {
+            "es": "enable --now hace las dos cosas. enable solo engancha el boot. start solo corre ahora.",
+            "en": "enable --now does both. enable only hooks boot. start only runs now."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "Cambiaste ExecStart, ya hiciste daemon-reload y el proceso viejo sigue igual. ¿Qué falta?",
+            "en": "You changed ExecStart, you already ran daemon-reload, and the old process is unchanged. What is missing?"
+          },
+          "options": {
+            "es": [
+              "borrar la unidad",
+              "systemctl is-enabled",
+              "systemctl restart de esa unidad",
+              "journalctl --disk-usage"
+            ],
+            "en": [
+              "delete the unit",
+              "systemctl is-enabled",
+              "systemctl restart of that unit",
+              "journalctl --disk-usage"
+            ]
+          },
+          "correct": 2,
+          "explanation": {
+            "es": "daemon-reload relee el archivo. El proceso que ya corre cambia con restart.",
+            "en": "daemon-reload rereads the file. The process already running changes with restart."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "Loaded dice disabled y Active dice inactive (dead). El servicio…",
+            "en": "Loaded says disabled and Active says inactive (dead). The service…"
+          },
+          "options": {
+            "es": [
+              "está corriendo y arranca en el boot",
+              "está corriendo, pero no arranca en el boot",
+              "no existe en el disco",
+              "no está corriendo y no arranca en el boot"
+            ],
+            "en": [
+              "is running and starts at boot",
+              "is running, but does not start at boot",
+              "does not exist on disk",
+              "is not running and does not start at boot"
+            ]
+          },
+          "correct": 3,
+          "explanation": {
+            "es": "inactive es ahora. disabled es el próximo boot. Son dos datos distintos.",
+            "en": "inactive is now. disabled is the next boot. They are two different facts."
+          }
+        }
+      ]
+    },
+    "journalctl-logs": {
+      "gaps": {
+        "es": "El journal es binario: se lee con journalctl, no con cat sobre /var/log/journal.\nSi ves pocas líneas y no eres root, tu usuario no está en el grupo adm: hace falta sudo journalctl.\n-p err muestra err y lo más grave (crit, alert, emerg) y deja fuera warning e info.\nEn /var/log el texto viejo queda en archivos .1 y .gz. Los rota logrotate.",
+        "en": "The journal is binary: you read it with journalctl, not with cat on /var/log/journal.\nIf you see few lines and you are not root, your user is not in the adm group: you need sudo journalctl.\n-p err shows err and worse (crit, alert, emerg) and leaves out warning and info.\nUnder /var/log the old text sits in .1 and .gz files. logrotate rotates them."
+      },
+      "diagram": {
+        "type": "flowchart",
+        "title": {
+          "es": "Dónde buscar el error",
+          "en": "Where to look for the error"
+        },
+        "nodes": [
+          {
+            "icon": "💥",
+            "label": {
+              "es": "Fallo",
+              "en": "Failure"
+            },
+            "description": {
+              "es": "El servicio no arranca o se cae",
+              "en": "The service does not start or it crashes"
+            }
+          },
+          {
+            "icon": "📓",
+            "label": {
+              "es": "journalctl -u",
+              "en": "journalctl -u"
+            },
+            "description": {
+              "es": "Solo las líneas de esa unidad",
+              "en": "Only that unit's lines"
+            }
+          },
+          {
+            "icon": "🔎",
+            "label": {
+              "es": "Filtro",
+              "en": "Filter"
+            },
+            "description": {
+              "es": "-n, --since y -p err achican la lista",
+              "en": "-n, --since, and -p err shrink the list"
+            }
+          },
+          {
+            "icon": "📁",
+            "label": {
+              "es": "/var/log",
+              "en": "/var/log"
+            },
+            "description": {
+              "es": "Texto aparte, con copias .1 y .gz",
+              "en": "Separate text, with .1 and .gz copies"
+            }
+          }
+        ]
+      },
+      "terminal": [
+        {
+          "command": "journalctl -u ssh -n 2 --no-pager",
+          "output": "Dec 16 18:02:11 laptop sshd[912]: Server listening on 0.0.0.0 port 22.\nDec 16 18:04:02 laptop sshd[1044]: Failed password for invalid user admin from 203.0.113.10 port 49822 ssh2",
+          "explanation": {
+            "es": "Cada línea trae fecha, el programa, el pid entre corchetes y el mensaje. 912 y 1044 son pids, no puertos. 203.0.113.10 es una IP de documentación.",
+            "en": "Each line has a date, the program, the pid in brackets, and the message. 912 and 1044 are pids, not ports. 203.0.113.10 is a documentation IP."
+          }
+        },
+        {
+          "command": "journalctl -p err -n 1 --no-pager",
+          "output": "Dec 16 18:06:40 laptop systemd[1]: nginx.service: Failed with result 'exit-code'.",
+          "explanation": {
+            "es": "Esta línea sí es prioridad de error. warning e info no aparecen con -p err. Si hoy no hubo fallos, la salida viene vacía.",
+            "en": "This line really is error priority. warning and info do not show with -p err. If nothing failed today, the output is empty."
+          }
+        },
+        {
+          "command": "journalctl --disk-usage",
+          "output": "Archived and active journals take up 48.0M in the file system.",
+          "explanation": {
+            "es": "Ese número es cuánto ocupa el journal en disco. No es el tamaño de un solo servicio.",
+            "en": "That number is how much disk the journal uses. It is not the size of one service."
+          }
+        }
+      ],
+      "practice": {
+        "title": {
+          "es": "Lee el journal sin borrar nada",
+          "en": "Read the journal without deleting anything"
+        },
+        "goal": {
+          "es": "Ver líneas recientes, filtrar errores de hoy y saber cuánto disco usa el journal.",
+          "en": "See recent lines, filter today's errors, and learn how much disk the journal uses."
+        },
+        "steps": [
+          {
+            "instruction": {
+              "es": "Pide las últimas líneas de todo el sistema",
+              "en": "Ask for the latest lines from the whole system"
+            },
+            "command": "journalctl -n 5 --no-pager",
+            "expected": {
+              "es": "Cinco líneas con fecha y mensaje. Si casi no hay nada, repite con sudo journalctl -n 5 --no-pager.",
+              "en": "Five lines with a date and a message. If there is almost nothing, repeat with sudo journalctl -n 5 --no-pager."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Deja solo errores de hoy",
+              "en": "Keep only today's errors"
+            },
+            "command": "journalctl -p err --since today -n 5 --no-pager",
+            "expected": {
+              "es": "Líneas de prioridad err o peor, o ninguna si el día viene limpio.",
+              "en": "Lines at err priority or worse, or none if the day is clean."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Mide el journal",
+              "en": "Measure the journal"
+            },
+            "command": "journalctl --disk-usage",
+            "expected": {
+              "es": "Una frase con un tamaño en M o G.",
+              "en": "One sentence with a size in M or G."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Mira los logs de texto",
+              "en": "Look at the text logs"
+            },
+            "command": "ls /var/log",
+            "expected": {
+              "es": "Nombres como syslog, auth.log o apt. Los .gz son rotaciones viejas.",
+              "en": "Names like syslog, auth.log, or apt. The .gz files are old rotations."
+            }
+          }
+        ]
+      },
+      "quiz": [
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "En sshd[912], ¿qué es 912?",
+            "en": "In sshd[912], what is 912?"
+          },
+          "options": {
+            "es": [
+              "el pid de ese sshd",
+              "el puerto",
+              "la prioridad del log",
+              "el uid"
+            ],
+            "en": [
+              "that sshd's pid",
+              "the port",
+              "the log priority",
+              "the uid"
+            ]
+          },
+          "correct": 0,
+          "explanation": {
+            "es": "El número entre corchetes es el pid. El puerto, si aparece, va escrito en el mensaje.",
+            "en": "The number in brackets is the pid. The port, if it shows up, is written in the message."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "¿Qué comando muestra las últimas 30 líneas de la unidad nginx?",
+            "en": "Which command shows the last 30 lines of the nginx unit?"
+          },
+          "options": {
+            "es": [
+              "tail -n 30 /etc/nginx/nginx.conf",
+              "journalctl -u nginx -n 30",
+              "ls -l /var/log",
+              "dmesg -u nginx"
+            ],
+            "en": [
+              "tail -n 30 /etc/nginx/nginx.conf",
+              "journalctl -u nginx -n 30",
+              "ls -l /var/log",
+              "dmesg -u nginx"
+            ]
+          },
+          "correct": 1,
+          "explanation": {
+            "es": "-u elige la unidad y -n limita las líneas. tail sobre el .conf lee configuración, no el log.",
+            "en": "-u picks the unit and -n limits the lines. tail on the .conf reads configuration, not the log."
+          }
+        },
+        {
+          "type": "TRUE_FALSE",
+          "question": {
+            "es": "Se puede leer el journal con cat /var/log/journal/*/system.journal.",
+            "en": "You can read the journal with cat /var/log/journal/*/system.journal."
+          },
+          "correct": false,
+          "explanation": {
+            "es": "Esos archivos son binarios. La herramienta es journalctl.",
+            "en": "Those files are binary. The tool is journalctl."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "¿Qué deja fuera journalctl -p err?",
+            "en": "What does journalctl -p err leave out?"
+          },
+          "options": {
+            "es": [
+              "emerg",
+              "alert",
+              "crit",
+              "info y warning"
+            ],
+            "en": [
+              "emerg",
+              "alert",
+              "crit",
+              "info and warning"
+            ]
+          },
+          "correct": 3,
+          "explanation": {
+            "es": "-p err incluye de err hacia lo más grave. warning e info quedan fuera.",
+            "en": "-p err includes err and more severe. warning and info stay out."
+          }
+        }
+      ]
+    },
+    "packages": {
+      "fixes": {
+        "commands": {
+          "es": "sudo apt update\napt search htop\nsudo apt install htop\ndpkg -l | head\napt show bash",
+          "en": "sudo apt update\napt search htop\nsudo apt install htop\ndpkg -l | head\napt show bash"
+        }
+      },
+      "gaps": {
+        "es": "En dpkg -l, ii significa instalado.\nrc significa que el paquete se quitó y quedaron archivos de configuración: los borra apt purge.\ndpkg -i no trae dependencias. Por eso un .deb a medias se completa con sudo apt -f install.\napt search lee el índice local. Si está viejo, primero va sudo apt update.",
+        "en": "In dpkg -l, ii means installed.\nrc means the package was removed and configuration files remain: apt purge deletes them.\ndpkg -i does not fetch dependencies. That is why a half-installed .deb is finished with sudo apt -f install.\napt search reads the local index. If it is old, sudo apt update comes first."
+      },
+      "diagram": {
+        "type": "flowchart",
+        "title": {
+          "es": "Instalar con apt",
+          "en": "Install with apt"
+        },
+        "nodes": [
+          {
+            "icon": "🔄",
+            "label": {
+              "es": "update",
+              "en": "update"
+            },
+            "description": {
+              "es": "Baja el índice. No instala nada",
+              "en": "Downloads the index. It installs nothing"
+            }
+          },
+          {
+            "icon": "🔎",
+            "label": {
+              "es": "search y show",
+              "en": "search and show"
+            },
+            "description": {
+              "es": "Ves el nombre, la versión y las dependencias",
+              "en": "You see the name, version, and dependencies"
+            }
+          },
+          {
+            "icon": "📦",
+            "label": {
+              "es": "install",
+              "en": "install"
+            },
+            "description": {
+              "es": "apt baja el paquete y lo que le falta",
+              "en": "apt downloads the package and what it needs"
+            }
+          },
+          {
+            "icon": "🧹",
+            "label": {
+              "es": "remove o purge",
+              "en": "remove or purge"
+            },
+            "description": {
+              "es": "remove quita el programa; purge también la config",
+              "en": "remove takes the program; purge also takes the config"
+            }
+          }
+        ]
+      },
+      "terminal": [
+        {
+          "command": "apt show bash",
+          "output": "Package: bash\nVersion: 5.2.21-2ubuntu4\nPriority: required\nEssential: yes",
+          "explanation": {
+            "es": "Version es la que publican los repositorios en tu índice. Essential: yes avisa que el sistema la necesita.",
+            "en": "Version is the one the repositories publish in your index. Essential: yes warns that the system needs it."
+          }
+        },
+        {
+          "command": "dpkg -l bash",
+          "output": "ii  bash           5.2.21-2ubuntu4 amd64        GNU Bourne Again SHell",
+          "explanation": {
+            "es": "Las dos primeras letras son el estado. ii es instalado. rc sería configuración huérfana.",
+            "en": "The first two letters are the state. ii is installed. rc would be leftover configuration."
+          }
+        },
+        {
+          "command": "apt-cache policy bash",
+          "output": "bash:\n  Installed: 5.2.21-2ubuntu4\n  Candidate: 5.2.21-2ubuntu4",
+          "explanation": {
+            "es": "Installed es lo que tienes. Candidate es lo que un upgrade instalaría. update solo refresca de dónde sale Candidate.",
+            "en": "Installed is what you have. Candidate is what an upgrade would install. update only refreshes where Candidate comes from."
+          }
+        }
+      ],
+      "practice": {
+        "title": {
+          "es": "Inspecciona un paquete sin instalar nada",
+          "en": "Inspect a package without installing anything"
+        },
+        "goal": {
+          "es": "Leer versión, estado ii y la diferencia entre instalado y candidato.",
+          "en": "Read the version, the ii state, and the difference between installed and candidate."
+        },
+        "steps": [
+          {
+            "instruction": {
+              "es": "Mira la ficha de bash",
+              "en": "Read bash's package record"
+            },
+            "command": "apt show bash",
+            "expected": {
+              "es": "Package, Version y una línea Depends.",
+              "en": "Package, Version, and a Depends line."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Mira si está instalado",
+              "en": "See whether it is installed"
+            },
+            "command": "dpkg -l bash",
+            "expected": {
+              "es": "Una línea que empieza con ii y la misma versión.",
+              "en": "A line that starts with ii and the same version."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Compara instalado y candidato",
+              "en": "Compare installed and candidate"
+            },
+            "command": "apt-cache policy bash",
+            "expected": {
+              "es": "Installed y Candidate. Si son iguales, upgrade no cambiaría bash.",
+              "en": "Installed and Candidate. If they match, upgrade would not change bash."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Busca en el índice local",
+              "en": "Search the local index"
+            },
+            "command": "apt search htop",
+            "expected": {
+              "es": "Líneas con el nombre htop. apt puede avisar que su interfaz no es estable: el resultado igual sirve.",
+              "en": "Lines with the name htop. apt may warn that its interface is not stable: the result is still usable."
+            }
+          }
+        ]
+      },
+      "quiz": [
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "¿Qué comando muestra la versión de curl sin instalarlo?",
+            "en": "Which command shows curl's version without installing it?"
+          },
+          "options": {
+            "es": [
+              "apt show curl",
+              "sudo apt purge curl",
+              "dpkg -i curl.deb",
+              "sudo apt upgrade"
+            ],
+            "en": [
+              "apt show curl",
+              "sudo apt purge curl",
+              "dpkg -i curl.deb",
+              "sudo apt upgrade"
+            ]
+          },
+          "correct": 0,
+          "explanation": {
+            "es": "apt show lee la ficha. purge borra. upgrade instala actualizaciones.",
+            "en": "apt show reads the record. purge deletes. upgrade installs updates."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "dpkg -l muestra rc en un paquete. ¿Qué borra esos archivos de configuración?",
+            "en": "dpkg -l shows rc on a package. What deletes those configuration files?"
+          },
+          "options": {
+            "es": [
+              "apt update",
+              "apt search",
+              "dpkg -l",
+              "apt purge"
+            ],
+            "en": [
+              "apt update",
+              "apt search",
+              "dpkg -l",
+              "apt purge"
+            ]
+          },
+          "correct": 3,
+          "explanation": {
+            "es": "rc es removed y config-files. purge quita esa configuración. remove ya ocurrió.",
+            "en": "rc is removed plus config-files. purge removes that configuration. remove already happened."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "¿Qué significa ii al inicio de una línea de dpkg -l?",
+            "en": "What does ii at the start of a dpkg -l line mean?"
+          },
+          "options": {
+            "es": [
+              "el paquete está roto",
+              "quedó solo la configuración",
+              "está instalado",
+              "falta descargarlo"
+            ],
+            "en": [
+              "the package is broken",
+              "only the configuration remains",
+              "it is installed",
+              "it still needs to be downloaded"
+            ]
+          },
+          "correct": 2,
+          "explanation": {
+            "es": "La primera i es el deseo de tenerlo instalado. La segunda i es que está instalado.",
+            "en": "The first i is the wish to have it installed. The second i means it is installed."
+          }
+        },
+        {
+          "type": "TRUE_FALSE",
+          "question": {
+            "es": "apt update instala las versiones nuevas de los paquetes.",
+            "en": "apt update installs the new versions of packages."
+          },
+          "correct": false,
+          "explanation": {
+            "es": "update baja índices. El que instala versiones nuevas es apt upgrade.",
+            "en": "update downloads indexes. apt upgrade is what installs new versions."
+          }
+        }
+      ]
+    },
+    "environment-variables": {
+      "gaps": {
+        "es": "Sin export la variable se queda en ese shell y el proceso hijo no la ve.\nUn script con shebang no lee ~/.bashrc: solo hereda el entorno de quien lo lanzó.\ncron arranca con un PATH corto, casi siempre /usr/bin:/bin.\nUn comando que en tu terminal sí corre puede salir not found dentro del cron.",
+        "en": "Without export the variable stays in that shell and the child process does not see it.\nA script with a shebang does not read ~/.bashrc: it only inherits the environment of whoever launched it.\ncron starts with a short PATH, almost always /usr/bin:/bin.\nA command that works in your terminal can come out as not found inside cron."
+      },
+      "diagram": {
+        "type": "flowchart",
+        "title": {
+          "es": "Cómo llega una variable a un proceso",
+          "en": "How a variable reaches a process"
+        },
+        "nodes": [
+          {
+            "icon": "📄",
+            "label": {
+              "es": "bashrc",
+              "en": "bashrc"
+            },
+            "description": {
+              "es": "El export queda para las terminales interactivas",
+              "en": "The export is there for interactive terminals"
+            }
+          },
+          {
+            "icon": "🐚",
+            "label": {
+              "es": "Shell",
+              "en": "Shell"
+            },
+            "description": {
+              "es": "La variable existe en esta sesión",
+              "en": "The variable exists in this session"
+            }
+          },
+          {
+            "icon": "📤",
+            "label": {
+              "es": "export",
+              "en": "export"
+            },
+            "description": {
+              "es": "La copia al entorno que heredan los hijos",
+              "en": "It copies it into the environment children inherit"
+            }
+          },
+          {
+            "icon": "👶",
+            "label": {
+              "es": "Hijo",
+              "en": "Child"
+            },
+            "description": {
+              "es": "El script o el cron solo ven lo heredado",
+              "en": "The script or cron only see what was inherited"
+            }
+          }
+        ]
+      },
+      "terminal": [
+        {
+          "command": "echo $HOME",
+          "output": "/home/ana",
+          "explanation": {
+            "es": "HOME es la carpeta de tu cuenta. El shell ya la exportó: los programas hijos también la ven.",
+            "en": "HOME is your account folder. The shell already exported it: child programs see it too."
+          }
+        },
+        {
+          "command": "export PRUEBA=hola; bash -c 'echo $PRUEBA'",
+          "output": "hola",
+          "explanation": {
+            "es": "Las comillas simples hacen que el hijo expanda PRUEBA. Si imprime hola, la heredó. Sin export, esa línea sale vacía.",
+            "en": "The single quotes make the child expand PRUEBA. If it prints hola, it inherited it. Without export, that line comes out empty."
+          }
+        },
+        {
+          "command": "env -i PATH=/usr/bin:/bin bash -c 'echo \"$PATH\"'",
+          "output": "/usr/bin:/bin",
+          "explanation": {
+            "es": "Este PATH corto se parece al de cron. El shell solo busca comandos en esas dos carpetas.",
+            "en": "This short PATH looks like cron's. The shell only searches for commands in those two folders."
+          }
+        }
+      ],
+      "practice": {
+        "title": {
+          "es": "Hereda una variable y mira un PATH corto",
+          "en": "Inherit a variable and see a short PATH"
+        },
+        "goal": {
+          "es": "Comprobar que un script ve el entorno que recibe, no el de ~/.bashrc.",
+          "en": "Confirm that a script sees the environment it receives, not the one in ~/.bashrc."
+        },
+        "steps": [
+          {
+            "instruction": {
+              "es": "Crea un script que imprima la variable y el PATH",
+              "en": "Create a script that prints the variable and PATH"
+            },
+            "command": "mkdir -p ~/practica && printf '%s\\n' '#!/bin/sh' 'echo \"PRUEBA=$PRUEBA\"' 'echo \"PATH=$PATH\"' > ~/practica/ver.sh && chmod +x ~/practica/ver.sh",
+            "expected": {
+              "es": "El archivo ~/practica/ver.sh queda ejecutable.",
+              "en": "The file ~/practica/ver.sh is executable."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Publica la variable en esta terminal",
+              "en": "Publish the variable in this terminal"
+            },
+            "command": "export PRUEBA=hola",
+            "expected": {
+              "es": "No imprime nada. Sigue en la misma terminal para el paso siguiente.",
+              "en": "It prints nothing. Stay in the same terminal for the next step."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Ejecuta el script",
+              "en": "Run the script"
+            },
+            "command": "~/practica/ver.sh",
+            "expected": {
+              "es": "PRUEBA=hola y un PATH largo, el de tu sesión.",
+              "en": "PRUEBA=hola and a long PATH, the one from your session."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Quítale la variable solo a esta ejecución",
+              "en": "Remove the variable for this run only"
+            },
+            "command": "env -u PRUEBA ~/practica/ver.sh",
+            "expected": {
+              "es": "PRUEBA= vacío. El PATH sigue largo. Tu export de la terminal no se borró.",
+              "en": "PRUEBA= is empty. PATH is still long. The export in your terminal was not deleted."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Lánzalo con el PATH corto de un cron",
+              "en": "Launch it with a cron-like short PATH"
+            },
+            "command": "env -i PATH=/usr/bin:/bin ~/practica/ver.sh",
+            "expected": {
+              "es": "PRUEBA vacío y PATH=/usr/bin:/bin.",
+              "en": "PRUEBA is empty and PATH=/usr/bin:/bin."
+            }
+          }
+        ]
+      },
+      "quiz": [
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "echo $PRUEBA muestra hola y bash -c 'echo $PRUEBA' sale vacío. ¿Qué faltó?",
+            "en": "echo $PRUEBA shows hola and bash -c 'echo $PRUEBA' comes out empty. What was missing?"
+          },
+          "options": {
+            "es": [
+              "export PRUEBA",
+              "sudo",
+              "chmod +x $PRUEBA",
+              "reiniciar el equipo"
+            ],
+            "en": [
+              "export PRUEBA",
+              "sudo",
+              "chmod +x $PRUEBA",
+              "reboot the machine"
+            ]
+          },
+          "correct": 0,
+          "explanation": {
+            "es": "Sin export el hijo no hereda la variable. El valor sigue en el shell actual.",
+            "en": "Without export the child does not inherit the variable. The value remains in the current shell."
+          }
+        },
+        {
+          "type": "TRUE_FALSE",
+          "question": {
+            "es": "Un script lanzado por su shebang lee ~/.bashrc antes de empezar.",
+            "en": "A script launched by its shebang reads ~/.bashrc before it starts."
+          },
+          "correct": false,
+          "explanation": {
+            "es": "bashrc es para shells interactivos. El script solo hereda el entorno del proceso padre.",
+            "en": "bashrc is for interactive shells. The script only inherits the parent process's environment."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "cron dice mi-script: not found y en tu terminal el mismo comando sí corre. Causa típica:",
+            "en": "cron says mi-script: not found and the same command works in your terminal. A typical cause:"
+          },
+          "options": {
+            "es": [
+              "el disco está lleno",
+              "cron no puede usar sudo",
+              "el PATH de cron es más corto",
+              "falta el bit sticky"
+            ],
+            "en": [
+              "the disk is full",
+              "cron cannot use sudo",
+              "cron's PATH is shorter",
+              "the sticky bit is missing"
+            ]
+          },
+          "correct": 2,
+          "explanation": {
+            "es": "cron no hereda el PATH de tu bashrc. Hay que usar la ruta completa o definir PATH en el cron.",
+            "en": "cron does not inherit the PATH from your bashrc. Use the full path or set PATH in the cron."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "¿Qué significa esta salida de echo $PATH | tr ':' '\\n', una carpeta por línea?",
+            "en": "What does this output of echo $PATH | tr ':' '\\n' mean, one folder per line?"
+          },
+          "options": {
+            "es": [
+              "carpetas que se van a borrar",
+              "el home de root",
+              "los logs de hoy",
+              "el orden en el que el shell busca ejecutables"
+            ],
+            "en": [
+              "folders that will be deleted",
+              "root's home",
+              "today's logs",
+              "the order in which the shell searches for executables"
+            ]
+          },
+          "correct": 3,
+          "explanation": {
+            "es": "El shell recorre esa lista de arriba hacia abajo y se queda con la primera coincidencia.",
+            "en": "The shell walks that list from top to bottom and keeps the first match."
+          }
+        }
+      ]
+    },
+    "storage": {
+      "gaps": {
+        "es": "lsblk lista discos aunque no estén montados.\ndf -h solo habla de lo que ya está montado.\nEn fstab identifica el disco por UUID, el que muestra lsblk -f: el nombre /dev/sda puede cambiar y el equipo no arranca.\numount avisa target is busy cuando algún proceso tiene esa carpeta abierta.",
+        "en": "lsblk lists disks even when they are not mounted.\ndf -h only talks about what is already mounted.\nIn fstab, identify the disk by UUID, the one lsblk -f shows: the name /dev/sda can change and the machine will not boot.\numount says target is busy when some process has that folder open."
+      },
+      "diagram": {
+        "type": "flowchart",
+        "title": {
+          "es": "Del disco a una carpeta",
+          "en": "From the disk to a folder"
+        },
+        "nodes": [
+          {
+            "icon": "💽",
+            "label": {
+              "es": "Disco",
+              "en": "Disk"
+            },
+            "description": {
+              "es": "lsblk lo ve aunque nadie lo haya montado",
+              "en": "lsblk sees it even if nobody mounted it"
+            }
+          },
+          {
+            "icon": "🧩",
+            "label": {
+              "es": "Filesystem",
+              "en": "Filesystem"
+            },
+            "description": {
+              "es": "mkfs lo crea y borra lo que había",
+              "en": "mkfs creates it and erases what was there"
+            }
+          },
+          {
+            "icon": "📌",
+            "label": {
+              "es": "mount",
+              "en": "mount"
+            },
+            "description": {
+              "es": "Une el filesystem a una carpeta",
+              "en": "Attaches the filesystem to a folder"
+            }
+          },
+          {
+            "icon": "📋",
+            "label": {
+              "es": "fstab",
+              "en": "fstab"
+            },
+            "description": {
+              "es": "Lo repite en el boot, mejor por UUID",
+              "en": "It repeats the mount at boot, better by UUID"
+            }
+          },
+          {
+            "icon": "📊",
+            "label": {
+              "es": "df",
+              "en": "df"
+            },
+            "description": {
+              "es": "Muestra el espacio de lo que ya está montado",
+              "en": "Shows space for what is already mounted"
+            }
+          }
+        ]
+      },
+      "terminal": [
+        {
+          "command": "lsblk -o NAME,SIZE,TYPE,MOUNTPOINTS",
+          "output": "NAME    SIZE TYPE MOUNTPOINTS\nsda     110G disk \n├─sda1    1G part /boot/efi\n└─sda2  109G part /\nsdb      20G disk",
+          "explanation": {
+            "es": "sdb no tiene punto de montaje: el disco existe y no está montado. df no lo va a listar.",
+            "en": "sdb has no mount point: the disk exists and is not mounted. df will not list it."
+          }
+        },
+        {
+          "command": "df -h /",
+          "output": "Filesystem      Size  Used Avail Use% Mounted on\n/dev/sda2       109G   22G   82G  22% /",
+          "explanation": {
+            "es": "Size, Used y Avail son de este filesystem ya montado. Use% es la columna para saber si / se llena.",
+            "en": "Size, Used, and Avail belong to this filesystem already mounted. Use% is the column that tells you whether / is filling up."
+          }
+        },
+        {
+          "command": "lsblk -f",
+          "output": "NAME FSTYPE UUID                                 MOUNTPOINTS\nsda2 ext4   3f2a1c0e-9b44-4d11-8a77-0c1b2a3d4e5f /",
+          "explanation": {
+            "es": "La columna UUID es la identidad estable. En fstab se escribe UUID= ese valor, no /dev/sda2.",
+            "en": "The UUID column is the stable identity. In fstab you write UUID= that value, not /dev/sda2."
+          }
+        }
+      ],
+      "practice": {
+        "title": {
+          "es": "Mira discos sin escribir en ellos",
+          "en": "Look at disks without writing to them"
+        },
+        "goal": {
+          "es": "Distinguir un disco sin montar, el espacio de / y el UUID.",
+          "en": "Tell an unmounted disk, the space on /, and the UUID apart."
+        },
+        "steps": [
+          {
+            "instruction": {
+              "es": "Lista discos y puntos de montaje",
+              "en": "List disks and mount points"
+            },
+            "command": "lsblk -o NAME,SIZE,TYPE,MOUNTPOINTS",
+            "expected": {
+              "es": "Una fila por disco o partición. La que monta / es el disco del sistema.",
+              "en": "One row per disk or partition. The one that mounts / is the system disk."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Mira el espacio de la raíz",
+              "en": "See the space on root"
+            },
+            "command": "df -h /",
+            "expected": {
+              "es": "Size, Used, Avail y un porcentaje. Solo aparece porque / está montado.",
+              "en": "Size, Used, Avail, and a percentage. It shows up only because / is mounted."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Mira qué hay montado en /",
+              "en": "See what is mounted on /"
+            },
+            "command": "findmnt /",
+            "expected": {
+              "es": "TARGET /, un SOURCE tipo /dev/... y el FSTYPE, por ejemplo ext4.",
+              "en": "TARGET /, a SOURCE like /dev/..., and the FSTYPE, for example ext4."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Anota el UUID, sin editar fstab",
+              "en": "Note the UUID, without editing fstab"
+            },
+            "command": "lsblk -f",
+            "expected": {
+              "es": "Una columna UUID en la fila del filesystem de /. No cambies /etc/fstab.",
+              "en": "A UUID column on the row for the / filesystem. Do not change /etc/fstab."
+            }
+          }
+        ]
+      },
+      "quiz": [
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "¿Qué conviene en la primera columna de fstab?",
+            "en": "What belongs in the first column of fstab?"
+          },
+          "options": {
+            "es": [
+              "UUID= seguido del valor de lsblk -f",
+              "el color del cable",
+              "el pid de mount",
+              "el nombre de tu usuario"
+            ],
+            "en": [
+              "UUID= followed by the value from lsblk -f",
+              "the cable color",
+              "mount's pid",
+              "your user name"
+            ]
+          },
+          "correct": 0,
+          "explanation": {
+            "es": "El nombre /dev/sda puede cambiar al agregar un disco. El UUID no.",
+            "en": "The name /dev/sda can change when you add a disk. The UUID does not."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "lsblk muestra sdb sin punto de montaje y df -h no lo lista. Conclusión:",
+            "en": "lsblk shows sdb with no mount point and df -h does not list it. Conclusion:"
+          },
+          "options": {
+            "es": [
+              "el disco está dañado seguro",
+              "el disco no está montado",
+              "fstab ya lo montó en /",
+              "es la memoria RAM"
+            ],
+            "en": [
+              "the disk is definitely damaged",
+              "the disk is not mounted",
+              "fstab already mounted it on /",
+              "it is RAM"
+            ]
+          },
+          "correct": 1,
+          "explanation": {
+            "es": "lsblk ve el dispositivo. df solo ve filesystems montados.",
+            "en": "lsblk sees the device. df only sees mounted filesystems."
+          }
+        },
+        {
+          "type": "TRUE_FALSE",
+          "question": {
+            "es": "mkfs.ext4 solo informa el tipo de filesystem y no borra datos.",
+            "en": "mkfs.ext4 only reports the filesystem type and does not erase data."
+          },
+          "correct": false,
+          "explanation": {
+            "es": "mkfs crea un filesystem nuevo y borra lo que había en ese dispositivo.",
+            "en": "mkfs creates a new filesystem and erases what was on that device."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "¿Qué significa esta salida de umount: target is busy?",
+            "en": "What does this umount output mean: target is busy?"
+          },
+          "options": {
+            "es": [
+              "el UUID cambió de formato",
+              "fstab está vacío",
+              "algún proceso está usando esa carpeta",
+              "el disco es de solo lectura siempre"
+            ],
+            "en": [
+              "the UUID changed format",
+              "fstab is empty",
+              "some process is using that folder",
+              "the disk is always read-only"
+            ]
+          },
+          "correct": 2,
+          "explanation": {
+            "es": "Hay un proceso con esa carpeta como directorio actual o con un archivo abierto. fuser o lsof dicen cuál.",
+            "en": "Some process has that folder as its current directory or has a file open. fuser or lsof say which."
+          }
+        }
+      ]
+    }
+  }
+}

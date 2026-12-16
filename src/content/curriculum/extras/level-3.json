@@ -1,0 +1,2378 @@
+{
+  "level": 3,
+  "lessons": {
+    "network-fundamentals": {
+      "gaps": {
+        "es": "Cada capa agrega su encabezado al salir y lo quita al llegar.\nEnlace mueve tramas en la red local, con direcciones MAC.\nInternet lleva el paquete de red en red, con IP.\nTransporte elige el programa con un puerto y usa TCP o UDP.\nAplicación es el mensaje que lees: HTTP, DNS o SSH. Para diagnosticar alcanza con ubicar el fallo en una de estas cuatro.",
+        "en": "Each layer adds its header on the way out and removes it on the way in.\nLink moves frames on the local network, with MAC addresses.\nInternet carries the packet from network to network, with IP.\nTransport picks the program with a port and uses TCP or UDP.\nApplication is the message you read: HTTP, DNS, or SSH. To diagnose, it is enough to place the failure in one of these four."
+      },
+      "diagram": {
+        "type": "flowchart",
+        "title": {
+          "es": "Bajando por las capas",
+          "en": "Down through the layers"
+        },
+        "nodes": [
+          {
+            "icon": "💬",
+            "label": {
+              "es": "Aplicación",
+              "en": "Application"
+            },
+            "description": {
+              "es": "HTTP, DNS o SSH arman el mensaje",
+              "en": "HTTP, DNS, or SSH build the message"
+            }
+          },
+          {
+            "icon": "🚚",
+            "label": {
+              "es": "Transporte",
+              "en": "Transport"
+            },
+            "description": {
+              "es": "TCP o UDP, más un puerto",
+              "en": "TCP or UDP, plus a port"
+            }
+          },
+          {
+            "icon": "🌍",
+            "label": {
+              "es": "Internet",
+              "en": "Internet"
+            },
+            "description": {
+              "es": "IP elige la red de destino",
+              "en": "IP chooses the destination network"
+            }
+          },
+          {
+            "icon": "🔌",
+            "label": {
+              "es": "Enlace",
+              "en": "Link"
+            },
+            "description": {
+              "es": "La trama sale con MAC por tu LAN",
+              "en": "The frame leaves with a MAC on your LAN"
+            }
+          }
+        ]
+      },
+      "terminal": [
+        {
+          "command": "ip -br addr",
+          "output": "lo               UNKNOWN        127.0.0.1/8 ::1/128\neth0             UP             192.168.1.20/24 fe80::a00:27ff:fe11:2233/64",
+          "explanation": {
+            "es": "lo es esta máquina y no sale a la red. eth0 es tu interfaz real: UP significa enlace activo y 192.168.1.20/24 es la IPv4.",
+            "en": "lo is this machine and does not leave the network. eth0 is your real interface: UP means the link is up and 192.168.1.20/24 is the IPv4."
+          }
+        },
+        {
+          "command": "ip route",
+          "output": "default via 192.168.1.1 dev eth0 proto dhcp src 192.168.1.20 metric 100\n192.168.1.0/24 dev eth0 proto kernel scope link src 192.168.1.20",
+          "explanation": {
+            "es": "default via es el gateway, capa Internet. La otra línea es tu red local: esos destinos no necesitan salir.",
+            "en": "default via is the gateway, Internet layer. The other line is your local network: those destinations do not need to leave."
+          }
+        }
+      ],
+      "practice": {
+        "title": {
+          "es": "Separa localhost de tu interfaz",
+          "en": "Separate localhost from your interface"
+        },
+        "goal": {
+          "es": "Reconocer lo, tu interfaz con IP y la ruta por defecto.",
+          "en": "Recognize lo, your interface with an IP, and the default route."
+        },
+        "steps": [
+          {
+            "instruction": {
+              "es": "Lista las interfaces en corto",
+              "en": "List the interfaces in short form"
+            },
+            "command": "ip -br addr",
+            "expected": {
+              "es": "Una línea lo con 127.0.0.1 y otra interfaz UP con tu IP. El nombre puede ser eth0, enp0s3 o wlan0.",
+              "en": "A lo line with 127.0.0.1 and another UP interface with your IP. The name may be eth0, enp0s3, or wlan0."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Mira las rutas",
+              "en": "Look at the routes"
+            },
+            "command": "ip route",
+            "expected": {
+              "es": "Una línea default via con una IP, y la red de tu interfaz.",
+              "en": "A default via line with an IP, and your interface's network."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Comprueba que la capa local responde",
+              "en": "Check that the local layer answers"
+            },
+            "command": "ping -c 1 127.0.0.1",
+            "expected": {
+              "es": "1 packet transmitted, 1 received, 0% packet loss.",
+              "en": "1 packet transmitted, 1 received, 0% packet loss."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Anota cuál interfaz no es lo",
+              "en": "Note which interface is not lo"
+            },
+            "command": "ip -br link",
+            "expected": {
+              "es": "lo queda UNKNOWN o en su propia línea. La otra, en UP, es la que usa la ruta default.",
+              "en": "lo stays UNKNOWN or on its own line. The other one, UP, is the one the default route uses."
+            }
+          }
+        ]
+      },
+      "quiz": [
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "¿En qué capa vive IP?",
+            "en": "Which layer does IP live in?"
+          },
+          "options": {
+            "es": [
+              "Internet",
+              "Aplicación",
+              "Transporte",
+              "Solo en el cable"
+            ],
+            "en": [
+              "Internet",
+              "Application",
+              "Transport",
+              "Only on the cable"
+            ]
+          },
+          "correct": 0,
+          "explanation": {
+            "es": "IP elige la red. El puerto es transporte y HTTP es aplicación.",
+            "en": "IP chooses the network. The port is transport and HTTP is application."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "SSH, igual que HTTP y DNS, vive en la capa…",
+            "en": "SSH, like HTTP and DNS, lives in the layer…"
+          },
+          "options": {
+            "es": [
+              "enlace",
+              "internet",
+              "aplicación",
+              "física, dentro del cable"
+            ],
+            "en": [
+              "link",
+              "internet",
+              "application",
+              "physical, inside the cable"
+            ]
+          },
+          "correct": 2,
+          "explanation": {
+            "es": "SSH es el mensaje de la aplicación. Viaja sobre TCP.",
+            "en": "SSH is the application message. It rides on TCP."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "¿Qué significa esta salida: default via 192.168.1.1 dev eth0?",
+            "en": "What does this output mean: default via 192.168.1.1 dev eth0?"
+          },
+          "options": {
+            "es": [
+              "192.168.1.1 es tu máscara",
+              "192.168.1.1 es un registro MX",
+              "192.168.1.1 es el puerto 80",
+              "192.168.1.1 es el gateway por eth0"
+            ],
+            "en": [
+              "192.168.1.1 is your mask",
+              "192.168.1.1 is an MX record",
+              "192.168.1.1 is port 80",
+              "192.168.1.1 is the gateway via eth0"
+            ]
+          },
+          "correct": 3,
+          "explanation": {
+            "es": "via es el siguiente salto. dev es la interfaz por donde sale.",
+            "en": "via is the next hop. dev is the interface it leaves through."
+          }
+        },
+        {
+          "type": "TRUE_FALSE",
+          "question": {
+            "es": "Una WAN es solo la red de tu casa y no sale de ahí.",
+            "en": "A WAN is only your home network and does not leave it."
+          },
+          "correct": false,
+          "explanation": {
+            "es": "La red de casa es una LAN. WAN cruza sitios. Internet une redes.",
+            "en": "The home network is a LAN. A WAN crosses sites. The Internet joins networks."
+          }
+        }
+      ]
+    },
+    "ip-addressing": {
+      "gaps": {
+        "es": "En 192.168.1.10/24 la red es 192.168.1.0 y el broadcast es 192.168.1.255.\nEsas dos no se asignan a un equipo: quedan 254 direcciones usables.\nDos equipos se hablan directo solo si caen en la misma red. Si no, el paquete sale al gateway.\n172.16.0.0/12 cubre desde 172.16.0.0 hasta 172.31.255.255. 172.15 y 172.32 no son de ese rango privado.",
+        "en": "In 192.168.1.10/24 the network is 192.168.1.0 and the broadcast is 192.168.1.255.\nThose two are not assigned to a machine: 254 usable addresses remain.\nTwo machines talk directly only if they fall in the same network. Otherwise the packet goes to the gateway.\n172.16.0.0/12 covers 172.16.0.0 through 172.31.255.255. 172.15 and 172.32 are not in that private range."
+      },
+      "diagram": {
+        "type": "comparison",
+        "title": {
+          "es": "Qué clase de IPv4 es",
+          "en": "What kind of IPv4 it is"
+        },
+        "nodes": [
+          {
+            "icon": "🏠",
+            "label": {
+              "es": "Privada",
+              "en": "Private"
+            },
+            "description": {
+              "es": "10/8, 172.16/12 y 192.168/16",
+              "en": "10/8, 172.16/12, and 192.168/16"
+            }
+          },
+          {
+            "icon": "🔁",
+            "label": {
+              "es": "Loopback",
+              "en": "Loopback"
+            },
+            "description": {
+              "es": "127.0.0.0/8 vuelve a esta máquina",
+              "en": "127.0.0.0/8 comes back to this machine"
+            }
+          },
+          {
+            "icon": "🌐",
+            "label": {
+              "es": "Pública",
+              "en": "Public"
+            },
+            "description": {
+              "es": "Internet sí la enruta",
+              "en": "The Internet does route it"
+            }
+          },
+          {
+            "icon": "📡",
+            "label": {
+              "es": "Enlace",
+              "en": "Link-local"
+            },
+            "description": {
+              "es": "169.254/16 cuando el DHCP no contestó",
+              "en": "169.254/16 when DHCP did not answer"
+            }
+          }
+        ]
+      },
+      "terminal": [
+        {
+          "command": "ip -4 addr show eth0",
+          "output": "inet 192.168.1.20/24 brd 192.168.1.255 scope global dynamic eth0",
+          "explanation": {
+            "es": "192.168.1.20 es el host. /24 son 24 bits de red. brd es el broadcast. dynamic dice que la entregó DHCP.",
+            "en": "192.168.1.20 is the host. /24 is 24 network bits. brd is the broadcast. dynamic says DHCP handed it out."
+          }
+        },
+        {
+          "command": "ping -c 1 127.0.0.1",
+          "output": "PING 127.0.0.1 (127.0.0.1) 56(84) bytes of data.\n64 bytes from 127.0.0.1: icmp_seq=1 ttl=64 time=0.035 ms\n\n--- 127.0.0.1 ping statistics ---\n1 packets transmitted, 1 received, 0% packet loss, time 0ms",
+          "explanation": {
+            "es": "0% packet loss confirma que el loopback responde. ttl=64 es típico en Linux. Esto no prueba tu IP de la LAN.",
+            "en": "0% packet loss confirms that loopback answers. ttl=64 is typical on Linux. This does not prove your LAN IP."
+          }
+        },
+        {
+          "command": "python3 -c 'import ipaddress; n=ipaddress.ip_network(\"192.168.1.10/24\", strict=False); print(n.network_address, n.broadcast_address, n.num_addresses-2)'",
+          "output": "192.168.1.0 192.168.1.255 254",
+          "explanation": {
+            "es": "El primer número es la red, el segundo el broadcast y 254 los hosts que sí puedes asignar.",
+            "en": "The first number is the network, the second is the broadcast, and 254 is the hosts you can assign."
+          }
+        }
+      ],
+      "practice": {
+        "title": {
+          "es": "Lee tu prefijo y calcula un /24",
+          "en": "Read your prefix and calculate a /24"
+        },
+        "goal": {
+          "es": "Ver tu IPv4, comprobar el loopback y sacar red, broadcast y hosts de un /24.",
+          "en": "See your IPv4, check loopback, and get the network, broadcast, and hosts of a /24."
+        },
+        "steps": [
+          {
+            "instruction": {
+              "es": "Mira tu IPv4 y el prefijo",
+              "en": "See your IPv4 and the prefix"
+            },
+            "command": "ip -4 -br addr",
+            "expected": {
+              "es": "127.0.0.1/8 en lo y otra línea con tu IP y /nn. Anota ese prefijo.",
+              "en": "127.0.0.1/8 on lo and another line with your IP and /nn. Note that prefix."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Haz ping al loopback",
+              "en": "Ping loopback"
+            },
+            "command": "ping -c 1 127.0.0.1",
+            "expected": {
+              "es": "1 received y 0% packet loss.",
+              "en": "1 received and 0% packet loss."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Calcula red, broadcast y hosts de un /24",
+              "en": "Calculate network, broadcast, and hosts of a /24"
+            },
+            "command": "python3 -c 'import ipaddress; n=ipaddress.ip_network(\"192.168.1.10/24\", strict=False); print(n.network_address, n.broadcast_address, n.num_addresses-2)'",
+            "expected": {
+              "es": "192.168.1.0 192.168.1.255 254",
+              "en": "192.168.1.0 192.168.1.255 254"
+            }
+          },
+          {
+            "instruction": {
+              "es": "Decide si una IP de ejemplo es privada",
+              "en": "Decide whether a sample IP is private"
+            },
+            "command": "python3 -c 'import ipaddress; print(ipaddress.ip_address(\"192.168.1.10\").is_private)'",
+            "expected": {
+              "es": "True. Cambia la IP del comando por la tuya del paso 1: True es privada, False es pública.",
+              "en": "True. Change the IP in the command to yours from step 1: True is private, False is public."
+            }
+          }
+        ]
+      },
+      "quiz": [
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "¿Cuántos hosts usables hay en un /24?",
+            "en": "How many usable hosts are in a /24?"
+          },
+          "options": {
+            "es": [
+              "254",
+              "256",
+              "24",
+              "65534"
+            ],
+            "en": [
+              "254",
+              "256",
+              "24",
+              "65534"
+            ]
+          },
+          "correct": 0,
+          "explanation": {
+            "es": "256 direcciones menos la de red y la de broadcast.",
+            "en": "256 addresses minus the network and the broadcast."
+          }
+        },
+        {
+          "type": "TRUE_FALSE",
+          "question": {
+            "es": "172.16.5.4 está dentro del rango privado 172.16.0.0/12.",
+            "en": "172.16.5.4 is inside the private range 172.16.0.0/12."
+          },
+          "correct": true,
+          "explanation": {
+            "es": "Ese bloque va de 172.16.0.0 a 172.31.255.255. 172.16.5.4 entra.",
+            "en": "That block runs from 172.16.0.0 to 172.31.255.255. 172.16.5.4 is inside."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "¿Qué significa esta salida: inet 10.0.2.15/24?",
+            "en": "What does this output mean: inet 10.0.2.15/24?"
+          },
+          "options": {
+            "es": [
+              "una MAC",
+              "el broadcast de la red",
+              "una IPv4 privada",
+              "una IPv4 pública enrutable"
+            ],
+            "en": [
+              "a MAC",
+              "the network broadcast",
+              "a private IPv4",
+              "a routable public IPv4"
+            ]
+          },
+          "correct": 2,
+          "explanation": {
+            "es": "10.0.0.0/8 es privada. /24 indica el tamaño de la red, no que sea pública.",
+            "en": "10.0.0.0/8 is private. /24 is the network size, not a sign that it is public."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "En 192.168.1.10/24, ¿cuál es el broadcast?",
+            "en": "In 192.168.1.10/24, which is the broadcast?"
+          },
+          "options": {
+            "es": [
+              "192.168.1.0",
+              "192.168.1.1",
+              "10.0.0.255",
+              "192.168.1.255"
+            ],
+            "en": [
+              "192.168.1.0",
+              "192.168.1.1",
+              "10.0.0.255",
+              "192.168.1.255"
+            ]
+          },
+          "correct": 3,
+          "explanation": {
+            "es": "192.168.1.0 es la red. 192.168.1.255 es el broadcast. Ninguna de las dos se asigna a un host.",
+            "en": "192.168.1.0 is the network. 192.168.1.255 is the broadcast. Neither is assigned to a host."
+          }
+        }
+      ]
+    },
+    "mac-and-link": {
+      "gaps": {
+        "es": "ARP pregunta solo en tu red local.\nSi el destino está en otra red, tu equipo resuelve la MAC del gateway, no la del servidor final.\nLa respuesta queda en ip neigh y después caduca.\nIPv6 no usa ARP: usa NDP, y se ve con ip -6 neigh.",
+        "en": "ARP asks only on your local network.\nIf the destination is on another network, your machine resolves the gateway's MAC, not the final server's.\nThe answer stays in ip neigh and then expires.\nIPv6 does not use ARP: it uses NDP, and you see it with ip -6 neigh."
+      },
+      "diagram": {
+        "type": "flowchart",
+        "title": {
+          "es": "Entregar un paquete en tu LAN",
+          "en": "Deliver a packet on your LAN"
+        },
+        "nodes": [
+          {
+            "icon": "🎯",
+            "label": {
+              "es": "IP destino",
+              "en": "Destination IP"
+            },
+            "description": {
+              "es": "Si es otra red, el siguiente salto es el gateway",
+              "en": "If it is another network, the next hop is the gateway"
+            }
+          },
+          {
+            "icon": "❓",
+            "label": {
+              "es": "ARP",
+              "en": "ARP"
+            },
+            "description": {
+              "es": "Pregunta quién tiene esa IP local",
+              "en": "It asks who has that local IP"
+            }
+          },
+          {
+            "icon": "📇",
+            "label": {
+              "es": "Vecino",
+              "en": "Neighbor"
+            },
+            "description": {
+              "es": "ip neigh guarda la IP junto a la MAC",
+              "en": "ip neigh stores the IP next to the MAC"
+            }
+          },
+          {
+            "icon": "🔀",
+            "label": {
+              "es": "Switch",
+              "en": "Switch"
+            },
+            "description": {
+              "es": "Reenvía la trama al puerto de esa MAC",
+              "en": "It forwards the frame to that MAC's port"
+            }
+          }
+        ]
+      },
+      "terminal": [
+        {
+          "command": "ip link show eth0",
+          "output": "2: eth0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc fq_codel state UP mode DEFAULT group default qlen 1000\n    link/ether 02:11:22:33:44:55 brd ff:ff:ff:ff:ff:ff",
+          "explanation": {
+            "es": "link/ether es la MAC de 48 bits. UP,LOWER_UP significa que la interfaz y el cable o el Wi-Fi están activos.",
+            "en": "link/ether is the 48-bit MAC. UP,LOWER_UP means the interface and the cable or Wi-Fi are up."
+          }
+        },
+        {
+          "command": "ip neigh",
+          "output": "192.168.1.1 dev eth0 lladdr aa:bb:cc:dd:ee:ff REACHABLE",
+          "explanation": {
+            "es": "192.168.1.1 es la IP del vecino. lladdr es su MAC. REACHABLE significa que la entrada todavía vale.",
+            "en": "192.168.1.1 is the neighbor's IP. lladdr is its MAC. REACHABLE means the entry is still valid."
+          }
+        }
+      ],
+      "practice": {
+        "title": {
+          "es": "Relaciona tu MAC con la del gateway",
+          "en": "Match your MAC with the gateway's"
+        },
+        "goal": {
+          "es": "Ver la MAC de tu interfaz y, si hay ruta, la del vecino que responde.",
+          "en": "See your interface MAC and, if there is a route, the MAC of the neighbor that answers."
+        },
+        "steps": [
+          {
+            "instruction": {
+              "es": "Mira la MAC de tus interfaces",
+              "en": "See the MAC of your interfaces"
+            },
+            "command": "ip link show",
+            "expected": {
+              "es": "Una línea link/ether con seis pares hexadecimales en la interfaz que no es lo.",
+              "en": "A link/ether line with six hex pairs on the interface that is not lo."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Anota el gateway",
+              "en": "Note the gateway"
+            },
+            "command": "ip -4 route show default",
+            "expected": {
+              "es": "default via una IP. Si no hay línea, esta máquina no tiene gateway.",
+              "en": "default via an IP. If there is no line, this machine has no gateway."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Habla una vez con ese gateway",
+              "en": "Talk to that gateway once"
+            },
+            "command": "ping -c 1 -W 2 \"$(ip -4 route show default | awk '{print $3; exit}')\"",
+            "expected": {
+              "es": "Una respuesta, o un error si no había ruta. -W 2 corta la espera en Linux.",
+              "en": "One reply, or an error if there was no route. -W 2 cuts the wait on Linux."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Lee la tabla de vecinos",
+              "en": "Read the neighbor table"
+            },
+            "command": "ip neigh",
+            "expected": {
+              "es": "La IP del gateway con lladdr y una MAC. Si sigue vacía, nadie de la LAN contestó.",
+              "en": "The gateway IP with lladdr and a MAC. If it is still empty, nobody on the LAN answered."
+            }
+          }
+        ]
+      },
+      "quiz": [
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "ip link muestra link/ether 02:11:22:33:44:55. Eso es…",
+            "en": "ip link shows link/ether 02:11:22:33:44:55. That is…"
+          },
+          "options": {
+            "es": [
+              "la MAC de la interfaz",
+              "la máscara /24",
+              "el puerto TCP",
+              "el uid"
+            ],
+            "en": [
+              "the interface MAC",
+              "the /24 mask",
+              "the TCP port",
+              "the uid"
+            ]
+          },
+          "correct": 0,
+          "explanation": {
+            "es": "link/ether es la dirección de capa de enlace, 48 bits escritos en hex.",
+            "en": "link/ether is the link-layer address, 48 bits written in hex."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "Vas a 8.8.8.8. ¿La MAC que resuelve ARP en tu LAN es la de…?",
+            "en": "You are going to 8.8.8.8. The MAC that ARP resolves on your LAN belongs to…?"
+          },
+          "options": {
+            "es": [
+              "8.8.8.8",
+              "tu gateway",
+              "el servidor DNS raíz",
+              "el proceso de SSH"
+            ],
+            "en": [
+              "8.8.8.8",
+              "your gateway",
+              "the root DNS server",
+              "the SSH process"
+            ]
+          },
+          "correct": 1,
+          "explanation": {
+            "es": "8.8.8.8 no está en tu cable. ARP pregunta por la MAC del siguiente salto.",
+            "en": "8.8.8.8 is not on your wire. ARP asks for the next hop's MAC."
+          }
+        },
+        {
+          "type": "TRUE_FALSE",
+          "question": {
+            "es": "Un hub aprende direcciones MAC y envía la trama solo al puerto correcto.",
+            "en": "A hub learns MAC addresses and sends the frame only to the right port."
+          },
+          "correct": false,
+          "explanation": {
+            "es": "Eso lo hace el switch. El hub repetía la trama por todos los puertos.",
+            "en": "That is what a switch does. A hub repeated the frame out every port."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "¿Qué significa lladdr en esta salida de ip neigh?",
+            "en": "What does lladdr mean in this ip neigh output?"
+          },
+          "options": {
+            "es": [
+              "la IP pública",
+              "el TTL",
+              "la MAC de ese vecino",
+              "el puerto 443"
+            ],
+            "en": [
+              "the public IP",
+              "the TTL",
+              "that neighbor's MAC",
+              "port 443"
+            ]
+          },
+          "correct": 2,
+          "explanation": {
+            "es": "lladdr es link-layer address: la MAC que ARP guardó para esa IP.",
+            "en": "lladdr is the link-layer address: the MAC that ARP stored for that IP."
+          }
+        }
+      ]
+    },
+    "tcp-and-udp": {
+      "gaps": {
+        "es": "El handshake es SYN, después SYN-ACK y después ACK. Recién ahí hay conexión.\nPara escuchar en un puerto menor a 1024, Linux pide root o la capability CAP_NET_BIND_SERVICE.\nHTTP/1 y HTTP/2 viajan sobre TCP.\nHTTP/3, llamado QUIC, viaja sobre UDP.\nss -tulpn necesita sudo para mostrar el nombre del proceso de otros usuarios.",
+        "en": "The handshake is SYN, then SYN-ACK, then ACK. Only then is there a connection.\nTo listen on a port below 1024, Linux requires root or the CAP_NET_BIND_SERVICE capability.\nHTTP/1 and HTTP/2 travel over TCP.\nHTTP/3, called QUIC, travels over UDP.\nss -tulpn needs sudo to show the process name of other users."
+      },
+      "diagram": {
+        "type": "comparison",
+        "title": {
+          "es": "TCP frente a UDP",
+          "en": "TCP versus UDP"
+        },
+        "nodes": [
+          {
+            "icon": "🤝",
+            "label": {
+              "es": "TCP",
+              "en": "TCP"
+            },
+            "description": {
+              "es": "Conecta, ordena y retransmite",
+              "en": "Connects, orders, and retransmits"
+            }
+          },
+          {
+            "icon": "📨",
+            "label": {
+              "es": "UDP",
+              "en": "UDP"
+            },
+            "description": {
+              "es": "Manda el datagrama y no espera acuse",
+              "en": "Sends the datagram and does not wait for an ack"
+            }
+          },
+          {
+            "icon": "🔢",
+            "label": {
+              "es": "Puerto",
+              "en": "Port"
+            },
+            "description": {
+              "es": "Los dos lo usan para elegir el programa",
+              "en": "Both use it to pick the program"
+            }
+          },
+          {
+            "icon": "👂",
+            "label": {
+              "es": "ss",
+              "en": "ss"
+            },
+            "description": {
+              "es": "Muestra quién escucha en cada uno",
+              "en": "Shows who is listening on each"
+            }
+          }
+        ]
+      },
+      "terminal": [
+        {
+          "command": "ss -lnt",
+          "output": "State  Recv-Q Send-Q Local Address:Port Peer Address:PortProcess\nLISTEN 0      128          0.0.0.0:22        0.0.0.0:*\nLISTEN 0      128        127.0.0.1:631       0.0.0.0:*",
+          "explanation": {
+            "es": "LISTEN es TCP en escucha. :22 en 0.0.0.0 acepta conexiones de cualquier interfaz. 127.0.0.1:631 solo desde esta máquina.",
+            "en": "LISTEN is TCP waiting for connections. :22 on 0.0.0.0 accepts connections on every interface. 127.0.0.1:631 only from this machine."
+          }
+        },
+        {
+          "command": "ss -lun",
+          "output": "State  Recv-Q Send-Q Local Address:Port Peer Address:PortProcess\nUNCONN 0      0          0.0.0.0:68        0.0.0.0:*",
+          "explanation": {
+            "es": "UNCONN es UDP: no hay conexión. El 68 es el puerto del cliente DHCP. No verás LISTEN en UDP.",
+            "en": "UNCONN is UDP: there is no connection. 68 is the DHCP client port. You will not see LISTEN on UDP."
+          }
+        }
+      ],
+      "practice": {
+        "title": {
+          "es": "Abre un puerto local y ciérralo",
+          "en": "Open a local port and close it"
+        },
+        "goal": {
+          "es": "Ver un TCP en escucha en 127.0.0.1, pedir un código HTTP y terminar ese proceso.",
+          "en": "See a TCP listener on 127.0.0.1, request an HTTP code, and stop that process."
+        },
+        "steps": [
+          {
+            "instruction": {
+              "es": "Crea la carpeta de práctica",
+              "en": "Create the practice folder"
+            },
+            "command": "mkdir -p ~/practica",
+            "expected": {
+              "es": "Sin error.",
+              "en": "No error."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Sirve esa carpeta solo en localhost",
+              "en": "Serve that folder only on localhost"
+            },
+            "command": "python3 -m http.server 8765 --bind 127.0.0.1 --directory ~/practica > ~/practica/http.log 2>&1 & echo $! > ~/practica/http.pid",
+            "expected": {
+              "es": "Un pid en pantalla. El servidor no sale a la red.",
+              "en": "A pid on screen. The server does not leave the machine."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Confirma el socket TCP",
+              "en": "Confirm the TCP socket"
+            },
+            "command": "ss -lnt 'sport = :8765'",
+            "expected": {
+              "es": "Una línea LISTEN en 127.0.0.1:8765. Si no aparece, lee ~/practica/http.log.",
+              "en": "A LISTEN line on 127.0.0.1:8765. If it is missing, read ~/practica/http.log."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Pide el código HTTP",
+              "en": "Request the HTTP code"
+            },
+            "command": "curl -s -o /dev/null -w '%{http_code}\\n' http://127.0.0.1:8765/",
+            "expected": {
+              "es": "200. Es el listado de la carpeta.",
+              "en": "200. It is the folder listing."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Cierra el servidor y comprueba el puerto",
+              "en": "Stop the server and check the port"
+            },
+            "command": "kill \"$(cat ~/practica/http.pid)\" && ss -lnt 'sport = :8765'",
+            "expected": {
+              "es": "ss ya no muestra :8765. Queda solo el encabezado.",
+              "en": "ss no longer shows :8765. Only the header remains."
+            }
+          }
+        ]
+      },
+      "quiz": [
+        {
+          "type": "TRUE_FALSE",
+          "question": {
+            "es": "En Linux, escuchar en el puerto 80 exige privilegios.",
+            "en": "On Linux, listening on port 80 requires privileges."
+          },
+          "correct": true,
+          "explanation": {
+            "es": "Los puertos menores a 1024 piden root o CAP_NET_BIND_SERVICE.",
+            "en": "Ports below 1024 require root or CAP_NET_BIND_SERVICE."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "¿Cuál es el orden del handshake TCP?",
+            "en": "What is the TCP handshake order?"
+          },
+          "options": {
+            "es": [
+              "SYN, SYN-ACK, ACK",
+              "ACK, SYN, FIN",
+              "SYN, FIN, RST",
+              "Discover, Offer, Request, Ack"
+            ],
+            "en": [
+              "SYN, SYN-ACK, ACK",
+              "ACK, SYN, FIN",
+              "SYN, FIN, RST",
+              "Discover, Offer, Request, Ack"
+            ]
+          },
+          "correct": 0,
+          "explanation": {
+            "es": "Tres pasos y recién ahí hay conexión. DORA es DHCP, no TCP.",
+            "en": "Three steps, and only then is there a connection. DORA is DHCP, not TCP."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "¿Qué comando lista sockets TCP en escucha, con números?",
+            "en": "Which command lists listening TCP sockets, with numbers?"
+          },
+          "options": {
+            "es": [
+              "ping -c 1",
+              "ss -lnt",
+              "chmod 644",
+              "dig +short"
+            ],
+            "en": [
+              "ping -c 1",
+              "ss -lnt",
+              "chmod 644",
+              "dig +short"
+            ]
+          },
+          "correct": 1,
+          "explanation": {
+            "es": "-l es escuchar, -n no resuelve nombres y -t es TCP.",
+            "en": "-l is listening, -n skips name lookup, and -t is TCP."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "¿Qué significa esta salida: LISTEN 0.0.0.0:22?",
+            "en": "What does this output mean: LISTEN 0.0.0.0:22?"
+          },
+          "options": {
+            "es": [
+              "UDP cerrado",
+              "el pid 22",
+              "TCP en escucha en el puerto 22, en todas las interfaces",
+              "una MAC de 22 bits"
+            ],
+            "en": [
+              "UDP closed",
+              "pid 22",
+              "TCP listening on port 22, on every interface",
+              "a 22-bit MAC"
+            ]
+          },
+          "correct": 2,
+          "explanation": {
+            "es": "LISTEN es TCP. 0.0.0.0 es todas las IPv4. 22 es el puerto.",
+            "en": "LISTEN is TCP. 0.0.0.0 is every IPv4. 22 is the port."
+          }
+        }
+      ]
+    },
+    "dns": {
+      "fixes": {
+        "concept": {
+          "es": "nsswitch fija el orden. En Ubuntu, /etc/hosts se consulta antes que el DNS. Si el nombre no está, se usan los servidores de /etc/resolv.conf. Ahí casi siempre aparece 127.0.0.53: es el resolver local de systemd-resolved, no el DNS de tu red. resolvectl status muestra los servidores de verdad. Un registro A es IPv4, AAAA es IPv6, CNAME es un alias y MX apunta al correo. dig habla DNS y no abre /etc/hosts. getent hosts sí sigue nsswitch. El resolver local sí lee /etc/hosts, así que un dig contra 127.0.0.53 puede devolver esa IP. dig @1.1.1.1 muestra la respuesta pública.",
+          "en": "nsswitch sets the order. On Ubuntu, /etc/hosts is checked before DNS. If the name is not there, the servers in /etc/resolv.conf are used. That file almost always shows 127.0.0.53: it is the local systemd-resolved resolver, not your network's DNS. resolvectl status shows the real servers. An A record is IPv4, AAAA is IPv6, CNAME is an alias, and MX points at mail. dig speaks DNS and does not open /etc/hosts. getent hosts does follow nsswitch. The local resolver does read /etc/hosts, so dig against 127.0.0.53 can return that IP. dig @1.1.1.1 shows the public answer."
+        }
+      },
+      "gaps": {
+        "es": "El registro NS dice qué servidores son autoritativos de la zona.\nTXT guarda texto, como el SPF del correo.\nUn nombre con CNAME no lleva otro registro al mismo tiempo: no juntes A y CNAME.\nEl número antes de IN es el TTL en segundos. Si cambias la IP y siguen viendo la anterior, ese plazo no venció.",
+        "en": "The NS record says which servers are authoritative for the zone.\nTXT stores text, such as the mail SPF.\nA name with a CNAME carries no other record at the same time: do not combine A and CNAME.\nThe number before IN is the TTL in seconds. If you change the IP and people still see the old one, that period has not expired."
+      },
+      "diagram": {
+        "type": "flowchart",
+        "title": {
+          "es": "Resolver un nombre",
+          "en": "Resolve a name"
+        },
+        "nodes": [
+          {
+            "icon": "📄",
+            "label": {
+              "es": "/etc/hosts",
+              "en": "/etc/hosts"
+            },
+            "description": {
+              "es": "Si el nombre está, esa IP gana",
+              "en": "If the name is there, that IP wins"
+            }
+          },
+          {
+            "icon": "📡",
+            "label": {
+              "es": "resolv.conf",
+              "en": "resolv.conf"
+            },
+            "description": {
+              "es": "Si no está, se pregunta al DNS de esa lista",
+              "en": "If it is missing, the DNS in that list is asked"
+            }
+          },
+          {
+            "icon": "🔁",
+            "label": {
+              "es": "127.0.0.53",
+              "en": "127.0.0.53"
+            },
+            "description": {
+              "es": "En Ubuntu suele ser el resolver local",
+              "en": "On Ubuntu it is usually the local resolver"
+            }
+          },
+          {
+            "icon": "☁️",
+            "label": {
+              "es": "Upstream",
+              "en": "Upstream"
+            },
+            "description": {
+              "es": "resolvectl muestra el servidor de verdad",
+              "en": "resolvectl shows the real server"
+            }
+          },
+          {
+            "icon": "🏷️",
+            "label": {
+              "es": "Respuesta",
+              "en": "Answer"
+            },
+            "description": {
+              "es": "A es IPv4 y AAAA es IPv6",
+              "en": "A is IPv4 and AAAA is IPv6"
+            }
+          }
+        ]
+      },
+      "terminal": [
+        {
+          "command": "dig example.com A +noall +answer",
+          "output": "example.com.            297     IN      A       172.66.147.243\nexample.com.            297     IN      A       104.20.23.154",
+          "explanation": {
+            "es": "297 es el TTL en segundos. IN A es una IPv4. Las direcciones de example.com cambian; la columna A es lo que importa.",
+            "en": "297 is the TTL in seconds. IN A is an IPv4. example.com's addresses change; the A column is what matters."
+          }
+        },
+        {
+          "command": "cat /etc/resolv.conf",
+          "output": "nameserver 127.0.0.53\noptions edns0 trust-ad",
+          "explanation": {
+            "es": "127.0.0.53 es el resolver de tu propio equipo. No es el DNS del proveedor. Si ves otra IP, esa sí es un servidor externo.",
+            "en": "127.0.0.53 is your own machine's resolver. It is not the provider's DNS. If you see another IP, that one is an external server."
+          }
+        },
+        {
+          "command": "resolvectl status",
+          "output": "Global\nresolv.conf mode: stub\n\nLink 2 (eth0)\n    Current DNS Server: 192.168.1.1\n         DNS Servers: 192.168.1.1",
+          "explanation": {
+            "es": "Current DNS Server es el DNS de la red. mode: stub explica el 127.0.0.53 de resolv.conf.",
+            "en": "Current DNS Server is the network DNS. mode: stub explains the 127.0.0.53 in resolv.conf."
+          }
+        }
+      ],
+      "practice": {
+        "title": {
+          "es": "Resuelve example.com de tres maneras",
+          "en": "Resolve example.com three ways"
+        },
+        "goal": {
+          "es": "Ver la IP, el TTL, qué hace getent y qué nameserver hay en resolv.conf.",
+          "en": "See the IP, the TTL, what getent does, and which nameserver is in resolv.conf."
+        },
+        "steps": [
+          {
+            "instruction": {
+              "es": "Pide solo las IP",
+              "en": "Ask only for the IPs"
+            },
+            "command": "dig example.com A +short",
+            "expected": {
+              "es": "Una o más IPv4. El orden puede variar.",
+              "en": "One or more IPv4 addresses. The order can vary."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Mira el TTL",
+              "en": "See the TTL"
+            },
+            "command": "dig example.com A +noall +answer",
+            "expected": {
+              "es": "Un número, luego IN A, luego la IP. Ese número son segundos.",
+              "en": "A number, then IN A, then the IP. That number is seconds."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Resuelve como lo hace el sistema",
+              "en": "Resolve the way the system does"
+            },
+            "command": "getent hosts example.com",
+            "expected": {
+              "es": "IP y el nombre. getent sí consulta /etc/hosts antes que el DNS.",
+              "en": "IP and the name. getent does check /etc/hosts before DNS."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Mira a quién pregunta tu equipo",
+              "en": "See who your machine asks"
+            },
+            "command": "cat /etc/resolv.conf",
+            "expected": {
+              "es": "Una línea nameserver. 127.0.0.53 es el resolver local de Ubuntu.",
+              "en": "A nameserver line. 127.0.0.53 is Ubuntu's local resolver."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Pregunta directo a un DNS público",
+              "en": "Ask a public DNS directly"
+            },
+            "command": "dig @1.1.1.1 example.com A +short",
+            "expected": {
+              "es": "Una o más IP. Esta consulta no usa el resolver local. Si no hay ruta, dig avisa timeout.",
+              "en": "One or more IPs. This query does not use the local resolver. If there is no route, dig reports a timeout."
+            }
+          }
+        ]
+      },
+      "quiz": [
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "¿Qué comando sigue nsswitch y por eso ve /etc/hosts?",
+            "en": "Which command follows nsswitch and therefore sees /etc/hosts?"
+          },
+          "options": {
+            "es": [
+              "getent hosts example.com",
+              "dig @1.1.1.1 example.com",
+              "ss -lnt",
+              "ip link"
+            ],
+            "en": [
+              "getent hosts example.com",
+              "dig @1.1.1.1 example.com",
+              "ss -lnt",
+              "ip link"
+            ]
+          },
+          "correct": 0,
+          "explanation": {
+            "es": "getent usa la libc. dig @1.1.1.1 habla DNS directo con ese servidor.",
+            "en": "getent uses libc. dig @1.1.1.1 speaks DNS directly to that server."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "¿Qué significa el 297 en esta salida: 297 IN A 172.66.147.243?",
+            "en": "What does 297 mean in this output: 297 IN A 172.66.147.243?"
+          },
+          "options": {
+            "es": [
+              "el puerto DNS",
+              "la MAC",
+              "el TTL en segundos",
+              "el uid"
+            ],
+            "en": [
+              "the DNS port",
+              "the MAC",
+              "the TTL in seconds",
+              "the uid"
+            ]
+          },
+          "correct": 2,
+          "explanation": {
+            "es": "El TTL es cuántos segundos se puede cachear esa respuesta. A marca que la IP es IPv4.",
+            "en": "The TTL is how many seconds that answer may be cached. A marks the IP as IPv4."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "Un nombre que ya es CNAME no debería tener además…",
+            "en": "A name that is already a CNAME should not also have…"
+          },
+          "options": {
+            "es": [
+              "un TTL",
+              "un punto al final del nombre",
+              "un NS en otra zona",
+              "un registro A en el mismo nombre"
+            ],
+            "en": [
+              "a TTL",
+              "a dot at the end of the name",
+              "an NS in another zone",
+              "an A record on the same name"
+            ]
+          },
+          "correct": 3,
+          "explanation": {
+            "es": "El CNAME ocupa el nombre. Otro dato, como un A, va en el destino del alias.",
+            "en": "The CNAME occupies the name. Other data, such as an A, goes on the alias target."
+          }
+        },
+        {
+          "type": "TRUE_FALSE",
+          "question": {
+            "es": "La IP 127.0.0.53 en resolv.conf es el DNS de tu proveedor.",
+            "en": "The IP 127.0.0.53 in resolv.conf is your provider's DNS."
+          },
+          "correct": false,
+          "explanation": {
+            "es": "Es el resolver local de systemd-resolved. El DNS de la red sale en resolvectl status.",
+            "en": "It is systemd-resolved's local resolver. The network DNS shows up in resolvectl status."
+          }
+        }
+      ]
+    },
+    "dhcp": {
+      "fixes": {
+        "commands": {
+          "es": "ip -4 addr\nip route show default",
+          "en": "ip -4 addr\nip route show default"
+        }
+      },
+      "gaps": {
+        "es": "La renovación normal ocurre cerca de la mitad de la concesión: el cliente manda Request al mismo servidor y no empieza de nuevo por Discover.\nUna dirección 169.254.x.x es de enlace local: el DHCP no contestó.\nEn el escritorio Ubuntu la concesión la pide NetworkManager y se ve con nmcli.\nEn un servidor suele pedirla systemd-networkd. networkctl en el escritorio a menudo dice unmanaged.",
+        "en": "The normal renewal happens near the middle of the lease: the client sends Request to the same server and does not start over with Discover.\nAn address 169.254.x.x is link-local: DHCP did not answer.\nOn Ubuntu desktop, NetworkManager requests the lease and you see it with nmcli.\nOn a server, systemd-networkd usually requests it. networkctl on the desktop often says unmanaged."
+      },
+      "diagram": {
+        "type": "flowchart",
+        "title": {
+          "es": "La concesión DORA",
+          "en": "The DORA lease"
+        },
+        "nodes": [
+          {
+            "icon": "📢",
+            "label": {
+              "es": "Discover",
+              "en": "Discover"
+            },
+            "description": {
+              "es": "El cliente busca un servidor",
+              "en": "The client looks for a server"
+            }
+          },
+          {
+            "icon": "🎁",
+            "label": {
+              "es": "Offer",
+              "en": "Offer"
+            },
+            "description": {
+              "es": "El servidor ofrece una IP",
+              "en": "The server offers an IP"
+            }
+          },
+          {
+            "icon": "✋",
+            "label": {
+              "es": "Request",
+              "en": "Request"
+            },
+            "description": {
+              "es": "El cliente pide esa oferta",
+              "en": "The client asks for that offer"
+            }
+          },
+          {
+            "icon": "✅",
+            "label": {
+              "es": "Ack",
+              "en": "Ack"
+            },
+            "description": {
+              "es": "El servidor confirma máscara, gateway y DNS",
+              "en": "The server confirms mask, gateway, and DNS"
+            }
+          }
+        ]
+      },
+      "terminal": [
+        {
+          "command": "ip -4 addr show eth0",
+          "output": "inet 192.168.1.20/24 brd 192.168.1.255 scope global dynamic noprefixroute eth0",
+          "explanation": {
+            "es": "La palabra dynamic significa que la IP vino de DHCP. Si no está, la dirección se configuró a mano.",
+            "en": "The word dynamic means the IP came from DHCP. If it is missing, the address was configured by hand."
+          }
+        },
+        {
+          "command": "ip route show default",
+          "output": "default via 192.168.1.1 dev eth0 proto dhcp src 192.168.1.20 metric 100",
+          "explanation": {
+            "es": "proto dhcp dice que la ruta default también llegó con la concesión, junto con el gateway.",
+            "en": "proto dhcp says the default route also arrived with the lease, together with the gateway."
+          }
+        },
+        {
+          "command": "ip -4 addr show eth0",
+          "output": "inet 169.254.20.4/16 brd 169.254.255.255 scope link eth0",
+          "explanation": {
+            "es": "169.254/16 es enlace local. Casi siempre el DHCP no respondió. scope link no sale a Internet.",
+            "en": "169.254/16 is link-local. Almost always DHCP did not answer. scope link does not go out to the Internet."
+          }
+        }
+      ],
+      "practice": {
+        "title": {
+          "es": "Decide si tu IP parece una concesión",
+          "en": "Decide whether your IP looks like a lease"
+        },
+        "goal": {
+          "es": "Buscar la palabra dynamic, el proto dhcp y reconocer el rango 169.254.",
+          "en": "Look for the word dynamic and proto dhcp, and recognize the 169.254 range."
+        },
+        "steps": [
+          {
+            "instruction": {
+              "es": "Mira las IPv4",
+              "en": "See the IPv4 addresses"
+            },
+            "command": "ip -4 addr",
+            "expected": {
+              "es": "Tu interfaz global. Si dice dynamic, la entregó DHCP.",
+              "en": "Your global interface. If it says dynamic, DHCP handed it out."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Mira de dónde salió la ruta default",
+              "en": "See where the default route came from"
+            },
+            "command": "ip route show default",
+            "expected": {
+              "es": "proto dhcp si la concesión trajo el gateway. proto static si la escribió alguien a mano.",
+              "en": "proto dhcp if the lease brought the gateway. proto static if someone wrote it by hand."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Comprueba el rango de fallo de DHCP",
+              "en": "Check the DHCP-failure range"
+            },
+            "command": "python3 -c 'import ipaddress; print(ipaddress.ip_address(\"169.254.20.4\") in ipaddress.ip_network(\"169.254.0.0/16\"))'",
+            "expected": {
+              "es": "True. Si tu ip addr mostrara 169.254, el DHCP no contestó.",
+              "en": "True. If your ip addr showed 169.254, DHCP did not answer."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Vuelve a leer solo las direcciones globales",
+              "en": "Read only the global addresses again"
+            },
+            "command": "ip -4 addr show scope global",
+            "expected": {
+              "es": "No aparece 127.0.0.1. Queda la IP de tu LAN, con o sin la palabra dynamic.",
+              "en": "127.0.0.1 does not appear. Your LAN IP remains, with or without the word dynamic."
+            }
+          }
+        ]
+      },
+      "quiz": [
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "A la mitad de la concesión el cliente normalmente…",
+            "en": "Halfway through the lease the client normally…"
+          },
+          "options": {
+            "es": [
+              "manda Request al mismo servidor para renovar",
+              "borra la MAC",
+              "empieza otra vez por Ack",
+              "escribe /etc/shadow"
+            ],
+            "en": [
+              "sends Request to the same server to renew",
+              "deletes the MAC",
+              "starts over with Ack",
+              "writes /etc/shadow"
+            ]
+          },
+          "correct": 0,
+          "explanation": {
+            "es": "Esa renovación no repite Discover. Si nadie contesta, más tarde sí rehace DORA.",
+            "en": "That renewal does not repeat Discover. If nobody answers, later it does run DORA again."
+          }
+        },
+        {
+          "type": "TRUE_FALSE",
+          "question": {
+            "es": "Una IP estática también pasa por Discover y Offer.",
+            "en": "A static IP also goes through Discover and Offer."
+          },
+          "correct": false,
+          "explanation": {
+            "es": "La estática se escribe a mano y no pide concesión. DORA es solo DHCP.",
+            "en": "A static address is written by hand and does not ask for a lease. DORA is DHCP only."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "¿Qué significa la palabra dynamic en la salida de ip addr?",
+            "en": "What does the word dynamic mean in ip addr output?"
+          },
+          "options": {
+            "es": [
+              "el puerto está en LISTEN",
+              "la MAC cambió",
+              "la IP llegó por DHCP",
+              "el disco está montado"
+            ],
+            "en": [
+              "the port is in LISTEN",
+              "the MAC changed",
+              "the IP arrived by DHCP",
+              "the disk is mounted"
+            ]
+          },
+          "correct": 2,
+          "explanation": {
+            "es": "dynamic marca una dirección aprendida. Sin esa palabra, suele ser estática.",
+            "en": "dynamic marks an address that was learned. Without that word, it is usually static."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "ip addr muestra inet 169.254.20.4/16. Lo más probable es…",
+            "en": "ip addr shows inet 169.254.20.4/16. The most likely case is…"
+          },
+          "options": {
+            "es": [
+              "que la MAC esté rota",
+              "que el DHCP no haya respondido",
+              "que /24 tenga 254 hosts",
+              "que el puerto 22 esté cerrado"
+            ],
+            "en": [
+              "that the MAC is broken",
+              "that DHCP did not answer",
+              "that a /24 has 254 hosts",
+              "that port 22 is closed"
+            ]
+          },
+          "correct": 1,
+          "explanation": {
+            "es": "169.254.0.0/16 es el enlace local que el equipo se pone cuando no hubo concesión.",
+            "en": "169.254.0.0/16 is the link-local address the machine gives itself when there was no lease."
+          }
+        }
+      ]
+    },
+    "nat-and-routing": {
+      "gaps": {
+        "es": "ip route get no envía un paquete: solo consulta la tabla.\nEn casa el router también cambia el puerto de origen. Eso es PAT o masquerade, y por eso muchos equipos comparten una IP pública.\nLa respuesta vuelve a ese puerto y el router la entrega al equipo correcto.\nSi existe una ruta de tu /24, esa gana a la default.",
+        "en": "ip route get does not send a packet: it only consults the table.\nAt home the router also changes the source port. That is PAT or masquerade, and that is why many machines share one public IP.\nThe reply comes back to that port and the router hands it to the right machine.\nIf a route for your /24 exists, it wins over the default."
+      },
+      "diagram": {
+        "type": "flowchart",
+        "title": {
+          "es": "Salir a Internet desde una IP privada",
+          "en": "Leave for the Internet from a private IP"
+        },
+        "nodes": [
+          {
+            "icon": "💻",
+            "label": {
+              "es": "Equipo",
+              "en": "Computer"
+            },
+            "description": {
+              "es": "El paquete sale con una IP privada",
+              "en": "The packet leaves with a private IP"
+            }
+          },
+          {
+            "icon": "🧭",
+            "label": {
+              "es": "Ruta",
+              "en": "Route"
+            },
+            "description": {
+              "es": "La default lo manda al gateway",
+              "en": "The default sends it to the gateway"
+            }
+          },
+          {
+            "icon": "🔄",
+            "label": {
+              "es": "NAT",
+              "en": "NAT"
+            },
+            "description": {
+              "es": "El router cambia la IP y el puerto de origen",
+              "en": "The router changes the source IP and port"
+            }
+          },
+          {
+            "icon": "🌐",
+            "label": {
+              "es": "Internet",
+              "en": "Internet"
+            },
+            "description": {
+              "es": "El destino solo ve la IP pública",
+              "en": "The destination only sees the public IP"
+            }
+          },
+          {
+            "icon": "↩️",
+            "label": {
+              "es": "Vuelta",
+              "en": "Return"
+            },
+            "description": {
+              "es": "El router deshace la traducción",
+              "en": "The router undoes the translation"
+            }
+          }
+        ]
+      },
+      "terminal": [
+        {
+          "command": "ip route show",
+          "output": "default via 192.168.1.1 dev eth0 proto dhcp src 192.168.1.20 metric 100\n192.168.1.0/24 dev eth0 proto kernel scope link src 192.168.1.20",
+          "explanation": {
+            "es": "Hay dos rutas. La /24 es más específica y gana para los vecinos. El resto sale por default via.",
+            "en": "There are two routes. The /24 is more specific and wins for neighbors. Everything else leaves by default via."
+          }
+        },
+        {
+          "command": "ip route get 1.1.1.1",
+          "output": "1.1.1.1 via 192.168.1.1 dev eth0 src 192.168.1.20 uid 1000 \n    cache",
+          "explanation": {
+            "es": "via 192.168.1.1 y dev eth0 dicen el siguiente salto. Este comando no envió el paquete: solo miró la tabla.",
+            "en": "via 192.168.1.1 and dev eth0 name the next hop. This command did not send the packet: it only looked at the table."
+          }
+        },
+        {
+          "command": "ip route get 127.0.0.1",
+          "output": "local 127.0.0.1 dev lo src 127.0.0.1 uid 1000 \n    cache",
+          "explanation": {
+            "es": "local y dev lo: este destino no tiene via. No sale al gateway.",
+            "en": "local and dev lo: this destination has no via. It does not go to the gateway."
+          }
+        }
+      ],
+      "practice": {
+        "title": {
+          "es": "Compara una ruta externa con el loopback",
+          "en": "Compare an external route with loopback"
+        },
+        "goal": {
+          "es": "Ver el gateway y comprobar que ip route get no manda tráfico.",
+          "en": "See the gateway and confirm that ip route get does not send traffic."
+        },
+        "steps": [
+          {
+            "instruction": {
+              "es": "Lista la tabla",
+              "en": "List the table"
+            },
+            "command": "ip route show",
+            "expected": {
+              "es": "Una línea default via y la red de tu interfaz.",
+              "en": "A default via line and your interface's network."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Pregunta por dónde saldría 1.1.1.1",
+              "en": "Ask which way 1.1.1.1 would leave"
+            },
+            "command": "ip route get 1.1.1.1",
+            "expected": {
+              "es": "via con la IP del gateway y dev con tu interfaz. No hay ping.",
+              "en": "via with the gateway IP and dev with your interface. There is no ping."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Pregunta por el loopback",
+              "en": "Ask about loopback"
+            },
+            "command": "ip route get 127.0.0.1",
+            "expected": {
+              "es": "local y dev lo. No aparece via.",
+              "en": "local and dev lo. via does not appear."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Vuelve a mirar solo la default",
+              "en": "Look only at the default again"
+            },
+            "command": "ip route show default",
+            "expected": {
+              "es": "Una sola línea. Esa IP via es el siguiente salto hacia Internet.",
+              "en": "A single line. That via IP is the next hop toward the Internet."
+            }
+          }
+        ]
+      },
+      "quiz": [
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "¿Qué significa esta salida de ip route get: via 192.168.1.1?",
+            "en": "What does this ip route get output mean: via 192.168.1.1?"
+          },
+          "options": {
+            "es": [
+              "el paquete sale hacia ese gateway",
+              "el destino es localhost",
+              "1.1.1.1 está en tu cable",
+              "no hay ruta"
+            ],
+            "en": [
+              "the packet leaves toward that gateway",
+              "the destination is localhost",
+              "1.1.1.1 is on your wire",
+              "there is no route"
+            ]
+          },
+          "correct": 0,
+          "explanation": {
+            "es": "via es el siguiente salto. El comando solo consultó la tabla.",
+            "en": "via is the next hop. The command only consulted the table."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "Hay ruta 192.168.1.0/24 dev eth0 y default via 192.168.1.1. Un paquete a 192.168.1.20…",
+            "en": "There is a route 192.168.1.0/24 dev eth0 and default via 192.168.1.1. A packet to 192.168.1.20…"
+          },
+          "options": {
+            "es": [
+              "usa la default",
+              "se descarta siempre",
+              "usa la ruta /24, más específica",
+              "sale por NAT hacia el DNS raíz"
+            ],
+            "en": [
+              "uses the default",
+              "is always dropped",
+              "uses the /24 route, which is more specific",
+              "leaves by NAT toward the root DNS"
+            ]
+          },
+          "correct": 2,
+          "explanation": {
+            "es": "La ruta más específica gana. 192.168.1.20 cae en el /24, no en la default.",
+            "en": "The more specific route wins. 192.168.1.20 falls in the /24, not in the default."
+          }
+        },
+        {
+          "type": "TRUE_FALSE",
+          "question": {
+            "es": "ip route get envía un paquete de prueba al destino.",
+            "en": "ip route get sends a probe packet to the destination."
+          },
+          "correct": false,
+          "explanation": {
+            "es": "Solo lee la tabla de rutas y muestra via, dev y src.",
+            "en": "It only reads the routing table and shows via, dev, and src."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "Varios equipos de casa salen con la misma IP pública. El router los distingue por…",
+            "en": "Several home machines leave with the same public IP. The router tells them apart by…"
+          },
+          "options": {
+            "es": [
+              "la MAC de 1.1.1.1",
+              "el archivo hosts",
+              "el uid",
+              "el puerto de origen traducido"
+            ],
+            "en": [
+              "1.1.1.1's MAC",
+              "the hosts file",
+              "the uid",
+              "the translated source port"
+            ]
+          },
+          "correct": 3,
+          "explanation": {
+            "es": "Eso es PAT o masquerade: cambia IP y puerto de origen para poder devolver la respuesta.",
+            "en": "That is PAT or masquerade: it changes the source IP and port so it can return the reply."
+          }
+        }
+      ]
+    },
+    "firewalls": {
+      "gaps": {
+        "es": "ufw llega inactive en Ubuntu.\nAl activarlo, niega la entrada y permite la salida.\nAun así el ping responde, porque /etc/ufw/before.rules deja pasar el echo-request.\nEn un router también filtra la cadena FORWARD: las reglas de INPUT no ven el tráfico que el equipo solo reenvía.",
+        "en": "ufw arrives inactive on Ubuntu.\nWhen you enable it, it denies incoming traffic and allows outgoing traffic.\nPing still answers, because /etc/ufw/before.rules lets echo-request through.\nOn a router the FORWARD chain is filtered too: INPUT rules do not see traffic the machine only forwards."
+      },
+      "diagram": {
+        "type": "comparison",
+        "title": {
+          "es": "Dónde puede frenarse una conexión",
+          "en": "Where a connection can be stopped"
+        },
+        "nodes": [
+          {
+            "icon": "🏠",
+            "label": {
+              "es": "Solo localhost",
+              "en": "Localhost only"
+            },
+            "description": {
+              "es": "El servicio escucha en 127.0.0.1",
+              "en": "The service listens on 127.0.0.1"
+            }
+          },
+          {
+            "icon": "🚪",
+            "label": {
+              "es": "ufw",
+              "en": "ufw"
+            },
+            "description": {
+              "es": "Permite o niega el puerto",
+              "en": "It allows or denies the port"
+            }
+          },
+          {
+            "icon": "🌍",
+            "label": {
+              "es": "0.0.0.0",
+              "en": "0.0.0.0"
+            },
+            "description": {
+              "es": "Escucha en todas las interfaces, si la regla deja",
+              "en": "It listens on every interface, if the rule allows"
+            }
+          },
+          {
+            "icon": "➡️",
+            "label": {
+              "es": "Salida",
+              "en": "Outbound"
+            },
+            "description": {
+              "es": "La política de output también cuenta",
+              "en": "The output policy counts too"
+            }
+          }
+        ]
+      },
+      "terminal": [
+        {
+          "command": "sudo ufw status",
+          "output": "Status: inactive",
+          "explanation": {
+            "es": "inactive significa que ufw no está aplicando reglas. No quiere decir que el kernel bloquee toda la entrada.",
+            "en": "inactive means ufw is not applying rules. It does not mean the kernel is blocking all incoming traffic."
+          }
+        },
+        {
+          "command": "ss -lnt",
+          "output": "State  Recv-Q Send-Q Local Address:Port Peer Address:PortProcess\nLISTEN 0      128          0.0.0.0:22        0.0.0.0:*\nLISTEN 0      128        127.0.0.1:631       0.0.0.0:*",
+          "explanation": {
+            "es": "0.0.0.0:22 es alcanzable desde la red si el firewall lo permite. 127.0.0.1:631 solo lo ve esta máquina.",
+            "en": "0.0.0.0:22 is reachable from the network if the firewall allows it. 127.0.0.1:631 is visible only to this machine."
+          }
+        },
+        {
+          "command": "sudo ufw status",
+          "output": "Status: active\n\nTo                         Action      From\n--                         ------      ----\n22/tcp                     ALLOW       Anywhere\n80/tcp                     ALLOW       Anywhere",
+          "explanation": {
+            "es": "Así se ve un servidor ya configurado. ALLOW 22/tcp es la regla que evita quedarte fuera por SSH. Este ejemplo no enciende el firewall.",
+            "en": "This is how an already configured server looks. ALLOW 22/tcp is the rule that keeps you from locking yourself out of SSH. This example does not turn the firewall on."
+          }
+        }
+      ],
+      "practice": {
+        "title": {
+          "es": "Mira puertos y el estado de ufw, sin activarlo",
+          "en": "Look at ports and ufw status, without enabling it"
+        },
+        "goal": {
+          "es": "Distinguir un listener de localhost de uno en 0.0.0.0 y ver si ufw está inactive.",
+          "en": "Tell a localhost listener from one on 0.0.0.0, and see whether ufw is inactive."
+        },
+        "steps": [
+          {
+            "instruction": {
+              "es": "Lista TCP en escucha",
+              "en": "List listening TCP"
+            },
+            "command": "ss -lnt",
+            "expected": {
+              "es": "Líneas LISTEN. Anota cuáles dicen 127.0.0.1 y cuáles 0.0.0.0.",
+              "en": "LISTEN lines. Note which say 127.0.0.1 and which say 0.0.0.0."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Deja solo lo que escucha en localhost",
+              "en": "Keep only what listens on localhost"
+            },
+            "command": "ss -lnt 'src 127.0.0.1'",
+            "expected": {
+              "es": "Puertos que otro equipo de la LAN no puede abrir, aunque ufw esté apagado.",
+              "en": "Ports that another machine on the LAN cannot open, even if ufw is off."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Pregunta el estado, sin cambiar reglas",
+              "en": "Ask for the status, without changing rules"
+            },
+            "command": "sudo ufw status",
+            "expected": {
+              "es": "Status: inactive en un Ubuntu de escritorio. Si ufw no está instalado, el comando no existe.",
+              "en": "Status: inactive on a desktop Ubuntu. If ufw is not installed, the command does not exist."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Vuelve a mirar el puerto 22, si existe",
+              "en": "Look at port 22 again, if it exists"
+            },
+            "command": "ss -lnt 'sport = :22'",
+            "expected": {
+              "es": "Una línea 0.0.0.0:22 o [::]:22 si SSH escucha. Vacío si no tienes el servidor.",
+              "en": "A 0.0.0.0:22 or [::]:22 line if SSH is listening. Empty if you do not have the server."
+            }
+          }
+        ]
+      },
+      "quiz": [
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "sudo ufw status dice Status: inactive. ufw…",
+            "en": "sudo ufw status says Status: inactive. ufw…"
+          },
+          "options": {
+            "es": [
+              "no está aplicando reglas",
+              "ya deniega toda la entrada",
+              "solo permite el puerto 22",
+              "bloquea el ping"
+            ],
+            "en": [
+              "is not applying rules",
+              "already denies all incoming traffic",
+              "only allows port 22",
+              "blocks ping"
+            ]
+          },
+          "correct": 0,
+          "explanation": {
+            "es": "inactive es el estado de fábrica en Ubuntu. Activarlo es otro comando.",
+            "en": "inactive is the factory state on Ubuntu. Enabling it is a different command."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "ss muestra 127.0.0.1:5432 y no 0.0.0.0:5432. Desde otro equipo de la LAN ese puerto…",
+            "en": "ss shows 127.0.0.1:5432 and not 0.0.0.0:5432. From another machine on the LAN that port…"
+          },
+          "options": {
+            "es": [
+              "está abierto a Internet",
+              "no es alcanzable: solo escucha en esta máquina",
+              "es un registro DNS",
+              "exige UDP 53"
+            ],
+            "en": [
+              "is open to the Internet",
+              "is not reachable: it only listens on this machine",
+              "is a DNS record",
+              "requires UDP 53"
+            ]
+          },
+          "correct": 1,
+          "explanation": {
+            "es": "127.0.0.1 no sale de la máquina. El firewall no hace falta para esconder ese puerto.",
+            "en": "127.0.0.1 does not leave the machine. The firewall is not required to hide that port."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "¿Qué comando muestra si ufw está encendido, sin cambiar reglas?",
+            "en": "Which command shows whether ufw is on, without changing rules?"
+          },
+          "options": {
+            "es": [
+              "sudo ufw enable",
+              "sudo ufw default deny incoming",
+              "sudo ufw reset",
+              "sudo ufw status"
+            ],
+            "en": [
+              "sudo ufw enable",
+              "sudo ufw default deny incoming",
+              "sudo ufw reset",
+              "sudo ufw status"
+            ]
+          },
+          "correct": 3,
+          "explanation": {
+            "es": "status solo lee. enable, default y reset cambian la política.",
+            "en": "status only reads. enable, default, and reset change the policy."
+          }
+        },
+        {
+          "type": "TRUE_FALSE",
+          "question": {
+            "es": "ufw status inactive significa que el kernel bloquea toda la entrada.",
+            "en": "ufw status inactive means the kernel blocks all incoming traffic."
+          },
+          "correct": false,
+          "explanation": {
+            "es": "inactive es que ufw no instaló su política. La entrada sigue en la política por defecto, normalmente ACCEPT.",
+            "en": "inactive means ufw did not install its policy. Incoming traffic stays on the default policy, normally ACCEPT."
+          }
+        }
+      ]
+    },
+    "network-tools": {
+      "gaps": {
+        "es": "Un ping sin respuesta no prueba que el equipo esté apagado: muchos firewalls tiran ICMP.\nEn Linux, traceroute manda UDP a puertos altos, desde el 33434.\ntraceroute -I usa ICMP, que es lo que hace tracert en Windows.\nPor eso una prueba puede fallar y la otra no.",
+        "en": "A ping with no reply does not prove the machine is off: many firewalls drop ICMP.\nOn Linux, traceroute sends UDP to high ports, starting at 33434.\ntraceroute -I uses ICMP, which is what tracert does on Windows.\nThat is why one test can fail and the other can succeed."
+      },
+      "diagram": {
+        "type": "flowchart",
+        "title": {
+          "es": "Diagnosticar de abajo hacia arriba",
+          "en": "Diagnose from the bottom up"
+        },
+        "nodes": [
+          {
+            "icon": "🔧",
+            "label": {
+              "es": "ip",
+              "en": "ip"
+            },
+            "description": {
+              "es": "¿Tengo dirección y ruta?",
+              "en": "Do I have an address and a route?"
+            }
+          },
+          {
+            "icon": "📡",
+            "label": {
+              "es": "ping",
+              "en": "ping"
+            },
+            "description": {
+              "es": "¿Responde ICMP?",
+              "en": "Does ICMP answer?"
+            }
+          },
+          {
+            "icon": "🔤",
+            "label": {
+              "es": "dig",
+              "en": "dig"
+            },
+            "description": {
+              "es": "¿El nombre resuelve?",
+              "en": "Does the name resolve?"
+            }
+          },
+          {
+            "icon": "🌐",
+            "label": {
+              "es": "curl",
+              "en": "curl"
+            },
+            "description": {
+              "es": "¿HTTP contesta y con qué código?",
+              "en": "Does HTTP answer, and with what code?"
+            }
+          }
+        ]
+      },
+      "terminal": [
+        {
+          "command": "ping -c 2 127.0.0.1",
+          "output": "PING 127.0.0.1 (127.0.0.1) 56(84) bytes of data.\n64 bytes from 127.0.0.1: icmp_seq=1 ttl=64 time=0.032 ms\n64 bytes from 127.0.0.1: icmp_seq=2 ttl=64 time=0.041 ms\n\n--- 127.0.0.1 ping statistics ---\n2 packets transmitted, 2 received, 0% packet loss, time 1001ms",
+          "explanation": {
+            "es": "0% packet loss y ttl confirman ICMP. No dicen nada de DNS ni de HTTP.",
+            "en": "0% packet loss and ttl confirm ICMP. They say nothing about DNS or HTTP."
+          }
+        },
+        {
+          "command": "curl -sI https://example.com | head -n 4",
+          "output": "HTTP/2 200 \ncontent-type: text/html; charset=utf-8\nserver: cloudflare\nallow: GET, HEAD",
+          "explanation": {
+            "es": "La primera línea es el estado. 200 es éxito. allow lista métodos. -I no baja el cuerpo de la página.",
+            "en": "The first line is the status. 200 is success. allow lists methods. -I does not download the page body."
+          }
+        },
+        {
+          "command": "ss -lnt",
+          "output": "State  Recv-Q Send-Q Local Address:Port Peer Address:PortProcess\nLISTEN 0      128          0.0.0.0:22        0.0.0.0:*",
+          "explanation": {
+            "es": "Esta herramienta responde quién escucha. ping y curl no muestran el puerto local.",
+            "en": "This tool answers who is listening. ping and curl do not show the local port."
+          }
+        }
+      ],
+      "practice": {
+        "title": {
+          "es": "Haz el diagnóstico en orden",
+          "en": "Run the diagnosis in order"
+        },
+        "goal": {
+          "es": "Pasar por IP, ICMP, DNS, HTTP y los puertos en escucha, sin cambiar la red.",
+          "en": "Go through IP, ICMP, DNS, HTTP, and the listening ports, without changing the network."
+        },
+        "steps": [
+          {
+            "instruction": {
+              "es": "Confirma que tienes una IPv4",
+              "en": "Confirm that you have an IPv4"
+            },
+            "command": "ip -4 -br addr",
+            "expected": {
+              "es": "lo con 127.0.0.1 y, si hay red, otra interfaz con una IP.",
+              "en": "lo with 127.0.0.1 and, if there is a network, another interface with an IP."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Prueba ICMP local",
+              "en": "Test local ICMP"
+            },
+            "command": "ping -c 2 127.0.0.1",
+            "expected": {
+              "es": "2 received, 0% packet loss.",
+              "en": "2 received, 0% packet loss."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Resuelve un nombre",
+              "en": "Resolve a name"
+            },
+            "command": "dig +short example.com",
+            "expected": {
+              "es": "Una o más IP. Si dig no está instalado, el fallo es la herramienta, no la red.",
+              "en": "One or more IPs. If dig is not installed, the failure is the tool, not the network."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Pide solo la primera línea HTTP",
+              "en": "Ask only for the first HTTP line"
+            },
+            "command": "curl -sI https://example.com | head -n 1",
+            "expected": {
+              "es": "HTTP/2 200 o HTTP/1.1 200.",
+              "en": "HTTP/2 200 or HTTP/1.1 200."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Mira quién escucha en TCP",
+              "en": "See who is listening on TCP"
+            },
+            "command": "ss -lnt",
+            "expected": {
+              "es": "El encabezado y cero o más líneas LISTEN.",
+              "en": "The header and zero or more LISTEN lines."
+            }
+          }
+        ]
+      },
+      "quiz": [
+        {
+          "type": "TRUE_FALSE",
+          "question": {
+            "es": "Si ping responde, el certificado HTTPS también está bien.",
+            "en": "If ping answers, the HTTPS certificate is fine too."
+          },
+          "correct": false,
+          "explanation": {
+            "es": "ping solo prueba ICMP. El certificado lo ves con curl o con el navegador.",
+            "en": "ping only tests ICMP. You see the certificate with curl or the browser."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "En Linux, traceroute por defecto manda…",
+            "en": "On Linux, traceroute sends by default…"
+          },
+          "options": {
+            "es": [
+              "sondas UDP a puertos altos",
+              "solo ARP",
+              "paquetes DHCP",
+              "TCP al puerto 22 siempre"
+            ],
+            "en": [
+              "UDP probes to high ports",
+              "only ARP",
+              "DHCP packets",
+              "TCP to port 22 always"
+            ]
+          },
+          "correct": 0,
+          "explanation": {
+            "es": "El primer puerto es 33434. traceroute -I cambia a ICMP.",
+            "en": "The first port is 33434. traceroute -I switches to ICMP."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "¿Qué significa esta salida HTTP/2 200 en la primera línea de curl -I?",
+            "en": "What does this output HTTP/2 200 on the first line of curl -I mean?"
+          },
+          "options": {
+            "es": [
+              "redirección",
+              "éxito",
+              "error del cliente",
+              "error del servidor"
+            ],
+            "en": [
+              "a redirect",
+              "success",
+              "a client error",
+              "a server error"
+            ]
+          },
+          "correct": 1,
+          "explanation": {
+            "es": "200 está en la clase 2xx. 3xx redirige, 4xx es del cliente y 5xx del servidor.",
+            "en": "200 is in the 2xx class. 3xx redirects, 4xx is the client, and 5xx is the server."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "ping a 1.1.1.1 pierde todo y curl https://1.1.1.1 responde. Conclusión razonable:",
+            "en": "ping to 1.1.1.1 loses everything and curl https://1.1.1.1 answers. A reasonable conclusion:"
+          },
+          "options": {
+            "es": [
+              "no tienes dirección IP",
+              "el cable está desconectado",
+              "ICMP está filtrado; la red no está toda caída",
+              "el disco no montó"
+            ],
+            "en": [
+              "you have no IP address",
+              "the cable is disconnected",
+              "ICMP is filtered; the whole network is not down",
+              "the disk did not mount"
+            ]
+          },
+          "correct": 2,
+          "explanation": {
+            "es": "Si HTTP a esa IP funciona, el camino existe. El fallo está en el ICMP del ping.",
+            "en": "If HTTP to that IP works, the path exists. The failure is in ping's ICMP."
+          }
+        }
+      ]
+    },
+    "http-and-https": {
+      "gaps": {
+        "es": "HTTP usa el puerto 80 y HTTPS el 443.\n401 significa que faltó autenticarte.\n403 significa que el servidor ya te identificó y igual te niega el recurso.\ncurl -I no sigue redirecciones: el 301 se queda a la vista y la URL nueva está en Location.\nCon -L sí la sigue.",
+        "en": "HTTP uses port 80 and HTTPS uses port 443.\n401 means you still need to authenticate.\n403 means the server already identified you and still denies the resource.\ncurl -I does not follow redirects: the 301 stays on screen and the new URL is in Location.\nWith -L it does follow it."
+      },
+      "diagram": {
+        "type": "flowchart",
+        "title": {
+          "es": "Una petición HTTPS",
+          "en": "An HTTPS request"
+        },
+        "nodes": [
+          {
+            "icon": "🔒",
+            "label": {
+              "es": "TLS",
+              "en": "TLS"
+            },
+            "description": {
+              "es": "Puerto 443 y el certificado del servidor",
+              "en": "Port 443 and the server certificate"
+            }
+          },
+          {
+            "icon": "📨",
+            "label": {
+              "es": "Método",
+              "en": "Method"
+            },
+            "description": {
+              "es": "GET lee, POST envía, PUT reemplaza",
+              "en": "GET reads, POST sends, PUT replaces"
+            }
+          },
+          {
+            "icon": "🔢",
+            "label": {
+              "es": "Código",
+              "en": "Code"
+            },
+            "description": {
+              "es": "2xx, 3xx, 4xx o 5xx",
+              "en": "2xx, 3xx, 4xx, or 5xx"
+            }
+          },
+          {
+            "icon": "👀",
+            "label": {
+              "es": "curl -I",
+              "en": "curl -I"
+            },
+            "description": {
+              "es": "Ves el estado sin bajar el cuerpo",
+              "en": "You see the status without downloading the body"
+            }
+          }
+        ]
+      },
+      "terminal": [
+        {
+          "command": "curl -sI https://example.com | head -n 5",
+          "output": "HTTP/2 200 \ndate: Wed, 16 Dec 2026 18:08:40 GMT\ncontent-type: text/html; charset=utf-8\nserver: cloudflare\nallow: GET, HEAD",
+          "explanation": {
+            "es": "HTTP/2 200 es éxito en el puerto 443. allow dice que este servidor acepta GET y HEAD. La fecha cambia en cada consulta.",
+            "en": "HTTP/2 200 is success on port 443. allow says this server accepts GET and HEAD. The date changes on every query."
+          }
+        },
+        {
+          "command": "curl -sI https://example.com/no-existe-pinguinono | head -n 1",
+          "output": "HTTP/2 404",
+          "explanation": {
+            "es": "404 es 4xx: la ruta no está. El servidor sí contestó. No es un fallo de DNS ni un 500.",
+            "en": "404 is 4xx: the path is not there. The server did answer. It is not a DNS failure or a 500."
+          }
+        },
+        {
+          "command": "curl -sI http://github.com | head -n 4",
+          "output": "HTTP/1.1 301 Moved Permanently\nContent-Length: 0\nLocation: https://github.com/",
+          "explanation": {
+            "es": "301 es redirección. Location trae la URL nueva. Sin -L, curl se queda en esta respuesta y no pide el HTTPS.",
+            "en": "301 is a redirect. Location carries the new URL. Without -L, curl stops at this response and does not request the HTTPS."
+          }
+        }
+      ],
+      "practice": {
+        "title": {
+          "es": "Clasifica tres respuestas HTTP",
+          "en": "Classify three HTTP responses"
+        },
+        "goal": {
+          "es": "Ver un 200, un 404 y un 301 sin descargar las páginas.",
+          "en": "See a 200, a 404, and a 301 without downloading the pages."
+        },
+        "steps": [
+          {
+            "instruction": {
+              "es": "Mira las cabeceras de example.com",
+              "en": "See example.com's headers"
+            },
+            "command": "curl -sI https://example.com | head -n 6",
+            "expected": {
+              "es": "La primera línea es HTTP/2 200. Más abajo aparece allow.",
+              "en": "The first line is HTTP/2 200. allow appears further down."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Quédate solo con el código",
+              "en": "Keep only the code"
+            },
+            "command": "curl -s -o /dev/null -w '%{http_code}\\n' https://example.com",
+            "expected": {
+              "es": "200",
+              "en": "200"
+            }
+          },
+          {
+            "instruction": {
+              "es": "Pide una ruta que no existe",
+              "en": "Request a path that does not exist"
+            },
+            "command": "curl -sI https://example.com/no-existe-pinguinono | head -n 1",
+            "expected": {
+              "es": "HTTP/2 404",
+              "en": "HTTP/2 404"
+            }
+          },
+          {
+            "instruction": {
+              "es": "Mira una redirección y no la sigas",
+              "en": "See a redirect and do not follow it"
+            },
+            "command": "curl -sI http://github.com | head -n 4",
+            "expected": {
+              "es": "HTTP/1.1 301 y una línea Location: https://github.com/",
+              "en": "HTTP/1.1 301 and a line Location: https://github.com/"
+            }
+          }
+        ]
+      },
+      "quiz": [
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "¿En qué puerto escucha HTTPS?",
+            "en": "Which port does HTTPS listen on?"
+          },
+          "options": {
+            "es": [
+              "443",
+              "80",
+              "22",
+              "53"
+            ],
+            "en": [
+              "443",
+              "80",
+              "22",
+              "53"
+            ]
+          },
+          "correct": 0,
+          "explanation": {
+            "es": "80 es HTTP. 22 es SSH. 53 es DNS. 443 es HTTPS.",
+            "en": "80 is HTTP. 22 is SSH. 53 is DNS. 443 is HTTPS."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "¿Qué comando imprime solo el código HTTP?",
+            "en": "Which command prints only the HTTP code?"
+          },
+          "options": {
+            "es": [
+              "ping -c 1 example.com",
+              "curl -s -o /dev/null -w '%{http_code}\\n' https://example.com",
+              "dig example.com",
+              "ss -lnt"
+            ],
+            "en": [
+              "ping -c 1 example.com",
+              "curl -s -o /dev/null -w '%{http_code}\\n' https://example.com",
+              "dig example.com",
+              "ss -lnt"
+            ]
+          },
+          "correct": 1,
+          "explanation": {
+            "es": "-o /dev/null tira el cuerpo y -w imprime el código. ping no habla HTTP.",
+            "en": "-o /dev/null drops the body and -w prints the code. ping does not speak HTTP."
+          }
+        },
+        {
+          "type": "TRUE_FALSE",
+          "question": {
+            "es": "curl -I sigue las redirecciones hasta el 200 final.",
+            "en": "curl -I follows redirects through to the final 200."
+          },
+          "correct": false,
+          "explanation": {
+            "es": "Sin -L, curl muestra el 301 y se detiene. Location dice a dónde iría.",
+            "en": "Without -L, curl shows the 301 and stops. Location says where it would go."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "Te autenticas y el servidor responde 403. Significa…",
+            "en": "You authenticate and the server answers 403. It means…"
+          },
+          "options": {
+            "es": [
+              "la ruta no existe",
+              "el servidor se cayó",
+              "estás identificado, pero no tienes permiso",
+              "el DNS falló"
+            ],
+            "en": [
+              "the path does not exist",
+              "the server crashed",
+              "you are identified, but you do not have permission",
+              "DNS failed"
+            ]
+          },
+          "correct": 2,
+          "explanation": {
+            "es": "401 es falta de autenticación. 403 es rechazo con la identidad ya conocida. 404 es la ruta.",
+            "en": "401 is missing authentication. 403 is a refusal with the identity already known. 404 is the path."
+          }
+        }
+      ]
+    }
+  }
+}
