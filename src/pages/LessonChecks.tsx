@@ -2,6 +2,7 @@ import { useState } from "react";
 import type { Exercise, QuizQuestion } from "@/types";
 import { Button } from "@/components/ui/Button";
 import { CheckCircle2, XCircle } from "lucide-react";
+import { KahootQuiz } from "@/components/lesson/KahootQuiz";
 
 function choices(question: Exercise | QuizQuestion, locale: "es" | "en"): { id: string; label: string }[] {
   if (question.type === "TRUE_FALSE") {
@@ -93,27 +94,18 @@ export function LessonChecks({
   locale: "es" | "en";
   onQuizPassed: (passed: boolean) => void;
 }) {
-  const [results, setResults] = useState<Record<string, boolean>>({});
-
-  const record = (id: string, correct: boolean) => {
-    setResults((current) => {
-      const next = { ...current, [id]: correct };
-      const values = Object.values(next);
-      if (questions.length > 0 && values.length >= questions.length) {
-        const score = values.filter(Boolean).length;
-        onQuizPassed(Math.round((score / questions.length) * 100) >= passingScore);
-      }
-      return next;
-    });
-  };
-
   return (
     <div className="mt-8 space-y-8">
       {exercises.length > 0 && (
         <section>
           <h2 className="mb-3 text-lg font-semibold text-zinc-900 dark:text-white">
-            {locale === "es" ? "Ejercicios" : "Exercises"}
+            {locale === "es" ? "Calentamiento" : "Warm-up"}
           </h2>
+          <p className="mb-3 text-sm text-zinc-500">
+            {locale === "es"
+              ? "Sin tiempo ni puntos: comprueba que entendiste antes del desafío final."
+              : "No timer or points: check you understood before the final challenge."}
+          </p>
           <div className="space-y-4">
             {exercises.map((exercise) => (
               <QuestionCard key={exercise.id} question={exercise} locale={locale} onChecked={() => undefined} />
@@ -123,24 +115,7 @@ export function LessonChecks({
       )}
       {questions.length > 0 && (
         <section>
-          <h2 className="mb-1 text-lg font-semibold text-zinc-900 dark:text-white">
-            {locale === "es" ? "Quiz de la lección" : "Lesson quiz"}
-          </h2>
-          <p className="mb-3 text-sm text-zinc-500">
-            {locale === "es"
-              ? `Necesitas ${passingScore}% para marcar la lección como completada.`
-              : `You need ${passingScore}% to mark the lesson complete.`}
-          </p>
-          <div className="space-y-4">
-            {questions.map((question) => (
-              <QuestionCard
-                key={question.id}
-                question={question}
-                locale={locale}
-                onChecked={(correct) => record(question.id, correct)}
-              />
-            ))}
-          </div>
+          <KahootQuiz questions={questions} passingScore={passingScore} locale={locale} onFinish={onQuizPassed} />
         </section>
       )}
     </div>

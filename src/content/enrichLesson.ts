@@ -1,4 +1,5 @@
-import type { ContentBlock, Exercise, Lab, Lesson, Quiz, QuizQuestion } from "@/types";
+import { extraFor, type ExtraQuestion, type LessonExtra } from "@/content/extras";
+import type { BilingualText, ContentBlock, ContentBlockContent, Exercise, Lab, Lesson, Quiz, QuizQuestion } from "@/types";
 
 interface SupportVideo {
   url: string;
@@ -7,35 +8,40 @@ interface SupportVideo {
 }
 
 const introVideo: Record<number, SupportVideo> = {
-  0: { url: "https://www.youtube.com/watch?v=OAx_6-wdslM", es: "Cómo funciona un computador", en: "How a computer works" },
-  1: { url: "https://www.youtube.com/watch?v=l9YxTXDiiFY", es: "Por qué aprender Linux", en: "Why learn Linux" },
-  2: { url: "https://www.youtube.com/watch?v=LKCVKw9CzFo", es: "Piezas de Linux que vas a usar al administrar", en: "Linux pieces you will use as an admin" },
-  3: { url: "https://www.youtube.com/watch?v=zN8YNNHcaZc", es: "Cómo viaja el tráfico en Internet", en: "How traffic moves on the Internet" },
-  4: { url: "https://www.youtube.com/watch?v=gd7BXuUQ91w", es: "Comandos que usarás en la sesión remota", en: "Commands you will use on the remote session" },
-  5: { url: "https://www.youtube.com/watch?v=8JJ101D3knE", es: "Git en una hora", en: "Git in one hour" },
-  6: { url: "https://www.youtube.com/watch?v=e7BufAVwDiM", es: "Bash de punta a punta", en: "Bash end to end" },
-  7: { url: "https://www.youtube.com/watch?v=pg19Z8LL06w", es: "Docker para quien empieza", en: "Docker for beginners" },
-  8: { url: "https://www.youtube.com/watch?v=q8OleYuqntY", es: "Nginx como proxy, con un proyecto", en: "Nginx as a proxy, with a project" },
-  9: { url: "https://www.youtube.com/watch?v=qw--VYLpxG4", es: "PostgreSQL desde cero", en: "PostgreSQL from scratch" },
-  10: { url: "https://www.youtube.com/watch?v=gLJdrXPn0ns", es: "DevSecOps: el pipeline también se asegura", en: "DevSecOps: the pipeline is secured too" },
-  11: { url: "https://www.youtube.com/watch?v=Ia-UEYYR44s", es: "Arquitectura en AWS, curso largo de apoyo", en: "Architecture on AWS, a long support course" },
-  12: { url: "https://www.youtube.com/watch?v=gLJdrXPn0ns", es: "Un pipeline de CI con GitHub Actions", en: "A CI pipeline with GitHub Actions" },
-  13: { url: "https://www.youtube.com/watch?v=h4Sl21AKiDg", es: "Cómo observa Prometheus un sistema", en: "How Prometheus watches a system" },
-  14: { url: "https://www.youtube.com/watch?v=l5k1ai_GBDE", es: "Terraform en 15 minutos", en: "Terraform in 15 minutes" },
-  15: { url: "https://www.youtube.com/watch?v=X48VuDVv0do", es: "Kubernetes para quien empieza", en: "Kubernetes for beginners" },
-  16: { url: "https://www.youtube.com/watch?v=h4Sl21AKiDg", es: "Métricas: la base de la observabilidad", en: "Metrics: the base of observability" },
+  0: { url: "https://www.youtube.com/watch?v=oYxE3L-6-a8", es: "¿Cómo funciona una computadora?", en: "How does a computer work?" },
+  1: { url: "https://www.youtube.com/watch?v=5NUODlQIEQw", es: "Domina la terminal en Linux (EDteam)", en: "Master the Linux terminal (EDteam, Spanish)" },
+  2: { url: "https://www.youtube.com/watch?v=0OYLjqxJdcU", es: "Usuarios, grupos y permisos en Linux", en: "Users, groups and permissions in Linux (Spanish)" },
+  3: { url: "https://www.youtube.com/watch?v=uunnO9yZCYk", es: "¿Qué son las redes y cómo funciona Internet?", en: "What are networks and how does the Internet work? (Spanish)" },
+  4: { url: "https://www.youtube.com/watch?v=nT9ZgAOCNaA", es: "SSH desde cero: entra a un servidor remoto", en: "SSH from scratch: log into a remote server (Spanish)" },
+  5: { url: "https://www.youtube.com/watch?v=3GymExBkKjE", es: "Curso de Git y GitHub desde cero (MoureDev)", en: "Git and GitHub from scratch (MoureDev, Spanish)" },
+  6: { url: "https://www.youtube.com/watch?v=ABgLEKFhlZE", es: "Curso de Bash y terminal desde cero (MoureDev)", en: "Bash and terminal from scratch (MoureDev, Spanish)" },
+  7: { url: "https://www.youtube.com/watch?v=UZpyvK6UGFo", es: "Introducción a Docker (Pelado Nerd)", en: "Introduction to Docker (Pelado Nerd, Spanish)" },
+  8: { url: "https://www.youtube.com/watch?v=_LQv96MdtCk", es: "Instalar y configurar Nginx (Pelado Nerd)", en: "Install and configure Nginx (Pelado Nerd, Spanish)" },
+  9: { url: "https://www.youtube.com/watch?v=rUZzng_Mr8c", es: "PostgreSQL y pgAdmin desde cero", en: "PostgreSQL and pgAdmin from scratch (Spanish)" },
+  10: { url: "https://www.youtube.com/watch?v=RHH3QSAOWsU", es: "Protege tu servidor con Fail2ban", en: "Protect your server with Fail2ban (Spanish)" },
+  11: { url: "https://www.youtube.com/watch?v=pyaBAxP5zuI", es: "¿Qué es AWS?", en: "What is AWS? (Spanish)" },
+  12: { url: "https://www.youtube.com/watch?v=pNtcTmCiXzw", es: "GitHub Actions: automatiza tu código (MoureDev)", en: "GitHub Actions: automate your code (MoureDev, Spanish)" },
+  13: { url: "https://www.youtube.com/watch?v=SR2YUReObgE", es: "¿Qué es DevOps?", en: "What is DevOps? (Spanish)" },
+  14: { url: "https://www.youtube.com/watch?v=zWkNdeIxux4", es: "Terraform: infraestructura como código", en: "Terraform: infrastructure as code (Spanish)" },
+  15: { url: "https://www.youtube.com/watch?v=DCoBcpOA7W4", es: "Kubernetes de novato a pro (Pelado Nerd)", en: "Kubernetes from beginner to pro (Pelado Nerd, Spanish)" },
+  16: { url: "https://www.youtube.com/watch?v=GTKtb5V5GQU", es: "¿Qué es Prometheus? Métricas y Grafana", en: "What is Prometheus? Metrics and Grafana (Spanish)" },
 };
 
 const secondVideo: Record<number, SupportVideo> = {
-  1: { url: "https://www.youtube.com/watch?v=gd7BXuUQ91w", es: "60 comandos en contexto", en: "60 commands in context" },
-  5: { url: "https://www.youtube.com/watch?v=RGOj5yH7evk", es: "Git y GitHub, curso breve", en: "Git and GitHub, a short course" },
-  7: { url: "https://www.youtube.com/watch?v=bKFMS5C4CG0", es: "Redes de Docker", en: "Docker networking" },
-  14: { url: "https://www.youtube.com/watch?v=SLB_c_ayRMo", es: "Terraform sobre AWS, curso de apoyo", en: "Terraform on AWS, a support course" },
-  15: { url: "https://www.youtube.com/watch?v=3c-iBn73dDE", es: "Docker a fondo, antes de orquestar", en: "Docker in depth, before you orchestrate" },
-  16: { url: "https://www.youtube.com/watch?v=gLJdrXPn0ns", es: "Secretos y seguridad dentro del pipeline", en: "Secrets and security inside the pipeline" },
+  1: { url: "https://www.youtube.com/watch?v=TGhh7b9SBfU", es: "Comandos básicos para moverte por la terminal", en: "Basic commands to move around the terminal (Spanish)" },
+  2: { url: "https://www.youtube.com/watch?v=91ahf7a-R7A", es: "chmod con números en un minuto", en: "chmod with numbers in one minute (Spanish)" },
+  3: { url: "https://www.youtube.com/watch?v=KbHlWaeniHE", es: "Introducción al protocolo TCP/IP", en: "Introduction to TCP/IP (Spanish)" },
+  4: { url: "https://www.youtube.com/watch?v=pipDdfrW_hU", es: "SSH y llaves públicas/privadas", en: "SSH and public/private keys (Spanish)" },
+  7: { url: "https://www.youtube.com/watch?v=CV_Uf3Dq-EU", es: "Docker de novato a pro (Pelado Nerd)", en: "Docker from beginner to pro (Pelado Nerd, Spanish)" },
+  10: { url: "https://www.youtube.com/watch?v=c8nA5-vxuog", es: "Asegura SSH con Fail2ban en 5 minutos", en: "Secure SSH with Fail2ban in 5 minutes (Spanish)" },
+  14: { url: "https://www.youtube.com/watch?v=4ho0Hb0h39g", es: "Terraform: primeros pasos", en: "Terraform: first steps (Spanish)" },
 };
 
-function levelOf(lesson: Lesson): number | null {
+export function supportVideos(): SupportVideo[] {
+  return [...Object.values(introVideo), ...Object.values(secondVideo)];
+}
+
+export function levelOf(lesson: Lesson): number | null {
   const match = /^level-(\d+)$/.exec(lesson.moduleId);
   return match ? Number(match[1]) : null;
 }
@@ -50,64 +56,183 @@ function videoFor(lesson: Lesson): SupportVideo | null {
 
 function firstCommand(lesson: Lesson, locale: "es" | "en"): string {
   const code = lesson.contentBlocks.find((block) => block.type === "CODE");
-  const line = code?.content[locale]?.text?.split("\n").map((item) => item.trim()).find(Boolean);
+  const content = code?.content[locale];
+  const line = (content?.code ?? content?.text)?.split("\n").map((item) => item.trim()).find(Boolean);
   return line ?? "pwd";
 }
 
-function harderQuestions(lesson: Lesson, quiz: Quiz): QuizQuestion[] {
-  const first = quiz.questions[0];
-  const wrongIndex = first?.options
-    ? first.options.es.findIndex((_, index) => String(index) !== String(first.correctAnswer))
-    : -1;
-  const wrongEs = wrongIndex >= 0 ? first.options?.es[wrongIndex] : "ignorar el error";
-  const wrongEn = wrongIndex >= 0 ? first.options?.en[wrongIndex] : "ignore the error";
-  const trueFalse: QuizQuestion = {
-    id: `${quiz.id}-hard-tf`,
-    type: "TRUE_FALSE",
-    question: {
-      es: `En «${lesson.title.es}», esta acción es la correcta: ${wrongEs}.`,
-      en: `In "${lesson.title.en}", this action is the correct one: ${wrongEn}.`,
-    },
-    correctAnswer: "false",
-    explanation: first?.explanation ?? {
-      es: "Esa opción es un distractor de la lección. Vuelve a la idea central.",
-      en: "That option is a distractor from the lesson. Go back to the core idea.",
-    },
-    points: 5,
+function bilingualBlock(
+  id: string,
+  type: ContentBlock["type"],
+  title: BilingualText,
+  text: BilingualText,
+): ContentBlock {
+  return {
+    id,
+    type,
+    order: 0,
+    content: { es: { title: title.es, text: text.es }, en: { title: title.en, text: text.en } },
   };
-  const scenario: QuizQuestion = {
-    id: `${quiz.id}-hard-scenario`,
-    type: "SCENARIO",
-    question: {
-      es: `Ejecutaste \`${firstCommand(lesson, "es")}\` y el resultado no coincide con la lección. ¿Qué haces primero?`,
-      en: `You ran \`${firstCommand(lesson, "en")}\` and the result does not match the lesson. What do you do first?`,
-    },
-    options: {
-      es: [
-        "Leer el mensaje y cambiar un solo argumento",
-        "Borrar el directorio de trabajo con rm -rf",
-        "Abrir los permisos con chmod 777",
-        "Apagar la máquina y marcar la lección como hecha",
-      ],
-      en: [
-        "Read the message and change a single argument",
-        "Delete the working directory with rm -rf",
-        "Open permissions with chmod 777",
-        "Shut the machine down and mark the lesson done",
-      ],
-    },
-    correctAnswer: "0",
-    explanation: {
-      es: "El fallo se aísla con el mensaje. Borrar, abrir permisos o apagar no explica la causa.",
-      en: "The failure is isolated with the message. Deleting, opening permissions, or powering off does not explain the cause.",
-    },
-    points: 5,
-  };
-  return [trueFalse, scenario];
 }
 
-function exercisesFrom(lesson: Lesson, quiz: Quiz): Exercise[] {
-  return quiz.questions.slice(0, 3).map((question, index) => ({
+function both(build: (locale: "es" | "en") => ContentBlockContent): ContentBlock["content"] {
+  return { es: build("es"), en: build("en") };
+}
+
+function extraBlocks(lesson: Lesson, extra: LessonExtra) {
+  const diagram: ContentBlock | null = extra.diagram
+    ? {
+        id: `${lesson.id}-diagram`,
+        type: "DIAGRAM",
+        order: 0,
+        content: both((locale) => ({
+          title: extra.diagram!.title[locale],
+          diagramData: {
+            type: extra.diagram!.type,
+            nodes: extra.diagram!.nodes.map((node, index) => ({
+              id: `${lesson.id}-node-${index}`,
+              icon: node.icon,
+              label: node.label[locale],
+              description: node.description?.[locale],
+            })),
+          },
+        })),
+      }
+    : null;
+
+  const terminal: ContentBlock | null = extra.terminal?.length
+    ? {
+        id: `${lesson.id}-terminal`,
+        type: "TERMINAL",
+        order: 0,
+        content: both((locale) => ({
+          title: locale === "es" ? "Míralo en la terminal" : "See it in the terminal",
+          terminalCommands: extra.terminal!.map((item) => ({
+            command: item.command,
+            output: item.output,
+            explanation: item.explanation[locale],
+          })),
+        })),
+      }
+    : null;
+
+  const practice: ContentBlock | null = extra.practice
+    ? {
+        id: `${lesson.id}-guided`,
+        type: "EXERCISE",
+        order: 0,
+        content: both((locale) => ({
+          title: extra.practice!.title[locale],
+          goal: extra.practice!.goal[locale],
+          practiceSteps: extra.practice!.steps.map((step) => ({
+            instruction: step.instruction[locale],
+            command: step.command,
+            expected: step.expected[locale],
+          })),
+        })),
+      }
+    : null;
+
+  const gaps = extra.gaps
+    ? bilingualBlock(
+        `${lesson.id}-gaps`,
+        "KEY_CONCEPT",
+        { es: "Lo que también debes saber", en: "What you also need to know" },
+        extra.gaps,
+      )
+    : null;
+
+  return { diagram, terminal, practice, gaps };
+}
+
+function arrange(lesson: Lesson, video: SupportVideo | null, extra: LessonExtra | null): ContentBlock[] {
+  const blocks = [...lesson.contentBlocks].sort((a, b) => a.order - b.order);
+  const extras = extra ? extraBlocks(lesson, extra) : { diagram: null, terminal: null, practice: null, gaps: null };
+
+  const insertAfter = (predicate: (block: ContentBlock) => boolean, block: ContentBlock | null, fallbackEnd = true) => {
+    if (!block || blocks.some((item) => item.id === block.id)) return;
+    const index = blocks.findIndex(predicate);
+    if (index >= 0) blocks.splice(index + 1, 0, block);
+    else if (fallbackEnd) blocks.push(block);
+  };
+  const insertBefore = (predicate: (block: ContentBlock) => boolean, block: ContentBlock | null) => {
+    if (!block || blocks.some((item) => item.id === block.id)) return;
+    const index = blocks.findIndex(predicate);
+    if (index >= 0) blocks.splice(index, 0, block);
+    else blocks.push(block);
+  };
+
+  insertAfter((block) => block.type === "KEY_CONCEPT", extras.diagram);
+  const lastCode = [...blocks].reverse().find((block) => block.type === "CODE");
+  if (lastCode) insertAfter((block) => block.id === lastCode.id, extras.terminal);
+  else insertBefore((block) => block.type === "WARNING", extras.terminal);
+  insertBefore((block) => block.type === "WARNING", extras.practice);
+  insertBefore((block) => block.type === "WARNING", extras.gaps);
+
+  if (video && !blocks.some((block) => block.type === "VIDEO")) {
+    blocks.splice(Math.min(1, blocks.length), 0, {
+      id: `${lesson.id}-video`,
+      type: "VIDEO",
+      order: 0,
+      content: {
+        es: {
+          title: video.es,
+          text: "Opcional: la lección se aprueba sin verlo, pero ayuda a fijar la idea.",
+          videoUrl: video.url,
+        },
+        en: {
+          title: video.en,
+          text: "Optional: you can pass the lesson without it, but it helps the idea stick.",
+          videoUrl: video.url,
+        },
+      },
+    });
+  }
+
+  return blocks.map((block, index) => ({ ...block, order: index + 1 }));
+}
+
+function toQuizQuestion(lessonId: string, item: ExtraQuestion, index: number): QuizQuestion {
+  if (item.type === "TRUE_FALSE") {
+    return {
+      id: `quiz-${lessonId}-x${index + 1}`,
+      type: "TRUE_FALSE",
+      question: item.question,
+      correctAnswer: item.correct ? "true" : "false",
+      explanation: item.explanation,
+      points: 5,
+    };
+  }
+  return {
+    id: `quiz-${lessonId}-x${index + 1}`,
+    type: "MULTIPLE_CHOICE",
+    question: item.question,
+    options: item.options,
+    correctAnswer: String(item.correct),
+    explanation: item.explanation,
+    points: 5,
+  };
+}
+
+function trueFalseFrom(question: QuizQuestion): QuizQuestion | null {
+  if (!question.options || Array.isArray(question.correctAnswer)) return null;
+  const wrong = question.options.es.findIndex((_, index) => String(index) !== question.correctAnswer);
+  if (wrong < 0) return null;
+  return {
+    id: `${question.id}-tf`,
+    type: "TRUE_FALSE",
+    question: {
+      es: `${question.question.es} → «${question.options.es[wrong]}»`,
+      en: `${question.question.en} → "${question.options.en[wrong]}"`,
+    },
+    correctAnswer: "false",
+    explanation: question.explanation,
+    points: 5,
+  };
+}
+
+function asExercises(lesson: Lesson, questions: QuizQuestion[]): Exercise[] {
+  return questions.map((question, index) => ({
     id: `ex-${lesson.id}-${index + 1}`,
     lessonId: lesson.id,
     slug: `${lesson.slug}-ex-${index + 1}`,
@@ -116,59 +241,71 @@ function exercisesFrom(lesson: Lesson, quiz: Quiz): Exercise[] {
     options: question.options,
     correctAnswer: question.correctAnswer,
     explanation: question.explanation,
-    hints: {
-      es: ["Descarta la opción que rompe el sistema", question.explanation.es],
-      en: ["Discard the option that breaks the system", question.explanation.en],
-    },
+    hints: { es: [question.explanation.es], en: [question.explanation.en] },
     order: index + 1,
   }));
 }
 
 export function enrichLesson(lesson: Lesson): Lesson {
-  const blocks: ContentBlock[] = [...lesson.contentBlocks];
-  const video = videoFor(lesson);
-  if (video && !blocks.some((block) => block.type === "VIDEO")) {
-    const videoBlock: ContentBlock = {
-      id: `${lesson.id}-video`,
-      type: "VIDEO",
-      order: 2,
-      content: {
-        es: {
-          title: video.es,
-          text: "Video de apoyo. La lección se puede aprobar sin verlo, pero el ejemplo se entiende más rápido.",
-          videoUrl: video.url,
-        },
-        en: {
-          title: video.en,
-          text: "Support video. You can pass the lesson without it, but the example lands faster.",
-          videoUrl: video.url,
-        },
-      },
-    };
-    blocks.splice(Math.min(1, blocks.length), 0, videoBlock);
-  }
+  const level = levelOf(lesson);
+  const extra = level == null ? null : extraFor(level, lesson.slug);
+  const contentBlocks = arrange(lesson, videoFor(lesson), extra);
 
   let quiz = lesson.quiz;
-  const level = levelOf(lesson);
-  if (quiz && level !== 0 && quiz.questions.length < 4) {
-    quiz = { ...quiz, questions: [...quiz.questions, ...harderQuestions(lesson, quiz)] };
-  }
+  let exercises = lesson.exercises;
 
-  const exercises = lesson.exercises.length > 0 || !quiz
-    ? lesson.exercises
-    : exercisesFrom(lesson, quiz);
+  if (quiz && extra?.quiz?.length) {
+    const added = extra.quiz.map((item, index) => toQuizQuestion(lesson.id, item, index));
+    if (exercises.length === 0) {
+      exercises = asExercises(lesson, quiz.questions);
+      quiz = { ...quiz, questions: added };
+    } else {
+      quiz = { ...quiz, questions: [...quiz.questions, ...added] };
+    }
+  } else if (quiz) {
+    if (level !== 0 && quiz.questions.length < 4) {
+      const extra = quiz.questions.map(trueFalseFrom).filter((item): item is QuizQuestion => item !== null);
+      quiz = { ...quiz, questions: [...quiz.questions, ...extra] };
+    }
+    if (exercises.length === 0) exercises = asExercises(lesson, quiz.questions.slice(0, 3));
+  }
 
   return {
     ...lesson,
     duration: level === 0 ? lesson.duration : Math.max(lesson.duration, 30),
-    contentBlocks: blocks,
+    contentBlocks,
     quiz,
     exercises,
   };
 }
 
 export function enrichLab(lab: Lab, lesson?: Lesson): Lab {
-  if (lab.validationCriteria.length > 0 || !lesson) return lab;
+  if (!lesson) return lab;
+  const level = levelOf(lesson);
+  const practice = level == null ? null : extraFor(level, lesson.slug)?.practice;
+  if (practice) {
+    return {
+      ...lab,
+      title: { es: `Práctica: ${practice.title.es}`, en: `Practice: ${practice.title.en}` },
+      description: practice.goal,
+      instructions: {
+        es: practice.steps.map((step, index) => ({
+          step: index + 1,
+          instruction: step.command ? `${step.instruction.es}\n$ ${step.command}` : step.instruction.es,
+          expectedResult: step.expected.es,
+        })),
+        en: practice.steps.map((step, index) => ({
+          step: index + 1,
+          instruction: step.command ? `${step.instruction.en}\n$ ${step.command}` : step.instruction.en,
+          expectedResult: step.expected.en,
+        })),
+      },
+      validationCriteria: practice.steps
+        .filter((step) => step.command)
+        .map((step) => ({ type: "command_output", check: step.command!, expected: step.expected.es })),
+    };
+  }
+  if (lab.validationCriteria.length > 0) return lab;
   const command = firstCommand(lesson, "es");
   return {
     ...lab,

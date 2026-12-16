@@ -1,5 +1,6 @@
 import pending from "@/content/curriculum/pending.json";
 import { enrichLab, enrichLesson } from "@/content/enrichLesson";
+import { extraFor } from "@/content/extras";
 import { courseFromSpec, examForCourse, projectForCourse, type BuiltCourse, type CourseSpec } from "@/content/lessonFactory";
 import { level0Exam, level0Labs, level0Lessons, level0Module } from "@/content/modules/level-0";
 import { lesson01 } from "@/content/modules/level-0/lessons/lesson-0-1";
@@ -56,9 +57,19 @@ const level0Content: Record<string, Lesson> = {
   "linux-vs-windows-vs-macos": lesson07,
 };
 
+function withFixes(spec: CourseSpec): CourseSpec {
+  return {
+    ...spec,
+    lessons: spec.lessons.map((lesson) => {
+      const fixes = extraFor(spec.level, lesson.slug)?.fixes;
+      return fixes ? { ...lesson, ...fixes } : lesson;
+    }),
+  };
+}
+
 const generated = new Map<number, BuiltCourse>(
   (pending.courses as CourseSpec[]).map((spec) => {
-    const built = courseFromSpec(spec);
+    const built = courseFromSpec(withFixes(spec));
     return [spec.level, built];
   }),
 );
