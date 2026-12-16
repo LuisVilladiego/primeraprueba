@@ -4349,7 +4349,7 @@
                   "Because ports close"
                 ]
               },
-              "correct": 1,
+              "correct": 0,
               "explanation": {
                 "es": "El PID 1 es el que mantiene el contenedor. Un daemon que se fork-ea deja ese PID muerto.",
                 "en": "PID 1 is what keeps the container. A daemon that forks leaves that PID dead."
@@ -4810,7 +4810,7 @@
                   "chmod 777"
                 ]
               },
-              "correct": 1,
+              "correct": 0,
               "explanation": {
                 "es": "Sin tag remoto, Docker no sabe el destino.",
                 "en": "Without a remote tag, Docker does not know the destination."
@@ -5254,7 +5254,7 @@
                   "The systemd pid"
                 ]
               },
-              "correct": 1,
+              "correct": 0,
               "explanation": {
                 "es": "Hay que reenviar la IP original en una cabecera.",
                 "en": "You have to forward the original IP in a header."
@@ -5333,7 +5333,7 @@
                   "Disables logs"
                 ]
               },
-              "correct": 1,
+              "correct": 0,
               "explanation": {
                 "es": "Conviene que el default no sea tu aplicación privada.",
                 "en": "The default should not be your private application."
@@ -5495,7 +5495,7 @@
                   "Disabling the firewall forever"
                 ]
               },
-              "correct": 1,
+              "correct": 0,
               "explanation": {
                 "es": "Let's Encrypt descarga un archivo desde tu Nginx.",
                 "en": "Let's Encrypt downloads a file from your Nginx."
@@ -5976,7 +5976,7 @@
                   "Nulls in unrelated columns"
                 ]
               },
-              "correct": 1,
+              "correct": 0,
               "explanation": {
                 "es": "Si te importan los que no tienen pareja, usa LEFT JOIN.",
                 "en": "If you care about those without a match, use LEFT JOIN."
@@ -6055,7 +6055,7 @@
                   "Operating system boot"
                 ]
               },
-              "correct": 1,
+              "correct": 0,
               "explanation": {
                 "es": "Si la consulta no usa la columna, el índice no entra.",
                 "en": "If the query does not use the column, the index is not used."
@@ -6080,7 +6080,7 @@
                   "psql \\l"
                 ]
               },
-              "correct": 1,
+              "correct": 0,
               "explanation": {
                 "es": "Más índices no son gratis en INSERT.",
                 "en": "More indexes are not free on INSERT."
@@ -6582,7 +6582,7 @@
                   "Enables Telnet"
                 ]
               },
-              "correct": 1,
+              "correct": 0,
               "explanation": {
                 "es": "El ataque ya no apunta a una cuenta que existe en todas partes.",
                 "en": "The attack no longer aims at an account that exists everywhere."
@@ -6748,7 +6748,7 @@
                   "The hostname"
                 ]
               },
-              "correct": 1,
+              "correct": 0,
               "explanation": {
                 "es": "Si la contraseña sigue válida, un atacante paciente espera a que acabe el ban.",
                 "en": "If the password is still valid, a patient attacker waits out the ban."
@@ -7300,7 +7300,7 @@
                   "It is in another account"
                 ]
               },
-              "correct": 1,
+              "correct": 0,
               "explanation": {
                 "es": "El nombre no importa. La tabla de rutas sí.",
                 "en": "The name does not matter. The route table does."
@@ -7823,7 +7823,7 @@
                   "Ignore tests"
                 ]
               },
-              "correct": 1,
+              "correct": 0,
               "explanation": {
                 "es": "El evento es el disparador. El job es el trabajo.",
                 "en": "The event is the trigger. The job is the work."
@@ -9529,7 +9529,7 @@
                   "It always opens the port on the node"
                 ]
               },
-              "correct": 1,
+              "correct": 0,
               "explanation": {
                 "es": "Si falta un pod, crea otro a partir de la plantilla.",
                 "en": "If a pod is missing, it creates another from the template."
@@ -10107,7 +10107,7 @@
                   "It encrypts the series"
                 ]
               },
-              "correct": 1,
+              "correct": 0,
               "explanation": {
                 "es": "El contador acumula desde el arranque. La tasa es lo que comparas.",
                 "en": "The counter accumulates since start. The rate is what you compare."
