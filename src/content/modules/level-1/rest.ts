@@ -5,38 +5,38 @@ const specs: LessonSpec[] = [
     slug: "text-processing",
     title: { es: "Procesamiento de texto", en: "Text processing" },
     description: {
-      es: "Filtra y resume texto con grep, wc, sort, uniq, cut y tr.",
-      en: "Filter and summarize text with grep, wc, sort, uniq, cut, and tr.",
+      es: "Filtra y resume texto con grep, wc, sort, uniq y cut.",
+      en: "Filter and summarize text with grep, wc, sort, uniq, and cut.",
     },
     why: {
       es: "Los logs, configuraciones y salidas de comandos son texto. Procesarlo en la terminal evita abrir un editor para contar errores o quedarte con una columna.",
       en: "Logs, config files, and command output are text. Processing them in the terminal avoids opening an editor just to count errors or keep one column.",
     },
     concept: {
-      es: "grep busca líneas que coinciden con un patrón. wc cuenta líneas, palabras y bytes. sort ordena, uniq elimina duplicados consecutivos (por eso casi siempre va después de sort). cut recorta columnas. tr traduce o borra caracteres.",
-      en: "grep prints lines that match a pattern. wc counts lines, words, and bytes. sort orders lines, uniq removes consecutive duplicates (so it almost always follows sort). cut keeps columns. tr translates or deletes characters.",
+      es: "grep busca líneas que coinciden con un texto. wc cuenta líneas, palabras y bytes. sort ordena. uniq elimina duplicados consecutivos, por eso casi siempre va después de sort. cut se queda con una columna. En /etc/passwd el primer campo es el usuario; la contraseña no está ahí (el segundo campo es x).",
+      en: "grep prints lines that match some text. wc counts lines, words, and bytes. sort orders lines. uniq removes consecutive duplicates, so it almost always follows sort. cut keeps one column. In /etc/passwd the first field is the user; the password is not there (the second field is x).",
     },
     commands: {
       es: `grep -n "error" app.log
+grep -i "error" app.log
 wc -l app.log
 sort nombres.txt | uniq
-cut -d: -f1 /etc/passwd
-echo "HOLA" | tr 'A-Z' 'a-z'`,
+cut -d: -f1 /etc/passwd`,
       en: `grep -n "error" app.log
+grep -i "error" app.log
 wc -l app.log
 sort names.txt | uniq
-cut -d: -f1 /etc/passwd
-echo "HELLO" | tr 'A-Z' 'a-z'`,
+cut -d: -f1 /etc/passwd`,
     },
     practice: {
-      es: `1. Crea un archivo con varias líneas repetidas.
+      es: `1. Crea ~/practica/app.log con varias líneas, algunas repetidas.
 2. Cuenta las líneas con wc -l.
 3. Ordena y elimina duplicados con sort | uniq.
-4. Busca una palabra con grep -n.`,
-      en: `1. Create a file with several repeated lines.
+4. Busca una palabra con grep -n y otra vez con grep -i.`,
+      en: `1. Create ~/practica/app.log with several lines, some repeated.
 2. Count lines with wc -l.
 3. Sort and drop duplicates with sort | uniq.
-4. Search for a word with grep -n.`,
+4. Search for a word with grep -n, then again with grep -i.`,
     },
     warning: {
       es: "grep distingue mayúsculas. Si no encuentra nada, prueba grep -i. uniq no quita duplicados que no estén juntos.",
@@ -73,38 +73,36 @@ echo "HELLO" | tr 'A-Z' 'a-z'`,
     slug: "pipes-and-redirection",
     title: { es: "Pipes y redirecciones", en: "Pipes and redirection" },
     description: {
-      es: "Conecta comandos y guarda su salida con |, >, >> y 2>.",
-      en: "Connect commands and save their output with |, >, >>, and 2>.",
+      es: "Conecta comandos y guarda su salida con |, > y >>.",
+      en: "Connect commands and save their output with |, >, and >>.",
     },
     why: {
       es: "Un comando hace una cosa. El shell deja encadenarlos para que la salida de uno sea la entrada del siguiente, o quede escrita en un archivo.",
       en: "One command does one thing. The shell lets you chain them so one command's output becomes the next command's input, or gets written to a file.",
     },
     concept: {
-      es: "El pipe | conecta stdout de la izquierda con stdin de la derecha. > crea o pisa un archivo. >> añade al final. 2> redirige solo los errores. 2>/dev/null los descarta. < lee un archivo como entrada.",
-      en: "The pipe | connects stdout on the left to stdin on the right. > creates or overwrites a file. >> appends. 2> redirects errors only. 2>/dev/null discards them. < reads a file as input.",
+      es: "El pipe | pasa la salida normal del comando de la izquierda a la entrada del de la derecha. > crea el archivo o borra lo que tenía y escribe de nuevo. >> añade al final sin borrar. wc -l archivo imprime el número y el nombre; al final de un pipe, wc -l imprime solo el número.",
+      en: "The pipe | passes the left command's normal output to the right command's input. > creates the file or erases what it had and writes again. >> adds at the end without deleting. wc -l file prints the number and the name; at the end of a pipe, wc -l prints only the number.",
     },
     commands: {
       es: `ls /etc | wc -l
 grep "error" app.log > errores.txt
 echo "otra línea" >> errores.txt
-find /etc -name "*.conf" 2>/dev/null | head
-wc -l < errores.txt`,
+sort nombres.txt | uniq > unicos.txt`,
       en: `ls /etc | wc -l
 grep "error" app.log > errors.txt
 echo "another line" >> errors.txt
-find /etc -name "*.conf" 2>/dev/null | head
-wc -l < errors.txt`,
+sort names.txt | uniq > unique.txt`,
     },
     practice: {
-      es: `1. Lista /usr/bin y cuenta cuántas líneas salen.
-2. Guarda esa cuenta en total.txt con >.
-3. Añade la fecha con date >> total.txt.
-4. Confirma con cat total.txt.`,
-      en: `1. List /usr/bin and count how many lines come out.
-2. Save that count in total.txt with >.
-3. Append the date with date >> total.txt.
-4. Confirm with cat total.txt.`,
+      es: `1. Entra a ~/practica.
+2. Cuenta las líneas de ls con ls | wc -l > total.txt.
+3. Añade una línea con echo fin >> total.txt.
+4. Confirma con cat total.txt. El número sigue y "fin" está al final.`,
+      en: `1. Enter ~/practica.
+2. Count ls lines with ls | wc -l > total.txt.
+3. Add a line with echo done >> total.txt.
+4. Confirm with cat total.txt. The number is still there and "done" is at the end.`,
     },
     warning: {
       es: "> borra el contenido anterior del archivo. En un log real usa >> o un nombre nuevo. No redirijas a un archivo que estás leyendo en el mismo comando.",
@@ -149,8 +147,8 @@ wc -l < errors.txt`,
       en: "Searching for an exact word is not enough when the text varies: an IP, an error code, or a line that starts with a date.",
     },
     concept: {
-      es: "Una expresión regular es un patrón. Con grep -E (o egrep): ^ es inicio de línea, $ es el final, . es cualquier carácter, * es «cero o más» del elemento anterior, + es «uno o más», [0-9] es un dígito y | es una alternativa.",
-      en: "A regular expression is a pattern. With grep -E (or egrep): ^ is start of line, $ is the end, . is any character, * is \"zero or more\" of the previous item, + is \"one or more\", [0-9] is a digit, and | is an alternative.",
+      es: "Una expresión regular es un patrón. Con grep -E: ^ es inicio de línea, $ es el final, . es cualquier carácter, * es «cero o más» del elemento anterior, + es «uno o más» y [0-9] es un dígito. La barra | dentro de las comillas significa «esto o aquello». No es el pipe que encadena comandos.",
+      en: "A regular expression is a pattern. With grep -E: ^ is the start of the line, $ is the end, . is any character, * is \"zero or more\" of the previous item, + is \"one or more\", and [0-9] is a digit. The bar | inside the quotes means \"this or that\". It is not the pipe that chains commands.",
     },
     commands: {
       es: `grep -E "^root" /etc/passwd

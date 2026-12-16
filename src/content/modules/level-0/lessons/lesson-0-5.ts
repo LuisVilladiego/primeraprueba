@@ -185,16 +185,20 @@ You can document exactly what commands you ran and repeat them.`,
     content: {
       es: {
         title: "Ejemplo: Crear 100 archivos",
-        code: `# Con CLI (1 segundo)
+        code: `# Dentro de una carpeta de práctica, no en tu home
+mkdir -p ~/practica
+cd ~/practica
 for i in {1..100}; do touch archivo_$i.txt; done
 
-# Con GUI: 
+# Con GUI:
 # Clic derecho → Nuevo archivo → Nombrar → Repetir 100 veces...`,
         language: "bash",
       },
       en: {
         title: "Example: Create 100 files",
-        code: `# With CLI (1 second)
+        code: `# Inside a practice folder, not in your home
+mkdir -p ~/practica
+cd ~/practica
 for i in {1..100}; do touch file_$i.txt; done
 
 # With GUI:

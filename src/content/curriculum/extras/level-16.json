@@ -1,0 +1,1819 @@
+{
+  "level": 16,
+  "lessons": {
+    "metrics-logs-traces": {
+      "diagram": {
+        "type": "comparison",
+        "title": {
+          "es": "Tres preguntas distintas",
+          "en": "Three different questions"
+        },
+        "nodes": [
+          {
+            "icon": "📊",
+            "label": {
+              "es": "Métrica",
+              "en": "Metric"
+            },
+            "description": {
+              "es": "Cuánto y con qué frecuencia.",
+              "en": "How much, and how often."
+            }
+          },
+          {
+            "icon": "📜",
+            "label": {
+              "es": "Log",
+              "en": "Log"
+            },
+            "description": {
+              "es": "Qué dijo una petición, con su id.",
+              "en": "What one request said, with its id."
+            }
+          },
+          {
+            "icon": "🧵",
+            "label": {
+              "es": "Traza",
+              "en": "Trace"
+            },
+            "description": {
+              "es": "Por qué servicios pasó ese id.",
+              "en": "Which services that id passed through."
+            }
+          }
+        ]
+      },
+      "terminal": [
+        {
+          "command": "grep -n req-1001 ~/practica/senales/log.txt ~/practica/senales/traza.txt",
+          "output": "~/practica/senales/log.txt:1:req-1001 error de base\n~/practica/senales/traza.txt:1:req-1001 api -> base 40ms",
+          "explanation": {
+            "es": "El mismo id está en el log y en la traza. Así se junta un caso.",
+            "en": "The same id is in the log and in the trace. That is how one case is joined."
+          }
+        },
+        {
+          "command": "grep req-1001 ~/practica/senales/metrica.txt || echo 'la métrica no lleva el id'",
+          "output": "la métrica no lleva el id",
+          "explanation": {
+            "es": "La métrica agrega. Meter el id ahí crearía una serie por petición.",
+            "en": "The metric aggregates. Putting the id there would create one series per request."
+          }
+        }
+      ],
+      "practice": {
+        "title": {
+          "es": "Junta el log y la traza, no la métrica",
+          "en": "Join the log and the trace, not the metric"
+        },
+        "goal": {
+          "es": "Ver un id compartido por el log y la traza, y ausente en la métrica.",
+          "en": "See an id shared by the log and the trace, and missing from the metric."
+        },
+        "steps": [
+          {
+            "instruction": {
+              "es": "Crea las tres señales de un mismo caso.",
+              "en": "Create the three signals of one case."
+            },
+            "command": "mkdir -p ~/practica/senales && printf 'http_requests_total{status=\"500\"} 4\\n' > ~/practica/senales/metrica.txt && printf 'req-1001 error de base\\n' > ~/practica/senales/log.txt && printf 'req-1001 api -> base 40ms\\n' > ~/practica/senales/traza.txt",
+            "expected": {
+              "es": "Hay tres archivos en ~/practica/senales.",
+              "en": "There are three files in ~/practica/senales."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Busca el id en el log y en la traza.",
+              "en": "Search for the id in the log and in the trace."
+            },
+            "command": "grep -n req-1001 ~/practica/senales/log.txt ~/practica/senales/traza.txt",
+            "expected": {
+              "es": "Dos líneas, una de cada archivo, con req-1001.",
+              "en": "Two lines, one from each file, with req-1001."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Comprueba que la métrica no tiene ese id.",
+              "en": "Check that the metric does not have that id."
+            },
+            "command": "grep req-1001 ~/practica/senales/metrica.txt || echo 'la métrica no lleva el id'",
+            "expected": {
+              "es": "la métrica no lleva el id",
+              "en": "la métrica no lleva el id"
+            }
+          },
+          {
+            "instruction": {
+              "es": "Lee el número que sí guarda la métrica.",
+              "en": "Read the number the metric does store."
+            },
+            "command": "cat ~/practica/senales/metrica.txt",
+            "expected": {
+              "es": "http_requests_total{status=\"500\"} 4",
+              "en": "http_requests_total{status=\"500\"} 4"
+            }
+          }
+        ]
+      },
+      "quiz": [
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "grep no encuentra req-1001 en metrica.txt. ¿Está mal el archivo?",
+            "en": "grep does not find req-1001 in metrica.txt. Is the file wrong?"
+          },
+          "options": {
+            "es": [
+              "Sí: toda métrica debe llevar el id de la petición",
+              "No: la métrica agrega. El id vive en el log y en la traza",
+              "Sí: hay que borrar el log",
+              "No: el id va en el nombre del disco"
+            ],
+            "en": [
+              "Yes: every metric must carry the request id",
+              "No: the metric aggregates. The id lives in the log and in the trace",
+              "Yes: the log must be deleted",
+              "No: the id goes in the disk name"
+            ]
+          },
+          "correct": 1,
+          "explanation": {
+            "es": "Un id por serie llena Prometheus. La métrica guarda el 4, no el caso.",
+            "en": "One id per series fills Prometheus. The metric stores the 4, not the case."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "¿Qué comando junta las líneas del mismo id en log y traza?",
+            "en": "Which command joins the lines of the same id in the log and the trace?"
+          },
+          "options": {
+            "es": [
+              "grep req-1001 log.txt traza.txt",
+              "df -h",
+              "git status",
+              "terraform state list"
+            ],
+            "en": [
+              "grep req-1001 log.txt traza.txt",
+              "df -h",
+              "git status",
+              "terraform state list"
+            ]
+          },
+          "correct": 0,
+          "explanation": {
+            "es": "grep muestra las dos líneas. Ese es el puente entre log y traza.",
+            "en": "grep shows both lines. That is the bridge between log and trace."
+          }
+        },
+        {
+          "type": "TRUE_FALSE",
+          "question": {
+            "es": "La etiqueta status=\"500\" en una métrica es lo mismo que el request id.",
+            "en": "The status=\"500\" label on a metric is the same as the request id."
+          },
+          "correct": false,
+          "explanation": {
+            "es": "status tiene pocos valores. El request id sería uno distinto por petición.",
+            "en": "status has few values. The request id would be a different one per request."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "metrica.txt dice http_requests_total{status=\"500\"} 4. ¿Qué pregunta responde el 4?",
+            "en": "metrica.txt says http_requests_total{status=\"500\"} 4. What question does the 4 answer?"
+          },
+          "options": {
+            "es": [
+              "Cuál petición falló",
+              "Cuántos 500 se acumularon",
+              "Qué SQL corrió la base",
+              "Quién hizo el commit"
+            ],
+            "en": [
+              "Which request failed",
+              "How many 500s accumulated",
+              "What SQL the database ran",
+              "Who made the commit"
+            ]
+          },
+          "correct": 1,
+          "explanation": {
+            "es": "El 4 es un agregado. El caso req-1001 está en el log y en la traza.",
+            "en": "The 4 is an aggregate. The case req-1001 is in the log and in the trace."
+          }
+        }
+      ],
+      "gaps": {
+        "es": "Para saltar de un pico en la gráfica a un caso, Prometheus puede guardar un exemplar: un trace id pegado a una muestra, no una etiqueta de la serie. No pongas el request id como label. Las etiquetas que sí caben son pocas y estables: servicio, ruta, status. El log y la traza son los que cargan el id completo.",
+        "en": "To jump from a spike on the chart to one case, Prometheus can store an exemplar: a trace id attached to one sample, not a label on the series. Do not put the request id on as a label. The labels that do fit are few and stable: service, route, status. The log and the trace are the ones that carry the full id."
+      },
+      "fixes": {
+        "concept": {
+          "es": "La métrica es un número en el tiempo (tasa de 5xx, latencia, CPU). Sus etiquetas tienen que ser pocas (ruta, status): un request id en la métrica crea una serie por petición y llena Prometheus. El log es un suceso con un id. La traza sigue una petición a través de varios servicios. El mismo request id une el log y la traza. La métrica se alinea con ellos por servicio, ruta y hora.",
+          "en": "A metric is a number over time (5xx rate, latency, CPU). Its labels must stay few (route, status): a request id on the metric creates one series per request and fills Prometheus. A log is an event with an id. A trace follows one request across services. The same request id joins the log and the trace. The metric lines up with them by service, route, and time."
+        }
+      }
+    },
+    "prometheus-and-grafana": {
+      "diagram": {
+        "type": "flowchart",
+        "title": {
+          "es": "De /metrics a la alerta",
+          "en": "From /metrics to the alert"
+        },
+        "nodes": [
+          {
+            "icon": "📡",
+            "label": {
+              "es": "Scrape",
+              "en": "Scrape"
+            },
+            "description": {
+              "es": "Prometheus lee /metrics. No le empujan.",
+              "en": "Prometheus reads /metrics. Nobody pushes to it."
+            }
+          },
+          {
+            "icon": "🗄️",
+            "label": {
+              "es": "Serie",
+              "en": "Series"
+            },
+            "description": {
+              "es": "Nombre, etiquetas y un número en el tiempo.",
+              "en": "A name, labels, and a number over time."
+            }
+          },
+          {
+            "icon": "📊",
+            "label": {
+              "es": "Grafana",
+              "en": "Grafana"
+            },
+            "description": {
+              "es": "Dibuja la consulta. No despierta a nadie.",
+              "en": "It draws the query. It wakes nobody."
+            }
+          },
+          {
+            "icon": "🚨",
+            "label": {
+              "es": "Regla",
+              "en": "Rule"
+            },
+            "description": {
+              "es": "Compara la tasa con un umbral y avisa.",
+              "en": "It compares the rate with a threshold and notifies."
+            }
+          }
+        ]
+      },
+      "terminal": [
+        {
+          "command": "curl -s http://127.0.0.1:9090/metrics | awk '/^# TYPE process_resident_memory_bytes / || /^process_resident_memory_bytes / || /^# TYPE prometheus_http_requests_total /'",
+          "output": "# TYPE process_resident_memory_bytes gauge\nprocess_resident_memory_bytes 9.924608e+07\n# TYPE prometheus_http_requests_total counter",
+          "explanation": {
+            "es": "gauge puede bajar, como la memoria. counter es prometheus_http_requests_total: solo sube, salvo que el proceso reinicie.",
+            "en": "A gauge can go down, like memory. The counter is prometheus_http_requests_total: it only goes up, unless the process restarts."
+          }
+        },
+        {
+          "command": "curl -sG http://127.0.0.1:9090/api/v1/query --data-urlencode 'query=up'",
+          "output": "{\"status\":\"success\",\"data\":{\"resultType\":\"vector\",\"result\":[{\"metric\":{\"__name__\":\"up\",\"instance\":\"127.0.0.1:9090\",\"job\":\"prometheus\"},\"value\":[1797444542.598,\"1\"]}]}}",
+          "explanation": {
+            "es": "El \"1\" entre comillas es la muestra: el scrape respondió. El número largo es la hora, no el up.",
+            "en": "The \"1\" in quotes is the sample: the scrape answered. The long number is the time, not the up value."
+          }
+        },
+        {
+          "command": "curl -sG http://127.0.0.1:9090/api/v1/query --data-urlencode 'query=rate(prometheus_http_requests_total)'",
+          "output": "{\"status\":\"error\",\"errorType\":\"bad_data\",\"error\":\"invalid parameter \\\"query\\\": 1:6: parse error: expected type range vector in call to function \\\"rate\\\", got instant vector\"}",
+          "explanation": {
+            "es": "rate() sin [5m] pide un rango y recibió un instante. La consulta ni siquiera corre.",
+            "en": "rate() without [5m] wants a range and got an instant. The query does not even run."
+          }
+        }
+      ],
+      "practice": {
+        "title": {
+          "es": "Levanta Prometheus y Grafana en local",
+          "en": "Start Prometheus and Grafana locally"
+        },
+        "goal": {
+          "es": "Ver up en 1 y el health de Grafana, con los puertos solo en 127.0.0.1.",
+          "en": "See up at 1 and Grafana's health, with the ports only on 127.0.0.1."
+        },
+        "steps": [
+          {
+            "instruction": {
+              "es": "Escribe el compose. Los puertos no quedan en 0.0.0.0.",
+              "en": "Write the compose file. The ports are not left on 0.0.0.0."
+            },
+            "command": "mkdir -p ~/practica/metricas\ncat > ~/practica/metricas/compose.yaml << 'EOF'\nservices:\n  prometheus:\n    image: prom/prometheus:v3.17.0\n    ports:\n      - \"127.0.0.1:9090:9090\"\n  grafana:\n    image: grafana/grafana:13.4.0\n    ports:\n      - \"127.0.0.1:3000:3000\"\nEOF\n",
+            "expected": {
+              "es": "~/practica/metricas/compose.yaml existe, con prom/prometheus:v3.17.0 y grafana/grafana:13.4.0.",
+              "en": "~/practica/metricas/compose.yaml exists, with prom/prometheus:v3.17.0 and grafana/grafana:13.4.0."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Arranca los dos servicios y espera a Prometheus.",
+              "en": "Start both services and wait for Prometheus."
+            },
+            "command": "cd ~/practica/metricas && docker compose up -d && for i in 1 2 3 4 5 6 7 8 9 10 11 12; do curl -sf http://127.0.0.1:9090/-/ready && break; sleep 2; done",
+            "expected": {
+              "es": "Una línea que dice que Prometheus está listo.",
+              "en": "A line that says Prometheus is ready."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Consulta la serie up.",
+              "en": "Query the up series."
+            },
+            "command": "curl -sG http://127.0.0.1:9090/api/v1/query --data-urlencode 'query=up'",
+            "expected": {
+              "es": "status success y una muestra cuyo valor entre comillas es 1.",
+              "en": "status success and a sample whose quoted value is 1."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Mira si Grafana responde.",
+              "en": "See whether Grafana answers."
+            },
+            "command": "for i in 1 2 3 4 5 6 7 8 9 10; do curl -sf http://127.0.0.1:3000/api/health && break; sleep 2; done; echo",
+            "expected": {
+              "es": "Un JSON con \"database\":\"ok\".",
+              "en": "A JSON document with \"database\":\"ok\"."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Apaga y borra los contenedores de esta práctica.",
+              "en": "Stop and remove this practice's containers."
+            },
+            "command": "cd ~/practica/metricas && docker compose down",
+            "expected": {
+              "es": "Los contenedores quedan removed y el comando termina bien.",
+              "en": "The containers are removed and the command finishes cleanly."
+            }
+          }
+        ]
+      },
+      "quiz": [
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "La consulta up devuelve el valor \"1\". ¿Qué significa?",
+            "en": "The up query returns the value \"1\". What does it mean?"
+          },
+          "options": {
+            "es": [
+              "La app devolvió HTTP 500",
+              "Prometheus pudo raspar ese target",
+              "Grafana está apagado",
+              "El contador volvió a cero"
+            ],
+            "en": [
+              "The app returned HTTP 500",
+              "Prometheus could scrape that target",
+              "Grafana is off",
+              "The counter went back to zero"
+            ]
+          },
+          "correct": 1,
+          "explanation": {
+            "es": "up en 0 sería un scrape fallido. up en 1 no dice que la app esté sana, solo que /metrics respondió.",
+            "en": "up at 0 would be a failed scrape. up at 1 does not say the app is healthy, only that /metrics answered."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "rate(prometheus_http_requests_total) responde bad_data y expected type range vector. ¿Qué le falta?",
+            "en": "rate(prometheus_http_requests_total) returns bad_data and expected type range vector. What is it missing?"
+          },
+          "options": {
+            "es": [
+              "El rango, por ejemplo [5m]",
+              "Una cuenta de Grafana Cloud",
+              "Borrar el counter",
+              "Poner el request id de etiqueta"
+            ],
+            "en": [
+              "The range, for example [5m]",
+              "A Grafana Cloud account",
+              "Deleting the counter",
+              "Putting the request id on as a label"
+            ]
+          },
+          "correct": 0,
+          "explanation": {
+            "es": "rate() mira cuánto subió el counter durante una ventana. Sin [5m] no hay ventana.",
+            "en": "rate() looks at how much the counter rose during a window. Without [5m] there is no window."
+          }
+        },
+        {
+          "type": "TRUE_FALSE",
+          "question": {
+            "es": "process_resident_memory_bytes, marcado gauge, solo puede subir.",
+            "en": "process_resident_memory_bytes, marked gauge, can only go up."
+          },
+          "correct": false,
+          "explanation": {
+            "es": "Un gauge sube y baja. El que solo sube es el counter.",
+            "en": "A gauge goes up and down. The one that only goes up is the counter."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "¿Qué comando pide la serie up al API de Prometheus?",
+            "en": "Which command asks Prometheus's API for the up series?"
+          },
+          "options": {
+            "es": [
+              "curl -sG http://127.0.0.1:9090/api/v1/query --data-urlencode 'query=up'",
+              "terraform plan",
+              "kubectl get nodes",
+              "git log --oneline"
+            ],
+            "en": [
+              "curl -sG http://127.0.0.1:9090/api/v1/query --data-urlencode 'query=up'",
+              "terraform plan",
+              "kubectl get nodes",
+              "git log --oneline"
+            ]
+          },
+          "correct": 0,
+          "explanation": {
+            "es": "--data-urlencode evita que el shell rompa la consulta. query=up es la serie.",
+            "en": "--data-urlencode stops the shell from breaking the query. query=up is the series."
+          }
+        }
+      ],
+      "gaps": {
+        "es": "Un counter solo sube y vuelve a 0 si el proceso reinicia. Un gauge sube y baja: process_resident_memory_bytes es uno. rate() se usa sobre un counter y necesita un rango, rate(nombre[5m]). Sin el corchete, el API responde bad_data. up en 0 significa que el scrape falló. up en 1 solo dice que Prometheus llegó a /metrics, no que el SLO se cumpla. La alerta vive en una regla, no en el color del panel de Grafana.",
+        "en": "A counter only goes up and returns to 0 if the process restarts. A gauge goes up and down: process_resident_memory_bytes is one. rate() is used on a counter and needs a range, rate(name[5m]). Without the brackets, the API returns bad_data. up at 0 means the scrape failed. up at 1 only says Prometheus reached /metrics, not that the SLO is met. The alert lives in a rule, not in the color of the Grafana panel."
+      }
+    },
+    "slos-and-error-budgets": {
+      "diagram": {
+        "type": "flowchart",
+        "title": {
+          "es": "Del número al permiso de cambiar",
+          "en": "From the number to permission to change"
+        },
+        "nodes": [
+          {
+            "icon": "📏",
+            "label": {
+              "es": "SLI",
+              "en": "SLI"
+            },
+            "description": {
+              "es": "La medida: peticiones bajo 300 ms.",
+              "en": "The measure: requests under 300 ms."
+            }
+          },
+          {
+            "icon": "🎯",
+            "label": {
+              "es": "SLO",
+              "en": "SLO"
+            },
+            "description": {
+              "es": "El objetivo: 99% en 30 días.",
+              "en": "The target: 99% over 30 days."
+            }
+          },
+          {
+            "icon": "🧮",
+            "label": {
+              "es": "Presupuesto",
+              "en": "Budget"
+            },
+            "description": {
+              "es": "El 1% que todavía puedes fallar.",
+              "en": "The 1% you can still fail."
+            }
+          },
+          {
+            "icon": "⏸️",
+            "label": {
+              "es": "Freno",
+              "en": "Freeze"
+            },
+            "description": {
+              "es": "Si se gasta, paras el cambio arriesgado.",
+              "en": "If it is spent, you stop the risky change."
+            }
+          }
+        ]
+      },
+      "terminal": [
+        {
+          "command": "python3 -c 'print(int(100000 * 0.01))'",
+          "output": "1000",
+          "explanation": {
+            "es": "De 100000 peticiones, el 1% son 1000 lentas. Ese es el presupuesto de un SLO de proporción, no de reloj.",
+            "en": "Out of 100000 requests, 1% is 1000 slow ones. That is the budget of a proportion SLO, not a clock SLO."
+          }
+        },
+        {
+          "command": "python3 -c 'print(round(30 * 24 * 60 * 0.01, 1))'",
+          "output": "432.0",
+          "explanation": {
+            "es": "432 minutos es el 1% de 30 días. Sirve para un SLO de disponibilidad en el tiempo, no para el de peticiones.",
+            "en": "432 minutes is 1% of 30 days. It is for an availability SLO measured in time, not for the request one."
+          }
+        }
+      ],
+      "practice": {
+        "title": {
+          "es": "Calcula dos presupuestos que no son el mismo",
+          "en": "Compute two budgets that are not the same"
+        },
+        "goal": {
+          "es": "Separar el 1% de las peticiones del 1% de los minutos del mes.",
+          "en": "Separate 1% of requests from 1% of the minutes in the month."
+        },
+        "steps": [
+          {
+            "instruction": {
+              "es": "Calcula cuántas peticiones lentas caben en 100000 si el SLO es 99%.",
+              "en": "Compute how many slow requests fit in 100000 if the SLO is 99%."
+            },
+            "command": "python3 -c 'print(int(100000 * 0.01))'",
+            "expected": {
+              "es": "1000",
+              "en": "1000"
+            }
+          },
+          {
+            "instruction": {
+              "es": "Calcula el 1% de 30 días, en minutos.",
+              "en": "Compute 1% of 30 days, in minutes."
+            },
+            "command": "python3 -c 'print(round(30 * 24 * 60 * 0.01, 1))'",
+            "expected": {
+              "es": "432.0",
+              "en": "432.0"
+            }
+          },
+          {
+            "instruction": {
+              "es": "Anota los dos números en un archivo para no mezclarlos.",
+              "en": "Write both numbers in a file so you do not mix them."
+            },
+            "command": "mkdir -p ~/practica/slo && printf 'peticiones_lentas=1000\\nminutos_caidos=432\\n' > ~/practica/slo/presupuesto.txt && cat ~/practica/slo/presupuesto.txt",
+            "expected": {
+              "es": "Dos líneas: peticiones_lentas=1000 y minutos_caidos=432.",
+              "en": "Two lines: peticiones_lentas=1000 and minutos_caidos=432."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Marca cuál corresponde al SLO de la lección (peticiones bajo 300 ms).",
+              "en": "Mark which one matches the lesson's SLO (requests under 300 ms)."
+            },
+            "command": "grep peticiones ~/practica/slo/presupuesto.txt",
+            "expected": {
+              "es": "peticiones_lentas=1000",
+              "en": "peticiones_lentas=1000"
+            }
+          }
+        ]
+      },
+      "quiz": [
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "python3 imprime 1000 para el 1% de 100000 peticiones. ¿Qué presupuesto es?",
+            "en": "python3 prints 1000 for 1% of 100000 requests. Which budget is that?"
+          },
+          "options": {
+            "es": [
+              "Minutos de caída en 30 días",
+              "Peticiones que pueden fallar el umbral",
+              "Réplicas del Deployment",
+              "Días del SLO"
+            ],
+            "en": [
+              "Minutes of outage over 30 days",
+              "Requests that may miss the threshold",
+              "Deployment replicas",
+              "Days in the SLO"
+            ]
+          },
+          "correct": 1,
+          "explanation": {
+            "es": "El SLO de la lección habla de peticiones bajo 300 ms, no del reloj.",
+            "en": "The lesson's SLO talks about requests under 300 ms, not about the clock."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "432.0 es la salida de 30 * 24 * 60 * 0.01. ¿En qué unidad está?",
+            "en": "432.0 is the output of 30 * 24 * 60 * 0.01. What unit is it in?"
+          },
+          "options": {
+            "es": [
+              "Peticiones",
+              "Minutos de un mes de 30 días",
+              "Porcentaje ya gastado",
+              "Pods"
+            ],
+            "en": [
+              "Requests",
+              "Minutes of a 30-day month",
+              "Percentage already spent",
+              "Pods"
+            ]
+          },
+          "correct": 1,
+          "explanation": {
+            "es": "24 * 60 son los minutos de un día. El 0.01 es el 1% que el 99% deja libre.",
+            "en": "24 * 60 is the minutes in a day. The 0.01 is the 1% that 99% leaves free."
+          }
+        },
+        {
+          "type": "TRUE_FALSE",
+          "question": {
+            "es": "El SLA y el SLO son el mismo número, con el mismo dueño.",
+            "en": "The SLA and the SLO are the same number, with the same owner."
+          },
+          "correct": false,
+          "explanation": {
+            "es": "El SLA es el contrato con quien paga. El SLO es la meta interna, y suele ser más estricta.",
+            "en": "The SLA is the contract with whoever pays. The SLO is the internal target, and it is usually stricter."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "Presupuesto de error en cero. ¿Qué cambio paras primero?",
+            "en": "Error budget at zero. Which change do you stop first?"
+          },
+          "options": {
+            "es": [
+              "El despliegue arriesgado",
+              "La alerta que ya está sonando",
+              "El backup que nunca probaste",
+              "El log del caso"
+            ],
+            "en": [
+              "The risky deploy",
+              "The alert that is already ringing",
+              "The backup you never tested",
+              "The case log"
+            ]
+          },
+          "correct": 0,
+          "explanation": {
+            "es": "El presupuesto es el permiso para cambiar. En cero, primero se recupera margen.",
+            "en": "The budget is permission to change. At zero, you earn margin back first."
+          }
+        }
+      ],
+      "gaps": {
+        "es": "El SLI es la medida, el SLO es la meta interna y el SLA es el contrato con el cliente, a menudo con una pena si se incumple. El SLO se pone más estricto que el SLA para enterarte antes. Un 99% de peticiones bajo 300 ms no es lo mismo que un 99% de minutos en pie: el primero cuenta eventos, el segundo cuenta reloj. 1000 peticiones lentas y 432 minutos son presupuestos distintos. No los sumes.",
+        "en": "The SLI is the measure, the SLO is the internal target, and the SLA is the contract with the customer, often with a penalty if you miss it. The SLO is set stricter than the SLA so you hear about it first. 99% of requests under 300 ms is not the same as 99% of minutes up: the first counts events, the second counts the clock. 1000 slow requests and 432 minutes are different budgets. Do not add them together."
+      }
+    },
+    "alerts-and-oncall": {
+      "diagram": {
+        "type": "flowchart",
+        "title": {
+          "es": "De la regla a la primera acción",
+          "en": "From the rule to the first action"
+        },
+        "nodes": [
+          {
+            "icon": "🚨",
+            "label": {
+              "es": "Síntoma",
+              "en": "Symptom"
+            },
+            "description": {
+              "es": "La primera línea dice qué duele.",
+              "en": "The first line says what hurts."
+            }
+          },
+          {
+            "icon": "📞",
+            "label": {
+              "es": "Guardia",
+              "en": "On call"
+            },
+            "description": {
+              "es": "Hay una persona, y un relevo.",
+              "en": "There is a person, and a handoff."
+            }
+          },
+          {
+            "icon": "📜",
+            "label": {
+              "es": "Runbook",
+              "en": "Runbook"
+            },
+            "description": {
+              "es": "El primer comando ya está escrito.",
+              "en": "The first command is already written."
+            }
+          },
+          {
+            "icon": "📅",
+            "label": {
+              "es": "Silencio",
+              "en": "Silence"
+            },
+            "description": {
+              "es": "Si se calla, tiene fecha de revisión.",
+              "en": "If it is muted, it has a review date."
+            }
+          }
+        ]
+      },
+      "terminal": [
+        {
+          "command": "head -n 1 ~/practica/guardia/alerta.txt",
+          "output": "síntoma: 5xx mayor a 1% durante 5 min",
+          "explanation": {
+            "es": "La primera línea es el síntoma, no el nombre del servidor.",
+            "en": "The first line is the symptom, not the server name."
+          }
+        },
+        {
+          "command": "grep '^comando:' ~/practica/guardia/alerta.txt",
+          "output": "comando: curl -sG http://127.0.0.1:9090/api/v1/query --data-urlencode 'query=up'",
+          "explanation": {
+            "es": "Ese es el primer paso del runbook. Quien está de guardia no improvisa el comando.",
+            "en": "That is the runbook's first step. The person on call does not invent the command."
+          }
+        }
+      ],
+      "practice": {
+        "title": {
+          "es": "Escribe una alerta que se puede atender",
+          "en": "Write an alert someone can act on"
+        },
+        "goal": {
+          "es": "Dejar síntoma, primer comando, dueño y una fecha si hubiera silencio.",
+          "en": "Leave a symptom, a first command, an owner, and a date if it were silenced."
+        },
+        "steps": [
+          {
+            "instruction": {
+              "es": "Crea el archivo de la alerta.",
+              "en": "Create the alert file."
+            },
+            "command": "mkdir -p ~/practica/guardia\ncat > ~/practica/guardia/alerta.txt << 'EOF'\nsíntoma: 5xx mayor a 1% durante 5 min\ncomando: curl -sG http://127.0.0.1:9090/api/v1/query --data-urlencode 'query=up'\ndueño: quién está de guardia\nrevisar-silencio: 2026-12-23\nEOF\n",
+            "expected": {
+              "es": "Existe ~/practica/guardia/alerta.txt con cuatro líneas.",
+              "en": "~/practica/guardia/alerta.txt exists with four lines."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Lee solo el síntoma.",
+              "en": "Read only the symptom."
+            },
+            "command": "head -n 1 ~/practica/guardia/alerta.txt",
+            "expected": {
+              "es": "síntoma: 5xx mayor a 1% durante 5 min",
+              "en": "síntoma: 5xx mayor a 1% durante 5 min"
+            }
+          },
+          {
+            "instruction": {
+              "es": "Lee el primer comando.",
+              "en": "Read the first command."
+            },
+            "command": "grep '^comando:' ~/practica/guardia/alerta.txt",
+            "expected": {
+              "es": "Una línea que empieza por comando: y contiene query=up.",
+              "en": "A line that starts with comando: and contains query=up."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Comprueba que el silencio tiene fecha.",
+              "en": "Check that the silence has a date."
+            },
+            "command": "grep revisar-silencio ~/practica/guardia/alerta.txt",
+            "expected": {
+              "es": "revisar-silencio: 2026-12-23",
+              "en": "revisar-silencio: 2026-12-23"
+            }
+          }
+        ]
+      },
+      "quiz": [
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "head -n 1 muestra el síntoma de los 5xx. ¿Por qué va primero?",
+            "en": "head -n 1 shows the 5xx symptom. Why does it come first?"
+          },
+          "options": {
+            "es": [
+              "Porque el nombre del host se busca después de saber qué duele",
+              "Porque reemplaza al runbook",
+              "Porque apaga la alerta",
+              "Porque es el SLA firmado"
+            ],
+            "en": [
+              "Because the host name is looked up after you know what hurts",
+              "Because it replaces the runbook",
+              "Because it turns the alert off",
+              "Because it is the signed SLA"
+            ]
+          },
+          "correct": 0,
+          "explanation": {
+            "es": "Sin el síntoma, la guardia no sabe si tiene que actuar.",
+            "en": "Without the symptom, the on-call person does not know whether to act."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "¿Qué línea del archivo es el primer paso del runbook?",
+            "en": "Which line of the file is the runbook's first step?"
+          },
+          "options": {
+            "es": [
+              "La que empieza por dueño:",
+              "La que empieza por comando:",
+              "La que empieza por revisar-silencio:",
+              "El nombre del directorio"
+            ],
+            "en": [
+              "The one that starts with dueño:",
+              "The one that starts with comando:",
+              "The one that starts with revisar-silencio:",
+              "The directory name"
+            ]
+          },
+          "correct": 1,
+          "explanation": {
+            "es": "grep '^comando:' la encuentra. Es lo que se corre antes de entrar por SSH al azar.",
+            "en": "grep '^comando:' finds it. It is what you run before SSHing in at random."
+          }
+        },
+        {
+          "type": "TRUE_FALSE",
+          "question": {
+            "es": "Una alerta de CPU alta, sin un SLO roto, debe despertar a la guardia cada vez.",
+            "en": "A high-CPU alert, with no SLO broken, should wake the on-call person every time."
+          },
+          "correct": false,
+          "explanation": {
+            "es": "Eso es una causa posible. Va a un ticket. La guardia se reserva al síntoma que hay que atender ya.",
+            "en": "That is a possible cause. It goes to a ticket. On-call is reserved for the symptom someone must handle now."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "revisar-silencio: 2026-12-23 sirve para…",
+            "en": "revisar-silencio: 2026-12-23 is for…"
+          },
+          "options": {
+            "es": [
+              "Borrar la métrica ese día",
+              "No dejar el silencio para siempre",
+              "Rotar el secreto",
+              "Subir el SLO a 100%"
+            ],
+            "en": [
+              "Deleting the metric that day",
+              "Not leaving the silence in place forever",
+              "Rotating the secret",
+              "Raising the SLO to 100%"
+            ]
+          },
+          "correct": 1,
+          "explanation": {
+            "es": "Un silencio sin fecha esconde el incidente del mes que viene.",
+            "en": "A silence with no date hides next month's incident."
+          }
+        }
+      ],
+      "gaps": {
+        "es": "La alerta que llama a una persona tiene que ser un síntoma que se atiende ya: el SLO se quema, el sitio no responde, el disco va a llenarse. CPU alta o un deploy reciente son causas posibles: van a un ticket, no a la guardia, salvo que ya estén rompiendo el SLO. Si la alerta suena y nadie actúa, se reescribe o se borra. Silenciarla sin fecha es esconderla.",
+        "en": "The alert that pages a person has to be a symptom someone handles now: the SLO is burning, the site does not answer, the disk is about to fill. High CPU or a recent deploy are possible causes: they go to a ticket, not to on-call, unless they are already breaking the SLO. If the alert rings and nobody acts, rewrite it or delete it. Silencing it with no date hides it."
+      }
+    },
+    "secrets-managers": {
+      "diagram": {
+        "type": "flowchart",
+        "title": {
+          "es": "El secreto no entra al commit",
+          "en": "The secret does not enter the commit"
+        },
+        "nodes": [
+          {
+            "icon": "🔑",
+            "label": {
+              "es": "Gestor",
+              "en": "Manager"
+            },
+            "description": {
+              "es": "El valor vive fuera del repo.",
+              "en": "The value lives outside the repo."
+            }
+          },
+          {
+            "icon": "📄",
+            "label": {
+              "es": "Cifrado",
+              "en": "Ciphertext"
+            },
+            "description": {
+              "es": "SOPS puede commitear el archivo ya cifrado.",
+              "en": "SOPS can commit the file already encrypted."
+            }
+          },
+          {
+            "icon": "🚫",
+            "label": {
+              "es": ".gitignore",
+              "en": ".gitignore"
+            },
+            "description": {
+              "es": "El .env en claro ni siquiera se agrega.",
+              "en": "The clear .env is not even added."
+            }
+          },
+          {
+            "icon": "🧠",
+            "label": {
+              "es": "Memoria",
+              "en": "Memory"
+            },
+            "description": {
+              "es": "El proceso lo lee al arrancar.",
+              "en": "The process reads it at start."
+            }
+          }
+        ]
+      },
+      "terminal": [
+        {
+          "command": "git check-ignore -v .env",
+          "output": ".gitignore:1:.env\t.env",
+          "explanation": {
+            "es": "La regla .env ignora el archivo. El 1 es la línea del .gitignore.",
+            "en": "The .env rule ignores the file. The 1 is the line in .gitignore."
+          }
+        },
+        {
+          "command": "git status --short --ignored",
+          "output": "!! .env",
+          "explanation": {
+            "es": "!! marca un archivo ignorado. No aparece como cambio para commitear.",
+            "en": "!! marks an ignored file. It does not show up as a change to commit."
+          }
+        }
+      ],
+      "practice": {
+        "title": {
+          "es": "Deja el token falso fuera de git",
+          "en": "Keep the fake token out of git"
+        },
+        "goal": {
+          "es": "Ignorar un .env y comprobar que git no lo ofrece en el commit.",
+          "en": "Ignore a .env and check that git does not offer it in the commit."
+        },
+        "steps": [
+          {
+            "instruction": {
+              "es": "Crea un repo con una regla .env.",
+              "en": "Create a repo with a .env rule."
+            },
+            "command": "mkdir -p ~/practica/secretos && git init -b main ~/practica/secretos && git -C ~/practica/secretos config user.email alumno@ejemplo.com && git -C ~/practica/secretos config user.name Alumno && printf '.env\\n' > ~/practica/secretos/.gitignore && git -C ~/practica/secretos add .gitignore && git -C ~/practica/secretos commit -m \"ignora secretos\"",
+            "expected": {
+              "es": "Un commit ignora secretos.",
+              "en": "A commit ignora secretos."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Escribe un token falso en .env.",
+              "en": "Write a fake token in .env."
+            },
+            "command": "printf 'TOKEN=cambia-esto\\n' > ~/practica/secretos/.env",
+            "expected": {
+              "es": "El archivo .env existe y no es un secreto real.",
+              "en": "The .env file exists and it is not a real secret."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Comprueba la regla.",
+              "en": "Check the rule."
+            },
+            "command": "git -C ~/practica/secretos check-ignore -v .env",
+            "expected": {
+              "es": ".gitignore:1:.env seguido de .env.",
+              "en": ".gitignore:1:.env followed by .env."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Mira el status, incluidos los ignorados.",
+              "en": "Look at the status, including ignored files."
+            },
+            "command": "git -C ~/practica/secretos status --short --ignored",
+            "expected": {
+              "es": "!! .env y ninguna línea que agregue el token.",
+              "en": "!! .env and no line that adds the token."
+            }
+          }
+        ]
+      },
+      "quiz": [
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "git status --short --ignored muestra !! .env. ¿Qué significa?",
+            "en": "git status --short --ignored shows !! .env. What does it mean?"
+          },
+          "options": {
+            "es": [
+              "El token ya está en el último commit",
+              "Git ve el archivo y la regla lo deja fuera del commit",
+              "El .env está cifrado",
+              "Hay que hacer push --force"
+            ],
+            "en": [
+              "The token is already in the last commit",
+              "Git sees the file and the rule keeps it out of the commit",
+              "The .env is encrypted",
+              "You need to push --force"
+            ]
+          },
+          "correct": 1,
+          "explanation": {
+            "es": "!! es ignorado. Un archivo para commitear saldría con A o M, sin los dos signos.",
+            "en": "!! means ignored. A file to commit would show as A or M, without the two marks."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "¿Qué comando confirma qué línea del .gitignore tapa .env?",
+            "en": "Which command confirms which .gitignore line covers .env?"
+          },
+          "options": {
+            "es": [
+              "git check-ignore -v .env",
+              "git log --oneline",
+              "terraform output",
+              "kubectl get secret"
+            ],
+            "en": [
+              "git check-ignore -v .env",
+              "git log --oneline",
+              "terraform output",
+              "kubectl get secret"
+            ]
+          },
+          "correct": 0,
+          "explanation": {
+            "es": "La salida cita el archivo, el número de línea y la regla.",
+            "en": "The output cites the file, the line number, and the rule."
+          }
+        },
+        {
+          "type": "TRUE_FALSE",
+          "question": {
+            "es": "Un .env que ya estuvo en un commit queda a salvo si el commit siguiente lo borra.",
+            "en": "A .env that was already in a commit is safe if the next commit deletes it."
+          },
+          "correct": false,
+          "explanation": {
+            "es": "Sigue en la historia y en los clones viejos. Hay que rotar el valor.",
+            "en": "It is still in the history and in old clones. The value has to be rotated."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "SOPS deja en git…",
+            "en": "SOPS leaves in git…"
+          },
+          "options": {
+            "es": [
+              "El valor en claro, con otro nombre",
+              "El archivo cifrado. La clave se queda fuera.",
+              "La clave privada age",
+              "El state de Terraform"
+            ],
+            "en": [
+              "The clear value, under another name",
+              "The encrypted file. The key stays outside.",
+              "The age private key",
+              "The Terraform state"
+            ]
+          },
+          "correct": 1,
+          "explanation": {
+            "es": "El cifrado viaja. La clave que lo abre no entra al repositorio.",
+            "en": "The ciphertext travels. The key that opens it does not enter the repository."
+          }
+        }
+      ],
+      "gaps": {
+        "es": "El YAML cifrado con SOPS puede estar en git. La clave privada (age, PGP o KMS) no. Por defecto SOPS cifra los valores y deja las claves del YAML legibles, para que el diff se pueda leer. Quien clona el repo sin la clave ve el cifrado, no el secreto. .gitignore evita el próximo accidente. No saca un valor que ya se commiteó: eso se rota.",
+        "en": "A YAML file encrypted with SOPS can live in git. The private key (age, PGP, or KMS) cannot. By default SOPS encrypts the values and leaves the YAML keys readable, so the diff can be read. Whoever clones the repo without the key sees the ciphertext, not the secret. .gitignore prevents the next accident. It does not remove a value that was already committed: that gets rotated."
+      }
+    },
+    "leak-and-rotation": {
+      "diagram": {
+        "type": "flowchart",
+        "title": {
+          "es": "Qué hacer si el valor ya salió",
+          "en": "What to do if the value already got out"
+        },
+        "nodes": [
+          {
+            "icon": "🚨",
+            "label": {
+              "es": "Fuga",
+              "en": "Leak"
+            },
+            "description": {
+              "es": "El token estuvo en un commit, un log o un chat.",
+              "en": "The token was in a commit, a log, or a chat."
+            }
+          },
+          {
+            "icon": "⛔",
+            "label": {
+              "es": "Revocar",
+              "en": "Revoke"
+            },
+            "description": {
+              "es": "El emisor deja de aceptar el valor viejo.",
+              "en": "The issuer stops accepting the old value."
+            }
+          },
+          {
+            "icon": "🆕",
+            "label": {
+              "es": "Nuevo",
+              "en": "New"
+            },
+            "description": {
+              "es": "Se emite otro y se entrega por el gestor.",
+              "en": "Another is issued and delivered through the manager."
+            }
+          },
+          {
+            "icon": "🔎",
+            "label": {
+              "es": "Buscar",
+              "en": "Search"
+            },
+            "description": {
+              "es": "git log -S encuentra el texto en la historia.",
+              "en": "git log -S finds the text in history."
+            }
+          }
+        ]
+      },
+      "terminal": [
+        {
+          "command": "git log -S 'cambia-esto' --oneline --all",
+          "output": "a63106f quita el archivo\n7538bd2 accidente",
+          "explanation": {
+            "es": "Hay dos commits: el que metió el texto y el que lo quitó. Borrar el archivo no lo saca de la historia. Tus hashes serán otros.",
+            "en": "There are two commits: the one that added the text and the one that removed it. Deleting the file does not take it out of history. Your hashes will be different."
+          }
+        },
+        {
+          "command": "git log -S 'cambia-esto' --oneline --all",
+          "output": "",
+          "explanation": {
+            "es": "Salida vacía: ningún commit de este repo agregó o quitó esa cadena. Es lo que quieres ver antes de un push.",
+            "en": "Empty output: no commit in this repo added or removed that string. It is what you want to see before a push."
+          }
+        }
+      ],
+      "practice": {
+        "title": {
+          "es": "Encuentra un token falso en la historia",
+          "en": "Find a fake token in history"
+        },
+        "goal": {
+          "es": "Ver que git log -S sigue mostrando el valor después de borrar el archivo.",
+          "en": "See that git log -S still shows the value after the file is deleted."
+        },
+        "steps": [
+          {
+            "instruction": {
+              "es": "Crea un repo y commitea un token falso a propósito.",
+              "en": "Create a repo and commit a fake token on purpose."
+            },
+            "command": "mkdir -p ~/practica/fuga && git init -b main ~/practica/fuga && git -C ~/practica/fuga config user.email alumno@ejemplo.com && git -C ~/practica/fuga config user.name Alumno && printf 'TOKEN=cambia-esto\\n' > ~/practica/fuga/secreto.txt && git -C ~/practica/fuga add secreto.txt && git -C ~/practica/fuga commit -m \"accidente\"",
+            "expected": {
+              "es": "Un commit accidente. No hagas push.",
+              "en": "An accidente commit. Do not push."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Borra el archivo en un segundo commit.",
+              "en": "Delete the file in a second commit."
+            },
+            "command": "git -C ~/practica/fuga rm secreto.txt && git -C ~/practica/fuga commit -m \"quita el archivo\"",
+            "expected": {
+              "es": "secreto.txt ya no está en el directorio. El commit nuevo existe.",
+              "en": "secreto.txt is no longer in the directory. The new commit exists."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Busca la cadena en toda la historia.",
+              "en": "Search for the string in the whole history."
+            },
+            "command": "git -C ~/practica/fuga log -S 'cambia-esto' --oneline --all",
+            "expected": {
+              "es": "Dos commits: quita el archivo y accidente.",
+              "en": "Two commits: quita el archivo and accidente."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Anota que el valor de práctica habría que revocarlo si fuera real.",
+              "en": "Note that the practice value would have to be revoked if it were real."
+            },
+            "command": "printf 'revocar en el emisor\\nbuscar en git, logs y state\\nentregar el valor nuevo\\n' > ~/practica/fuga/rotacion.txt && cat ~/practica/fuga/rotacion.txt",
+            "expected": {
+              "es": "Tres líneas: revocar, buscar y entregar el nuevo.",
+              "en": "Three lines: revoke, search, and deliver the new one."
+            }
+          }
+        ]
+      },
+      "quiz": [
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "git log -S sigue mostrando accidente después de quita el archivo. ¿Qué implica?",
+            "en": "git log -S still shows accidente after quita el archivo. What does that imply?"
+          },
+          "options": {
+            "es": [
+              "El token ya no existe en ningún lado",
+              "Borrar el archivo no lo saca de la historia",
+              "Git rotó el valor solo",
+              "El emisor ya lo rechazó"
+            ],
+            "en": [
+              "The token no longer exists anywhere",
+              "Deleting the file does not remove it from history",
+              "Git rotated the value by itself",
+              "The issuer already rejected it"
+            ]
+          },
+          "correct": 1,
+          "explanation": {
+            "es": "Los dos commits tocaron la cadena. La fuga sigue en los clones que tengan esa historia.",
+            "en": "Both commits touched the string. The leak is still in clones that have that history."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "¿Qué comando lista los commits que agregaron o quitaron cambia-esto?",
+            "en": "Which command lists the commits that added or removed cambia-esto?"
+          },
+          "options": {
+            "es": [
+              "git log -S 'cambia-esto' --oneline --all",
+              "git status",
+              "git branch",
+              "git config user.name"
+            ],
+            "en": [
+              "git log -S 'cambia-esto' --oneline --all",
+              "git status",
+              "git branch",
+              "git config user.name"
+            ]
+          },
+          "correct": 0,
+          "explanation": {
+            "es": "-S es la búsqueda por cadena en el diff. --all incluye todas las ramas.",
+            "en": "-S is the search by string in the diff. --all includes every branch."
+          }
+        },
+        {
+          "type": "TRUE_FALSE",
+          "question": {
+            "es": "Rotar es cambiarle el nombre a la variable y dejar el token viejo válido.",
+            "en": "Rotation is renaming the variable and leaving the old token valid."
+          },
+          "correct": false,
+          "explanation": {
+            "es": "Rotar es emitir uno nuevo y revocar el viejo en el emisor.",
+            "en": "Rotation is issuing a new one and revoking the old one at the issuer."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "git log -S no muestra el token. ¿Dónde más puede estar?",
+            "en": "git log -S does not show the token. Where else can it be?"
+          },
+          "options": {
+            "es": [
+              "En base64, en un log o en terraform.tfstate",
+              "Solo en el nombre de la rama",
+              "En el lock de providers, cifrado",
+              "En ningún otro sitio"
+            ],
+            "en": [
+              "In base64, in a log, or in terraform.tfstate",
+              "Only in the branch name",
+              "In the provider lock, encrypted",
+              "Nowhere else"
+            ]
+          },
+          "correct": 0,
+          "explanation": {
+            "es": "-S busca el texto exacto. El base64 y el state son otras copias.",
+            "en": "-S looks for the exact text. Base64 and state are other copies."
+          }
+        }
+      ],
+      "gaps": {
+        "es": "git log -S busca el texto exacto en los diffs. No ve el mismo token en base64, ni dentro de terraform.tfstate, ni en la salida de un contenedor o de un issue. Después de encontrarlo, el paso que corta la fuga es revocar en el emisor. Borrar el archivo, reescribir la historia o cambiar el nombre de la variable dejan el valor viejo válido. El runbook de rotación se ensaya con un token falso, como cambia-esto, antes de necesitarlo.",
+        "en": "git log -S looks for the exact text in diffs. It does not see the same token in base64, inside terraform.tfstate, or in a container's output or an issue. After you find it, the step that stops the leak is revoking it at the issuer. Deleting the file, rewriting history, or renaming the variable leave the old value valid. The rotation runbook is rehearsed with a fake token, like cambia-esto, before you need it."
+      }
+    },
+    "progressive-delivery": {
+      "diagram": {
+        "type": "comparison",
+        "title": {
+          "es": "Tres formas de no soltar el 100%",
+          "en": "Three ways to not release 100%"
+        },
+        "nodes": [
+          {
+            "icon": "🐤",
+            "label": {
+              "es": "Canary",
+              "en": "Canary"
+            },
+            "description": {
+              "es": "Un porcentaje mira el SLI antes del resto.",
+              "en": "A percentage watches the SLI before the rest."
+            }
+          },
+          {
+            "icon": "🔵",
+            "label": {
+              "es": "Blue/green",
+              "en": "Blue/green"
+            },
+            "description": {
+              "es": "La versión vieja sigue caliente.",
+              "en": "The old version stays warm."
+            }
+          },
+          {
+            "icon": "🚩",
+            "label": {
+              "es": "Flag",
+              "en": "Flag"
+            },
+            "description": {
+              "es": "El código llega apagado y se enciende por grupo.",
+              "en": "The code arrives off and is turned on for a group."
+            }
+          }
+        ]
+      },
+      "terminal": [
+        {
+          "command": "python3 -c 'n=1000; print(n // 100, n // 10, n)'",
+          "output": "10 100 1000",
+          "explanation": {
+            "es": "De 1000 peticiones, el 1% son 10 y el 10% son 100. Diez peticiones casi no alcanzan para ver un fallo.",
+            "en": "Out of 1000 requests, 1% is 10 and 10% is 100. Ten requests are barely enough to see a failure."
+          }
+        },
+        {
+          "command": "cat ~/practica/canary/plan.txt",
+          "output": "1% y al menos 100 peticiones\nsi 5xx del tramo nuevo > 1%: volver al digest anterior\ndigest-anterior: el id que ya servía",
+          "explanation": {
+            "es": "La condición de abortar está escrita antes de soltar tráfico. El regreso nombra un digest, no latest.",
+            "en": "The abort condition is written before you release traffic. The return names a digest, not latest."
+          }
+        }
+      ],
+      "practice": {
+        "title": {
+          "es": "Escribe el canary antes de soltarlo",
+          "en": "Write the canary before you release it"
+        },
+        "goal": {
+          "es": "Calcular cuántas peticiones ve cada porcentaje y dejar la condición de abortar.",
+          "en": "Compute how many requests each percentage sees and leave the abort condition."
+        },
+        "steps": [
+          {
+            "instruction": {
+              "es": "Calcula 1%, 10% y 100% de 1000 peticiones.",
+              "en": "Compute 1%, 10%, and 100% of 1000 requests."
+            },
+            "command": "python3 -c 'n=1000; print(n // 100, n // 10, n)'",
+            "expected": {
+              "es": "10 100 1000",
+              "en": "10 100 1000"
+            }
+          },
+          {
+            "instruction": {
+              "es": "Escribe el plan: porcentaje, mínimo de peticiones y la vuelta.",
+              "en": "Write the plan: percentage, minimum requests, and the way back."
+            },
+            "command": "mkdir -p ~/practica/canary && printf '1%% y al menos 100 peticiones\\nsi 5xx del tramo nuevo > 1%%: volver al digest anterior\\ndigest-anterior: el id que ya servía\\n' > ~/practica/canary/plan.txt",
+            "expected": {
+              "es": "El archivo tiene tres líneas.",
+              "en": "The file has three lines."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Lee la condición que aborta.",
+              "en": "Read the condition that aborts."
+            },
+            "command": "grep '5xx' ~/practica/canary/plan.txt",
+            "expected": {
+              "es": "Una línea que vuelve al digest anterior si el tramo nuevo pasa de 1% de 5xx.",
+              "en": "A line that returns to the previous digest if the new slice goes past 1% 5xx."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Confirma que la vuelta no dice latest.",
+              "en": "Confirm the way back does not say latest."
+            },
+            "command": "grep digest ~/practica/canary/plan.txt",
+            "expected": {
+              "es": "digest-anterior: el id que ya servía",
+              "en": "digest-anterior: el id que ya servía"
+            }
+          }
+        ]
+      },
+      "quiz": [
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "python3 imprime 10 100 1000. ¿Qué es el 10?",
+            "en": "python3 prints 10 100 1000. What is the 10?"
+          },
+          "options": {
+            "es": [
+              "El 1% de 1000 peticiones",
+              "Minutos de un SLO",
+              "Réplicas",
+              "El código HTTP"
+            ],
+            "en": [
+              "1% of 1000 requests",
+              "Minutes of an SLO",
+              "Replicas",
+              "The HTTP code"
+            ]
+          },
+          "correct": 0,
+          "explanation": {
+            "es": "n // 100 es el 1%. Con tan pocas peticiones el canary puede no ver el fallo.",
+            "en": "n // 100 is 1%. With so few requests the canary can miss the failure."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "La línea del plan dice volver al digest anterior. ¿Por qué no a latest?",
+            "en": "The plan line says return to the previous digest. Why not to latest?"
+          },
+          "options": {
+            "es": [
+              "latest queda clavado en la versión buena",
+              "latest se mueve. El digest nombra la versión que ya servía.",
+              "El digest borra la base",
+              "latest es el SLI"
+            ],
+            "en": [
+              "latest stays pinned to the good version",
+              "latest moves. The digest names the version that was already serving.",
+              "The digest deletes the database",
+              "latest is the SLI"
+            ]
+          },
+          "correct": 1,
+          "explanation": {
+            "es": "La etiqueta se reescribe. El digest no.",
+            "en": "The tag gets rewritten. The digest does not."
+          }
+        },
+        {
+          "type": "TRUE_FALSE",
+          "question": {
+            "es": "Un feature flag evita tener que desplegar el código.",
+            "en": "A feature flag avoids having to deploy the code."
+          },
+          "correct": false,
+          "explanation": {
+            "es": "El código igual se despliega. El flag decide si ese grupo lo ejecuta.",
+            "en": "The code is still deployed. The flag decides whether that group runs it."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "¿Qué archivo de esta práctica guarda la condición de abortar?",
+            "en": "Which file in this practice stores the abort condition?"
+          },
+          "options": {
+            "es": [
+              "~/practica/canary/plan.txt",
+              "terraform.tfstate",
+              "/etc/shadow",
+              "compose.yaml"
+            ],
+            "en": [
+              "~/practica/canary/plan.txt",
+              "terraform.tfstate",
+              "/etc/shadow",
+              "compose.yaml"
+            ]
+          },
+          "correct": 0,
+          "explanation": {
+            "es": "grep 5xx lo encuentra. La condición se escribe antes de soltar el tráfico.",
+            "en": "grep 5xx finds it. The condition is written before you release traffic."
+          }
+        }
+      ],
+      "gaps": {
+        "es": "Con poco tráfico, un canary del 1% durante diez minutos puede ser diez peticiones. Eso no alcanza para ver el fallo. Hace falta un mínimo de muestras, no solo un porcentaje, antes de subir al 10% y al 100%. Blue/green deja la versión vieja prendida para volver en un corte. El flag también se borra cuando ya no decide nada: si se queda, hay un camino que el CI ya no prueba.",
+        "en": "With little traffic, a 1% canary for ten minutes can be ten requests. That is not enough to see the failure. You need a minimum number of samples, not only a percentage, before you go to 10% and to 100%. Blue/green leaves the old version up so you can switch back in one cut. The flag is also deleted when it no longer decides anything: if it stays, there is a path CI no longer tests."
+      }
+    },
+    "game-days": {
+      "diagram": {
+        "type": "flowchart",
+        "title": {
+          "es": "Un ensayo con vuelta",
+          "en": "A drill with a way back"
+        },
+        "nodes": [
+          {
+            "icon": "🧪",
+            "label": {
+              "es": "Hipótesis",
+              "en": "Hypothesis"
+            },
+            "description": {
+              "es": "Una frase que se puede medir.",
+              "en": "A sentence you can measure."
+            }
+          },
+          {
+            "icon": "🔌",
+            "label": {
+              "es": "Corte",
+              "en": "Cut"
+            },
+            "description": {
+              "es": "Apagas una copia, no la única base.",
+              "en": "You turn off one copy, not the only database."
+            }
+          },
+          {
+            "icon": "⏱️",
+            "label": {
+              "es": "Reloj",
+              "en": "Clock"
+            },
+            "description": {
+              "es": "Anotas detección y recuperación.",
+              "en": "You write down detection and recovery."
+            }
+          },
+          {
+            "icon": "✅",
+            "label": {
+              "es": "Acción",
+              "en": "Action"
+            },
+            "description": {
+              "es": "Queda un cambio con dueño.",
+              "en": "A change with an owner remains."
+            }
+          }
+        ]
+      },
+      "terminal": [
+        {
+          "command": "test -f ~/practica/ensayo/servicio.txt || echo caido",
+          "output": "caido",
+          "explanation": {
+            "es": "caido es la detección: el archivo no está. Si lo miras solo con los ojos, mediste tu atención, no una alerta.",
+            "en": "caido is the detection: the file is not there. If you only look with your eyes, you measured your attention, not an alert."
+          }
+        },
+        {
+          "command": "test -f ~/practica/ensayo/servicio.txt && echo recuperado",
+          "output": "recuperado",
+          "explanation": {
+            "es": "La parada del ensayo funcionó: el archivo volvió. Sin esa línea no sabes si puedes deshacer el corte.",
+            "en": "The drill's stop worked: the file came back. Without that line you do not know whether you can undo the cut."
+          }
+        }
+      ],
+      "practice": {
+        "title": {
+          "es": "Rompe un archivo de práctica y regrésalo",
+          "en": "Break a practice file and put it back"
+        },
+        "goal": {
+          "es": "Medir una caída chica, con hipótesis, parada y una acción escrita.",
+          "en": "Measure a small outage, with a hypothesis, a stop, and a written action."
+        },
+        "steps": [
+          {
+            "instruction": {
+              "es": "Escribe la hipótesis y crea el archivo que vas a esconder.",
+              "en": "Write the hypothesis and create the file you will hide."
+            },
+            "command": "mkdir -p ~/practica/ensayo && printf 'hipotesis: si falta servicio.txt, el chequeo imprime caido\\nparada: devolver el archivo\\n' > ~/practica/ensayo/plan.txt && printf 'ok\\n' > ~/practica/ensayo/servicio.txt",
+            "expected": {
+              "es": "plan.txt y servicio.txt existen.",
+              "en": "plan.txt and servicio.txt exist."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Esconde el archivo. No borres nada fuera de ~/practica/ensayo.",
+              "en": "Hide the file. Do not delete anything outside ~/practica/ensayo."
+            },
+            "command": "mv ~/practica/ensayo/servicio.txt ~/practica/ensayo/servicio.txt.fuera",
+            "expected": {
+              "es": "servicio.txt ya no está. servicio.txt.fuera sí.",
+              "en": "servicio.txt is gone. servicio.txt.fuera is there."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Detecta la falta con un comando, no a ojo.",
+              "en": "Detect the absence with a command, not by eye."
+            },
+            "command": "test -f ~/practica/ensayo/servicio.txt || echo caido",
+            "expected": {
+              "es": "caido",
+              "en": "caido"
+            }
+          },
+          {
+            "instruction": {
+              "es": "Aplica la parada y comprueba.",
+              "en": "Apply the stop and check."
+            },
+            "command": "mv ~/practica/ensayo/servicio.txt.fuera ~/practica/ensayo/servicio.txt && test -f ~/practica/ensayo/servicio.txt && echo recuperado",
+            "expected": {
+              "es": "recuperado",
+              "en": "recuperado"
+            }
+          },
+          {
+            "instruction": {
+              "es": "Deja una acción con dueño.",
+              "en": "Leave an action with an owner."
+            },
+            "command": "printf 'acción: agregar el test -f al script de chequeo\\ndueño: quién escribió el ensayo\\n' >> ~/practica/ensayo/plan.txt && tail -n 2 ~/practica/ensayo/plan.txt",
+            "expected": {
+              "es": "Dos líneas: acción y dueño.",
+              "en": "Two lines: acción and dueño."
+            }
+          }
+        ]
+      },
+      "quiz": [
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "El comando imprime caido. ¿Qué midió?",
+            "en": "The command prints caido. What did it measure?"
+          },
+          "options": {
+            "es": [
+              "Que el archivo no está, con un chequeo que se puede repetir",
+              "El SLO del mes",
+              "Quién borró el archivo",
+              "El secreto de producción"
+            ],
+            "en": [
+              "That the file is missing, with a check that can be repeated",
+              "The month's SLO",
+              "Who deleted the file",
+              "The production secret"
+            ]
+          },
+          "correct": 0,
+          "explanation": {
+            "es": "test -f es la detección. Mirar la carpeta a ojo no deja un número.",
+            "en": "test -f is the detection. Looking at the folder by eye does not leave a number."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "¿Qué comando devuelve el archivo en este ensayo?",
+            "en": "Which command puts the file back in this drill?"
+          },
+          "options": {
+            "es": [
+              "mv servicio.txt.fuera servicio.txt",
+              "git push --force",
+              "kubectl delete namespace kube-system",
+              "terraform destroy en producción"
+            ],
+            "en": [
+              "mv servicio.txt.fuera servicio.txt",
+              "git push --force",
+              "kubectl delete namespace kube-system",
+              "terraform destroy in production"
+            ]
+          },
+          "correct": 0,
+          "explanation": {
+            "es": "La parada estaba escrita antes del corte. El ensayo no inventa el deshacer.",
+            "en": "The stop was written before the cut. The drill does not invent the undo."
+          }
+        },
+        {
+          "type": "TRUE_FALSE",
+          "question": {
+            "es": "El primer ensayo destructivo se hace en producción, para que sea realista.",
+            "en": "The first destructive drill is done in production, so it is realistic."
+          },
+          "correct": false,
+          "explanation": {
+            "es": "Se empieza en un entorno que puedes apagar. Producción no es el primer borrado de una base.",
+            "en": "You start in an environment you can turn off. Production is not the first database delete."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "tail muestra acción y dueño. ¿Para qué está esa pareja?",
+            "en": "tail shows acción and dueño. What is that pair for?"
+          },
+          "options": {
+            "es": [
+              "Señalar al culpable del ensayo",
+              "Dejar un cambio concreto con una persona",
+              "Apagar la alerta para siempre",
+              "Publicar el secreto usado"
+            ],
+            "en": [
+              "Pointing at who is to blame for the drill",
+              "Leaving a concrete change with a person",
+              "Turning the alert off forever",
+              "Publishing the secret that was used"
+            ]
+          },
+          "correct": 1,
+          "explanation": {
+            "es": "Sin dueño, el siguiente ensayo descubre lo mismo.",
+            "en": "Without an owner, the next drill discovers the same thing."
+          }
+        }
+      ],
+      "gaps": {
+        "es": "El reloj que importa es el de la alerta, no el de tu mirada. Si detectas el corte porque estás mirando la terminal, mediste tu atención. El ensayo tiene que disparar la misma señal que vería la guardia. La parada se escribe antes de empezar, y el primer corte destructivo no es en producción. Al final queda una acción con dueño: un chequeo, una alerta o un permiso que faltó.",
+        "en": "The clock that matters is the alert's, not your eyes. If you detect the cut because you are watching the terminal, you measured your attention. The drill has to fire the same signal on-call would see. The stop is written before you start, and the first destructive cut is not in production. At the end one action remains, with an owner: a check, an alert, or a permission that was missing."
+      }
+    }
+  }
+}

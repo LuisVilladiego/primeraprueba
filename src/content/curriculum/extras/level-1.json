@@ -1,0 +1,676 @@
+{
+  "level": 1,
+  "lessons": {
+    "the-terminal": {
+      "diagram": {
+        "type": "flowchart",
+        "title": { "es": "Qué pasa al pulsar Enter", "en": "What happens when you press Enter" },
+        "nodes": [
+          { "icon": "⌨️", "label": { "es": "Tú escribes", "en": "You type" }, "description": { "es": "La línea todavía no se ejecuta", "en": "The line has not run yet" } },
+          { "icon": "🪟", "label": { "es": "Terminal", "en": "Terminal" }, "description": { "es": "Muestra texto. No interpreta el comando", "en": "Shows text. It does not interpret the command" } },
+          { "icon": "🐚", "label": { "es": "Shell", "en": "Shell" }, "description": { "es": "Bash parte la línea en comando, opciones y argumentos", "en": "Bash splits the line into command, options, and arguments" } },
+          { "icon": "⚙️", "label": { "es": "Programa", "en": "Program" }, "description": { "es": "ls, cat u otro hace el trabajo", "en": "ls, cat, or another program does the work" } },
+          { "icon": "📺", "label": { "es": "Salida", "en": "Output" }, "description": { "es": "El texto vuelve a la terminal", "en": "The text comes back to the terminal" } }
+        ]
+      },
+      "terminal": [
+        {
+          "command": "ls -la /etc",
+          "output": "total 840\ndrwxr-xr-x  4 root root   4096 Dec 16 10:00 .\ndrwxr-xr-x 19 root root   4096 Dec 16 09:00 ..\n-rw-r--r--  1 root root    230 Dec 16 08:12 hostname",
+          "explanation": {
+            "es": "ls es el comando, -la son opciones y /etc es el argumento. Los nombres que empiezan por punto son ocultos. El punto solo es esta carpeta.",
+            "en": "ls is the command, -la are options, and /etc is the argument. Names that start with a dot are hidden. The single dot is this folder."
+          }
+        },
+        {
+          "command": "ls --help | head -n 3",
+          "output": "Usage: ls [OPTION]... [FILE]...\nList information about the FILEs (the current directory by default).\nSort entries alphabetically if none of -cftuvSUX nor --sort is specified.",
+          "explanation": {
+            "es": "Usage es el mapa del comando. En macOS usa man ls: el ls de BSD no trae --help.",
+            "en": "Usage is the command's map. On macOS use man ls: BSD ls has no --help."
+          }
+        }
+      ],
+      "practice": {
+        "title": { "es": "Lee el prompt y pide ayuda", "en": "Read the prompt and ask for help" },
+        "goal": { "es": "Reconocer la carpeta actual, abrir el manual de ls y dejar lista ~/practica.", "en": "Recognize the current folder, open the ls manual, and prepare ~/practica." },
+        "steps": [
+          { "instruction": { "es": "Muestra la ruta absoluta", "en": "Show the absolute path" }, "command": "pwd", "expected": { "es": "Una ruta que empieza por /", "en": "A path that starts with /" } },
+          { "instruction": { "es": "Lista la carpeta sin entrar en detalles", "en": "List the folder without extra detail" }, "command": "ls", "expected": { "es": "Nombres en columnas, sin permisos", "en": "Names in columns, without permissions" } },
+          { "instruction": { "es": "Abre el manual de ls y sal con q", "en": "Open the ls manual and leave with q" }, "command": "man ls", "expected": { "es": "El manual. q vuelve al prompt; la terminal sigue abierta", "en": "The manual. q returns to the prompt; the terminal stays open" } },
+          { "instruction": { "es": "Crea la carpeta de práctica", "en": "Create the practice folder" }, "command": "mkdir -p ~/practica && ls ~", "expected": { "es": "practica aparece en tu home", "en": "practica shows up in your home" } }
+        ]
+      },
+      "quiz": [
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": { "es": "En ls -la /etc, ¿cuál es el comando?", "en": "In ls -la /etc, which part is the command?" },
+          "options": { "es": ["ls", "-la", "/etc", "la"], "en": ["ls", "-la", "/etc", "la"] },
+          "correct": 0,
+          "explanation": { "es": "ls es el programa. -la son opciones y /etc es el argumento.", "en": "ls is the program. -la are options and /etc is the argument." }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": { "es": "El prompt termina en #. En el prompt por defecto, ¿qué indica?", "en": "The prompt ends in #. In the default prompt, what does that mean?" },
+          "options": { "es": ["Usuario normal", "Estás en /tmp", "Eres root", "El comando anterior falló"], "en": ["Normal user", "You are in /tmp", "You are root", "The previous command failed"] },
+          "correct": 2,
+          "explanation": { "es": "# es root. $ es un usuario normal. Un prompt editado puede mentir.", "en": "# is root. $ is a normal user. A customized prompt can lie." }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": { "es": "¿Qué hace sudo ls?", "en": "What does sudo ls do?" },
+          "options": { "es": ["Borra la carpeta", "Cierra la terminal", "Lista solo ocultos", "Ejecuta ls como administrador"], "en": ["Deletes the folder", "Closes the terminal", "Lists only hidden files", "Runs ls as the administrator"] },
+          "correct": 3,
+          "explanation": { "es": "sudo pide tu contraseña y lanza ese comando con privilegios. No lo combines con rm a ciegas.", "en": "sudo asks for your password and runs that command with privileges. Do not combine it with rm blindly." }
+        },
+        {
+          "type": "TRUE_FALSE",
+          "question": { "es": "Tab borra el comando que estás escribiendo.", "en": "Tab deletes the command you are typing." },
+          "correct": false,
+          "explanation": { "es": "Tab completa nombres. Ctrl+C interrumpe un comando que ya está corriendo.", "en": "Tab completes names. Ctrl+C interrupts a command that is already running." }
+        }
+      ]
+    },
+    "navigating-the-filesystem": {
+      "diagram": {
+        "type": "flowchart",
+        "title": { "es": "Tres pasos para no perderte", "en": "Three steps so you do not get lost" },
+        "nodes": [
+          { "icon": "📍", "label": { "es": "pwd", "en": "pwd" }, "description": { "es": "La ruta absoluta de donde estás", "en": "The absolute path of where you are" } },
+          { "icon": "📋", "label": { "es": "ls", "en": "ls" }, "description": { "es": "Qué hay en esa carpeta", "en": "What is in that folder" } },
+          { "icon": "🚶", "label": { "es": "cd", "en": "cd" }, "description": { "es": "Cambias de carpeta", "en": "You change folders" } },
+          { "icon": "🏠", "label": { "es": "~", "en": "~" }, "description": { "es": "Atajo a tu home. cd solo también vuelve ahí", "en": "Shortcut to your home. cd alone also returns there" } }
+        ]
+      },
+      "terminal": [
+        {
+          "command": "pwd",
+          "output": "/home/ana/practica",
+          "explanation": {
+            "es": "Es una ruta absoluta: empieza en /. El último tramo, practica, es la carpeta actual.",
+            "en": "It is an absolute path: it starts at /. The last piece, practica, is the current folder."
+          }
+        },
+        {
+          "command": "ls -la",
+          "output": "total 12\ndrwxr-xr-x 2 ana ana 4096 Dec 16 18:07 .\ndrwxr-x--- 8 ana ana 4096 Dec 16 18:05 ..\n-rw-r--r-- 1 ana ana   19 Dec 16 18:07 nota.txt",
+          "explanation": {
+            "es": ". es esta carpeta y .. es el padre. nota.txt es un archivo. Sin -a, ls esconde los que empiezan por punto.",
+            "en": ". is this folder and .. is the parent. nota.txt is a file. Without -a, ls hides names that start with a dot."
+          }
+        },
+        {
+          "command": "cd ~ && pwd",
+          "output": "/home/ana",
+          "explanation": {
+            "es": "~ es tu home. En macOS la ruta empieza por /Users, no por /home.",
+            "en": "~ is your home. On macOS the path starts with /Users, not /home."
+          }
+        }
+      ],
+      "practice": {
+        "title": { "es": "Sube y vuelve", "en": "Go up and come back" },
+        "goal": { "es": "Moverte entre ~ y ~/practica comprobando cada salto con pwd.", "en": "Move between ~ and ~/practica, checking each jump with pwd." },
+        "steps": [
+          { "instruction": { "es": "Ve al home y confirma", "en": "Go home and confirm" }, "command": "cd ~ && pwd", "expected": { "es": "Termina en tu usuario, no en practica", "en": "It ends in your user, not in practica" } },
+          { "instruction": { "es": "Entra a la carpeta de práctica", "en": "Enter the practice folder" }, "command": "mkdir -p ~/practica && cd ~/practica && pwd", "expected": { "es": "La ruta termina en /practica", "en": "The path ends in /practica" } },
+          { "instruction": { "es": "Sube al padre", "en": "Go up to the parent" }, "command": "cd .. && pwd", "expected": { "es": "Ya no termina en /practica", "en": "It no longer ends in /practica" } },
+          { "instruction": { "es": "Vuelve a la carpeta anterior", "en": "Return to the previous folder" }, "command": "cd - && pwd", "expected": { "es": "Otra vez la ruta que termina en /practica", "en": "The path that ends in /practica again" } }
+        ]
+      },
+      "quiz": [
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": { "es": "pwd imprime /home/ana/practica. ¿Dónde estás?", "en": "pwd prints /home/ana/practica. Where are you?" },
+          "options": { "es": ["En /", "En /home/ana/practica", "En /etc", "En el padre de /home"], "en": ["In /", "In /home/ana/practica", "In /etc", "In the parent of /home"] },
+          "correct": 1,
+          "explanation": { "es": "pwd dice la carpeta actual completa. El último nombre es practica.", "en": "pwd tells the full current folder. The last name is practica." }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": { "es": "¿Qué comando vuelve al home sin escribir la ruta?", "en": "Which command returns home without typing the path?" },
+          "options": { "es": ["cd", "ls", "pwd", "rm"], "en": ["cd", "ls", "pwd", "rm"] },
+          "correct": 0,
+          "explanation": { "es": "cd sin argumentos va a ~. pwd solo muestra; no mueve.", "en": "cd with no arguments goes to ~. pwd only shows; it does not move." }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": { "es": "Estás en /var/log. ¿Dónde te deja cd ../..?", "en": "You are in /var/log. Where does cd ../.. leave you?" },
+          "options": { "es": ["/var", "/var/log", "/home", "/"], "en": ["/var", "/var/log", "/home", "/"] },
+          "correct": 3,
+          "explanation": { "es": "Un .. sale de log a /var. El segundo .. sale de /var a /.", "en": "One .. leaves log for /var. The second .. leaves /var for /." }
+        },
+        {
+          "type": "TRUE_FALSE",
+          "question": { "es": "Una ruta que empieza por / depende de la carpeta actual.", "en": "A path that starts with / depends on the current folder." },
+          "correct": false,
+          "explanation": { "es": "Eso es una ruta absoluta. La relativa es la que no empieza por /.", "en": "That is an absolute path. A relative path is the one that does not start with /." }
+        }
+      ]
+    },
+    "filesystem-hierarchy": {
+      "gaps": {
+        "es": "Cuando escribes ls, el shell busca un ejecutable con ese nombre en los directorios de PATH.\nPuedes ver la lista con echo $PATH.\nEn Ubuntu, ls está en /usr/bin/ls. /bin es un enlace al mismo sitio.",
+        "en": "When you type ls, the shell looks for an executable of that name in the PATH directories.\nYou can see the list with echo $PATH.\nOn Ubuntu, ls is /usr/bin/ls. /bin is a link to the same place."
+      },
+      "diagram": {
+        "type": "flowchart",
+        "title": { "es": "Dónde buscar según el problema", "en": "Where to look based on the problem" },
+        "nodes": [
+          { "icon": "🏠", "label": { "es": "/home", "en": "/home" }, "description": { "es": "Carpetas de cada usuario", "en": "Each user's folders" } },
+          { "icon": "⚙️", "label": { "es": "/etc", "en": "/etc" }, "description": { "es": "Configuración en texto", "en": "Configuration as text" } },
+          { "icon": "📜", "label": { "es": "/var/log", "en": "/var/log" }, "description": { "es": "Registros que van creciendo", "en": "Logs that keep growing" } },
+          { "icon": "📦", "label": { "es": "/usr/bin", "en": "/usr/bin" }, "description": { "es": "Comandos como ls y cat", "en": "Commands such as ls and cat" } },
+          { "icon": "🧹", "label": { "es": "/tmp", "en": "/tmp" }, "description": { "es": "Temporal. Puede vaciarse al reiniciar", "en": "Temporary. It may be emptied on reboot" } }
+        ]
+      },
+      "terminal": [
+        {
+          "command": "ls /",
+          "output": "bin  boot  dev  etc  home  lib  media  mnt  opt  proc  root  run  sbin  srv  sys  tmp  usr  var",
+          "explanation": {
+            "es": "Todo cuelga de /. bin y sbin aparecen, pero en Ubuntu actual son enlaces a usr/bin y usr/sbin.",
+            "en": "Everything hangs from /. bin and sbin show up, but on current Ubuntu they are links to usr/bin and usr/sbin."
+          }
+        },
+        {
+          "command": "ls -ld /bin",
+          "output": "lrwxrwxrwx 1 root root 7 Apr 22 2024 /bin -> usr/bin",
+          "explanation": {
+            "es": "La l del principio y la flecha dicen que /bin no es una carpeta distinta: apunta a usr/bin.",
+            "en": "The leading l and the arrow say /bin is not a separate folder: it points at usr/bin."
+          }
+        }
+      ],
+      "practice": {
+        "title": { "es": "Recorre la raíz sin tocarla", "en": "Walk the root without touching it" },
+        "goal": { "es": "Reconocer /etc, /tmp y tu home, y no crear archivos en /.", "en": "Recognize /etc, /tmp, and your home, and do not create files in /." },
+        "steps": [
+          { "instruction": { "es": "Lista la raíz", "en": "List the root" }, "command": "ls /", "expected": { "es": "Ves etc y tmp. En Linux también home; en macOS, Users", "en": "You see etc and tmp. On Linux also home; on macOS, Users" } },
+          { "instruction": { "es": "Mira solo el principio de /etc", "en": "Look only at the start of /etc" }, "command": "ls /etc | head -n 5", "expected": { "es": "Cinco nombres. No se abre ningún editor", "en": "Five names. No editor opens" } },
+          { "instruction": { "es": "Lee la primera cuenta, sin modificarla", "en": "Read the first account, without changing it" }, "command": "head -n 1 /etc/passwd", "expected": { "es": "Una línea con campos separados por :", "en": "One line with fields separated by :" } },
+          { "instruction": { "es": "Vuelve a tu home", "en": "Return to your home" }, "command": "cd ~ && pwd", "expected": { "es": "Tu carpeta personal, no /", "en": "Your home folder, not /" } },
+          { "instruction": { "es": "Crea la práctica dentro del home, no en /", "en": "Create the practice folder inside home, not in /" }, "command": "mkdir -p ~/practica && ls ~", "expected": { "es": "practica está en el home", "en": "practica is in the home folder" } }
+        ]
+      },
+      "quiz": [
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": { "es": "¿Dónde está la configuración del sistema en texto?", "en": "Where is system configuration stored as text?" },
+          "options": { "es": ["/tmp", "/home", "/etc", "/proc"], "en": ["/tmp", "/home", "/etc", "/proc"] },
+          "correct": 2,
+          "explanation": { "es": "/etc guarda configuración. /tmp es temporal y /proc es virtual.", "en": "/etc holds configuration. /tmp is temporary and /proc is virtual." }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": { "es": "En Ubuntu actual, /bin es...", "en": "On current Ubuntu, /bin is..." },
+          "options": { "es": ["Un enlace a /usr/bin", "Un disco aparte", "La home de root", "La carpeta de logs"], "en": ["A link to /usr/bin", "A separate disk", "root's home", "The log folder"] },
+          "correct": 0,
+          "explanation": { "es": "ls -ld /bin muestra la flecha hacia usr/bin. /root es otra carpeta.", "en": "ls -ld /bin shows the arrow to usr/bin. /root is a different folder." }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": { "es": "¿Dónde dejas un archivo de prueba que puede borrarse al reiniciar?", "en": "Where do you put a practice file that may be deleted on reboot?" },
+          "options": { "es": ["/etc", "/boot", "/usr", "/tmp"], "en": ["/etc", "/boot", "/usr", "/tmp"] },
+          "correct": 3,
+          "explanation": { "es": "/tmp es temporal. No practiques creando archivos en /etc o /usr.", "en": "/tmp is temporary. Do not practice by creating files in /etc or /usr." }
+        },
+        {
+          "type": "TRUE_FALSE",
+          "question": { "es": "/root es la carpeta personal del administrador.", "en": "/root is the administrator's home folder." },
+          "correct": true,
+          "explanation": { "es": "/ es la raíz de todo. /root es solo el home de root.", "en": "/ is the root of everything. /root is only root's home." }
+        }
+      ]
+    },
+    "manipulating-files": {
+      "diagram": {
+        "type": "flowchart",
+        "title": { "es": "Armar y desarmar un árbol", "en": "Build and take apart a tree" },
+        "nodes": [
+          { "icon": "📁", "label": { "es": "mkdir", "en": "mkdir" }, "description": { "es": "Crea carpetas. -p crea los padres", "en": "Creates folders. -p creates parents" } },
+          { "icon": "📄", "label": { "es": "touch", "en": "touch" }, "description": { "es": "Crea un archivo vacío o le cambia la fecha", "en": "Creates an empty file or updates its date" } },
+          { "icon": "📋", "label": { "es": "cp", "en": "cp" }, "description": { "es": "Copia. -r incluye el contenido de una carpeta", "en": "Copies. -r includes a folder's contents" } },
+          { "icon": "✏️", "label": { "es": "mv", "en": "mv" }, "description": { "es": "Mueve o renombra. No deja el original", "en": "Moves or renames. It does not leave the original" } },
+          { "icon": "🗑️", "label": { "es": "rm", "en": "rm" }, "description": { "es": "Borra. No hay papelera", "en": "Deletes. There is no trash" } }
+        ]
+      },
+      "terminal": [
+        {
+          "command": "mkdir -p proyecto/{src,docs} && find proyecto -type d",
+          "output": "proyecto\nproyecto/docs\nproyecto/src",
+          "explanation": {
+            "es": "mkdir no imprime si sale bien. find muestra las tres carpetas. Las llaves las expande el shell, no mkdir.",
+            "en": "mkdir prints nothing when it works. find shows the three folders. The shell expands the braces, not mkdir."
+          }
+        },
+        {
+          "command": "cp -r src respaldo && find respaldo -type d",
+          "output": "respaldo\nrespaldo/src",
+          "explanation": {
+            "es": "Sin -r, cp rechaza una carpeta. Con -r copia el árbol. El original src sigue en su sitio.",
+            "en": "Without -r, cp refuses a folder. With -r it copies the tree. The original src stays in place."
+          }
+        }
+      ],
+      "practice": {
+        "title": { "es": "Arma un proyecto desechable", "en": "Build a disposable project" },
+        "goal": { "es": "Crear, copiar, renombrar y borrar solo dentro de ~/practica.", "en": "Create, copy, rename, and delete only inside ~/practica." },
+        "steps": [
+          { "instruction": { "es": "Crea la carpeta src", "en": "Create the src folder" }, "command": "mkdir -p ~/practica/proyecto/src", "expected": { "es": "Sin error", "en": "No error" } },
+          { "instruction": { "es": "Crea dos archivos vacíos", "en": "Create two empty files" }, "command": "touch ~/practica/proyecto/src/app.sh ~/practica/proyecto/LEEME.txt", "expected": { "es": "Sin error", "en": "No error" } },
+          { "instruction": { "es": "Copia el texto a src", "en": "Copy the text file into src" }, "command": "cp ~/practica/proyecto/LEEME.txt ~/practica/proyecto/src/LEEME.txt", "expected": { "es": "Quedan dos LEEME.txt: el original y la copia", "en": "Two LEEME.txt files remain: the original and the copy" } },
+          { "instruction": { "es": "Renombra el original", "en": "Rename the original" }, "command": "mv ~/practica/proyecto/LEEME.txt ~/practica/proyecto/README.txt", "expected": { "es": "LEEME.txt de la raíz del proyecto ya no existe", "en": "The project root LEEME.txt no longer exists" } },
+          { "instruction": { "es": "Borra solo la copia", "en": "Delete only the copy" }, "command": "rm ~/practica/proyecto/src/LEEME.txt && find ~/practica/proyecto -type f", "expected": { "es": "Ves app.sh y README.txt. No ves LEEME.txt", "en": "You see app.sh and README.txt. You do not see LEEME.txt" } }
+        ]
+      },
+      "quiz": [
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": { "es": "¿Qué copia una carpeta con su contenido?", "en": "What copies a folder and its contents?" },
+          "options": { "es": ["cp carpeta otra", "mv carpeta otra", "cp -r carpeta otra", "touch carpeta"], "en": ["cp folder other", "mv folder other", "cp -r folder other", "touch folder"] },
+          "correct": 2,
+          "explanation": { "es": "cp sin -r no copia carpetas. mv no deja el original.", "en": "cp without -r does not copy folders. mv does not leave the original." }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": { "es": "mkdir -p a/b/c sirve para...", "en": "mkdir -p a/b/c is for..." },
+          "options": { "es": ["Crear los padres que falten", "Borrar a", "Mover c", "Contar líneas"], "en": ["Creating missing parents", "Deleting a", "Moving c", "Counting lines"] },
+          "correct": 0,
+          "explanation": { "es": "-p crea toda la cadena y no falla si a/b/c ya existe.", "en": "-p creates the whole chain and does not fail if a/b/c already exists." }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": { "es": "Antes de rm -r ~/practica/viejo, ¿qué miras?", "en": "Before rm -r ~/practica/viejo, what do you look at?" },
+          "options": { "es": ["rm -rf /", "sudo rm -rf /", "cd /", "ls ~/practica/viejo"], "en": ["rm -rf /", "sudo rm -rf /", "cd /", "ls ~/practica/viejo"] },
+          "correct": 3,
+          "explanation": { "es": "ls confirma que esa es la carpeta. rm no pide papelera.", "en": "ls confirms that is the folder. rm has no trash." }
+        },
+        {
+          "type": "TRUE_FALSE",
+          "question": { "es": "cp archivo copia.txt deja un solo archivo, el nuevo.", "en": "cp file copy.txt leaves only one file, the new one." },
+          "correct": false,
+          "explanation": { "es": "cp deja los dos. Para quedarte con un solo nombre usa mv.", "en": "cp leaves both. To keep a single name, use mv." }
+        }
+      ]
+    },
+    "viewing-files": {
+      "diagram": {
+        "type": "comparison",
+        "title": { "es": "Cómo leer sin editar", "en": "How to read without editing" },
+        "nodes": [
+          { "icon": "📄", "label": { "es": "cat", "en": "cat" }, "description": { "es": "Archivo corto, de una vez", "en": "A short file, all at once" } },
+          { "icon": "📖", "label": { "es": "less", "en": "less" }, "description": { "es": "Archivo largo, por páginas. q sale", "en": "A long file, page by page. q quits" } },
+          { "icon": "⬆️", "label": { "es": "head", "en": "head" }, "description": { "es": "Solo el principio", "en": "Only the beginning" } },
+          { "icon": "⬇️", "label": { "es": "tail", "en": "tail" }, "description": { "es": "Solo el final, donde un log crece", "en": "Only the end, where a log grows" } }
+        ]
+      },
+      "terminal": [
+        {
+          "command": "head -n 2 /etc/os-release",
+          "output": "PRETTY_NAME=\"Ubuntu 24.04.5 LTS\"\nNAME=\"Ubuntu\"",
+          "explanation": {
+            "es": "head cortó en dos líneas. cat habría seguido. En macOS este archivo no está: usa un archivo de ~/practica.",
+            "en": "head stopped at two lines. cat would have continued. On macOS this file is missing: use a file in ~/practica."
+          }
+        },
+        {
+          "command": "tail -n 1 /etc/passwd",
+          "output": "ana:x:1000:1000:Ana:/home/ana:/bin/bash",
+          "explanation": {
+            "es": "tail muestra el final. El primer campo, antes de :, es el usuario. x no es la contraseña.",
+            "en": "tail shows the end. The first field, before :, is the user. x is not the password."
+          }
+        },
+        {
+          "command": "ls -l /etc/passwd",
+          "output": "-rw-r--r-- 1 root root 1234 Dec 16 08:00 /etc/passwd",
+          "explanation": {
+            "es": "ls -l no muestra el texto. Muestra dueño (root), tamaño y fecha. El nombre va al final.",
+            "en": "ls -l does not show the text. It shows the owner (root), size, and date. The name is at the end."
+          }
+        }
+      ],
+      "practice": {
+        "title": { "es": "Lee solo un extremo", "en": "Read only one end" },
+        "goal": { "es": "Crear un archivo de cinco líneas en ~/practica y ver principio y final sin less abierto de más.", "en": "Create a five-line file in ~/practica and see the start and the end without leaving less open." },
+        "steps": [
+          { "instruction": { "es": "Crea cinco líneas", "en": "Create five lines" }, "command": "mkdir -p ~/practica && printf 'uno\\ndos\\ntres\\ncuatro\\ncinco\\n' > ~/practica/lista.txt", "expected": { "es": "Sin error", "en": "No error" } },
+          { "instruction": { "es": "Mira el archivo completo", "en": "See the whole file" }, "command": "cat ~/practica/lista.txt", "expected": { "es": "Las cinco palabras, una por línea", "en": "The five words, one per line" } },
+          { "instruction": { "es": "Mira solo el principio", "en": "See only the start" }, "command": "head -n 2 ~/practica/lista.txt", "expected": { "es": "uno y dos", "en": "uno and dos" } },
+          { "instruction": { "es": "Mira solo el final", "en": "See only the end" }, "command": "tail -n 2 ~/practica/lista.txt", "expected": { "es": "cuatro y cinco", "en": "cuatro and cinco" } },
+          { "instruction": { "es": "Ábrelo en less y sal con q", "en": "Open it in less and leave with q" }, "command": "less ~/practica/lista.txt", "expected": { "es": "El paginador. q vuelve al prompt", "en": "The pager. q returns to the prompt" } }
+        ]
+      },
+      "quiz": [
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": { "es": "¿Qué muestra solo las primeras 5 líneas?", "en": "What shows only the first 5 lines?" },
+          "options": { "es": ["head -n 5 archivo", "tail -n 5 archivo", "rm archivo", "cd archivo"], "en": ["head -n 5 file", "tail -n 5 file", "rm file", "cd file"] },
+          "correct": 0,
+          "explanation": { "es": "head es el principio. tail es el final.", "en": "head is the start. tail is the end." }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": { "es": "ls -l /etc/passwd muestra...", "en": "ls -l /etc/passwd shows..." },
+          "options": { "es": ["Solo el texto del archivo", "Dueño, tamaño y fecha", "El PID del shell", "Las primeras 5 líneas"], "en": ["Only the file text", "Owner, size, and date", "The shell PID", "The first 5 lines"] },
+          "correct": 1,
+          "explanation": { "es": "ls -l es metadatos. El contenido se lee con cat, less, head o tail.", "en": "ls -l is metadata. The contents are read with cat, less, head, or tail." }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": { "es": "¿Qué puede pasar con cat /bin/ls?", "en": "What can happen with cat /bin/ls?" },
+          "options": { "es": ["Se crea un texto nuevo", "Cuenta las líneas de código", "La terminal se llena de basura", "Se borra /bin"], "en": ["A new text file is created", "It counts lines of code", "The terminal fills with garbage", "/bin is deleted"] },
+          "correct": 2,
+          "explanation": { "es": "/bin/ls es un programa. Si la pantalla queda rara, escribe reset y Enter.", "en": "/bin/ls is a program. If the screen looks wrong, type reset and Enter." }
+        },
+        {
+          "type": "TRUE_FALSE",
+          "question": { "es": "En un log, lo más nuevo suele estar al final del archivo.", "en": "In a log, the newest lines are usually at the end of the file." },
+          "correct": true,
+          "explanation": { "es": "Por eso tail, y tail -f si el archivo sigue creciendo.", "en": "That is why tail, and tail -f if the file keeps growing." }
+        }
+      ]
+    },
+    "finding-files": {
+      "diagram": {
+        "type": "flowchart",
+        "title": { "es": "Buscar sin recorrer todo el disco", "en": "Search without walking the whole disk" },
+        "nodes": [
+          { "icon": "🎯", "label": { "es": "Carpeta chica", "en": "Small folder" }, "description": { "es": "Home, ~/practica o /etc. No empieces en /", "en": "Home, ~/practica, or /etc. Do not start at /" } },
+          { "icon": "🔍", "label": { "es": "-name", "en": "-name" }, "description": { "es": "Compara el nombre, con mayúsculas", "en": "Compares the name, case-sensitive" } },
+          { "icon": "📄", "label": { "es": "-type f", "en": "-type f" }, "description": { "es": "Solo archivos. -type d solo carpetas", "en": "Files only. -type d is folders only" } },
+          { "icon": "📋", "label": { "es": "La ruta", "en": "The path" }, "description": { "es": "find imprime dónde está. Si no hay salida, no coincidió", "en": "find prints where it is. No output means no match" } }
+        ]
+      },
+      "terminal": [
+        {
+          "command": "find ~/practica -name \"*.txt\"",
+          "output": "/home/ana/practica/nota.txt\n/home/ana/practica/docs/nota.txt",
+          "explanation": {
+            "es": "Las comillas evitan que el shell expanda el * antes de que find lo vea. Cada línea es una ruta.",
+            "en": "The quotes stop the shell from expanding * before find sees it. Each line is a path."
+          }
+        },
+        {
+          "command": "find ~/practica -name Perdido.txt",
+          "output": "",
+          "explanation": {
+            "es": "Salida vacía: no hay un archivo con esa mayúscula. perdido.txt no cuenta. No es un error.",
+            "en": "Empty output: there is no file with that capital letter. perdido.txt does not count. It is not an error."
+          }
+        }
+      ],
+      "practice": {
+        "title": { "es": "Esconde un archivo y encuéntralo", "en": "Hide a file and find it" },
+        "goal": { "es": "Crear perdido.txt dentro de ~/practica y ver que -name distingue mayúsculas.", "en": "Create perdido.txt inside ~/practica and see that -name is case-sensitive." },
+        "steps": [
+          { "instruction": { "es": "Crea el archivo perdido", "en": "Create the lost file" }, "command": "mkdir -p ~/practica/notas && touch ~/practica/notas/perdido.txt", "expected": { "es": "Sin error", "en": "No error" } },
+          { "instruction": { "es": "Búscalo por el nombre exacto", "en": "Search for the exact name" }, "command": "find ~/practica -name perdido.txt", "expected": { "es": "Una ruta que termina en perdido.txt", "en": "A path that ends in perdido.txt" } },
+          { "instruction": { "es": "Prueba otra mayúscula", "en": "Try different capitalization" }, "command": "find ~/practica -name Perdido.txt", "expected": { "es": "No imprime nada", "en": "Prints nothing" } },
+          { "instruction": { "es": "Lista solo archivos, no carpetas", "en": "List only files, not folders" }, "command": "find ~/practica -type f", "expected": { "es": "Ves perdido.txt y otros archivos. No ves la carpeta notas sola", "en": "You see perdido.txt and other files. You do not see the notas folder by itself" } }
+        ]
+      },
+      "quiz": [
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": { "es": "¿Por qué las comillas en find . -name \"*.log\"?", "en": "Why the quotes in find . -name \"*.log\"?" },
+          "options": { "es": ["Para que el shell no expanda el *", "Para borrar los log", "Para contar líneas", "Para ver el final del archivo"], "en": ["So the shell does not expand *", "To delete the logs", "To count lines", "To see the end of the file"] },
+          "correct": 0,
+          "explanation": { "es": "Sin comillas, el shell reemplaza *.log por los archivos de esta carpeta y find no recibe el patrón.", "en": "Without quotes, the shell replaces *.log with files in this folder and find never receives the pattern." }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": { "es": "¿Por dónde conviene empezar?", "en": "Where should you start?" },
+          "options": { "es": ["Siempre por /", "Siempre por /proc", "Por la carpeta más chica posible", "Por /boot"], "en": ["Always at /", "Always at /proc", "At the smallest possible folder", "At /boot"] },
+          "correct": 2,
+          "explanation": { "es": "find / recorre todo y muestra Permission denied. Acota la ruta.", "en": "find / walks everything and prints Permission denied. Narrow the path." }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": { "es": "find no muestra perdido.txt al buscar Perdido.txt. ¿Por qué?", "en": "find does not show perdido.txt when you search for Perdido.txt. Why?" },
+          "options": { "es": ["El disco está lleno", "find no ve archivos nuevos", "Estás mirando /proc", "-name distingue mayúsculas"], "en": ["The disk is full", "find cannot see new files", "You are looking at /proc", "-name is case-sensitive"] },
+          "correct": 3,
+          "explanation": { "es": "perdido.txt y Perdido.txt son nombres distintos para -name.", "en": "perdido.txt and Perdido.txt are different names for -name." }
+        },
+        {
+          "type": "TRUE_FALSE",
+          "question": { "es": "find / es la forma habitual de buscar un archivo tuyo.", "en": "find / is the usual way to search for a file of yours." },
+          "correct": false,
+          "explanation": { "es": "Empieza en ~/practica, tu home o /etc. / es el último recurso.", "en": "Start in ~/practica, your home, or /etc. / is the last resort." }
+        }
+      ]
+    },
+    "text-processing": {
+      "diagram": {
+        "type": "flowchart",
+        "title": { "es": "De un log a un número", "en": "From a log to a number" },
+        "nodes": [
+          { "icon": "🔎", "label": { "es": "grep", "en": "grep" }, "description": { "es": "Se queda con las líneas que coinciden", "en": "Keeps the lines that match" } },
+          { "icon": "🔤", "label": { "es": "sort", "en": "sort" }, "description": { "es": "Junta las líneas iguales", "en": "Groups identical lines" } },
+          { "icon": "🧹", "label": { "es": "uniq", "en": "uniq" }, "description": { "es": "Quita repetidos que quedaron juntos", "en": "Drops duplicates that ended up together" } },
+          { "icon": "🔢", "label": { "es": "wc -l", "en": "wc -l" }, "description": { "es": "Cuenta líneas", "en": "Counts lines" } },
+          { "icon": "✂️", "label": { "es": "cut", "en": "cut" }, "description": { "es": "Se queda con una columna", "en": "Keeps one column" } }
+        ]
+      },
+      "terminal": [
+        {
+          "command": "grep -n error app.log",
+          "output": "2:error de red\n4:error de red",
+          "explanation": {
+            "es": "El número antes de los dos puntos es la línea. ERROR de disco no sale: grep distingue mayúsculas.",
+            "en": "The number before the colon is the line. ERROR de disco does not appear: grep is case-sensitive."
+          }
+        },
+        {
+          "command": "grep -i error app.log",
+          "output": "error de red\nerror de red\nERROR de disco",
+          "explanation": {
+            "es": "-i ignora mayúsculas. Por eso ahora sí aparece ERROR de disco.",
+            "en": "-i ignores case. That is why ERROR de disco shows up now."
+          }
+        },
+        {
+          "command": "cut -d: -f1 /etc/passwd | head -n 3",
+          "output": "root\ndaemon\nbin",
+          "explanation": {
+            "es": "-d: parte por dos puntos y -f1 deja el primer campo: el usuario. La contraseña no está en este archivo.",
+            "en": "-d: splits on colons and -f1 keeps the first field: the user. The password is not in this file."
+          }
+        }
+      ],
+      "practice": {
+        "title": { "es": "Cuenta errores distintos", "en": "Count distinct errors" },
+        "goal": { "es": "Filtrar ~/practica/app.log con grep, contar con wc y quitar repetidos con sort y uniq.", "en": "Filter ~/practica/app.log with grep, count with wc, and drop duplicates with sort and uniq." },
+        "steps": [
+          { "instruction": { "es": "Crea un log corto", "en": "Create a short log" }, "command": "mkdir -p ~/practica && printf 'error de red\\ninfo ok\\nerror de red\\nERROR de disco\\n' > ~/practica/app.log", "expected": { "es": "Sin error", "en": "No error" } },
+          { "instruction": { "es": "Busca error respetando mayúsculas, con número de línea", "en": "Search for error with case preserved, and line numbers" }, "command": "grep -n error ~/practica/app.log", "expected": { "es": "Dos líneas. No aparece ERROR de disco", "en": "Two lines. ERROR de disco does not appear" } },
+          { "instruction": { "es": "Repite sin importar mayúsculas", "en": "Repeat, ignoring case" }, "command": "grep -i error ~/practica/app.log", "expected": { "es": "Tres líneas, incluida ERROR de disco", "en": "Three lines, including ERROR de disco" } },
+          { "instruction": { "es": "Cuenta todas las líneas del archivo", "en": "Count every line in the file" }, "command": "wc -l ~/practica/app.log", "expected": { "es": "4 y el nombre del archivo", "en": "4 and the file name" } },
+          { "instruction": { "es": "Deja una sola vez cada nombre", "en": "Keep each name only once" }, "command": "printf 'ana\\nluis\\nana\\n' > ~/practica/nombres.txt && sort ~/practica/nombres.txt | uniq", "expected": { "es": "ana y luis, cada uno una vez", "en": "ana and luis, each once" } }
+        ]
+      },
+      "quiz": [
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": { "es": "grep -n imprime 4:error de red. ¿Qué es el 4?", "en": "grep -n prints 4:error de red. What is the 4?" },
+          "options": { "es": ["El tamaño en bytes", "El PID", "El número de línea", "El usuario"], "en": ["The size in bytes", "The PID", "The line number", "The user"] },
+          "correct": 2,
+          "explanation": { "es": "-n numera la línea. El texto va después de los dos puntos.", "en": "-n numbers the line. The text comes after the colon." }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": { "es": "¿Qué deja solo el primer campo de /etc/passwd?", "en": "What keeps only the first field of /etc/passwd?" },
+          "options": { "es": ["cut -d: -f1 /etc/passwd", "wc -l /etc/passwd", "rm /etc/passwd", "pwd"], "en": ["cut -d: -f1 /etc/passwd", "wc -l /etc/passwd", "rm /etc/passwd", "pwd"] },
+          "correct": 0,
+          "explanation": { "es": "cut recorta columnas. wc cuenta. No borres /etc/passwd.", "en": "cut trims columns. wc counts. Do not delete /etc/passwd." }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": { "es": "grep error no muestra ERROR. ¿Qué falta?", "en": "grep error does not show ERROR. What is missing?" },
+          "options": { "es": ["sudo", "-i", "-n", "head"], "en": ["sudo", "-i", "-n", "head"] },
+          "correct": 1,
+          "explanation": { "es": "-i ignora mayúsculas. -n solo agrega el número de línea.", "en": "-i ignores case. -n only adds the line number." }
+        },
+        {
+          "type": "TRUE_FALSE",
+          "question": { "es": "La contraseña está en texto claro en /etc/passwd.", "en": "The password is stored in clear text in /etc/passwd." },
+          "correct": false,
+          "explanation": { "es": "El segundo campo es x. El secreto está en /etc/shadow, que no se lee sin privilegios.", "en": "The second field is x. The secret is in /etc/shadow, which you cannot read without privileges." }
+        }
+      ]
+    },
+    "pipes-and-redirection": {
+      "gaps": {
+        "es": "Lo que viaja por el pipe es la salida normal (stdout). Los avisos de error van por otro canal, stderr, y por eso igual aparecen en la pantalla.\n2> errores.txt guarda solo esos avisos.\n2>/dev/null los descarta. No lo uses hasta saber qué error estás ocultando.\n< archivo manda ese archivo como entrada del comando, en lugar del teclado.",
+        "en": "What travels through the pipe is the normal output (stdout). Error messages go on another channel, stderr, so they still show on the screen.\n2> errors.txt saves only those messages.\n2>/dev/null discards them. Do not use it until you know which error you are hiding.\n< file sends that file as the command's input, instead of the keyboard."
+      },
+      "diagram": {
+        "type": "flowchart",
+        "title": { "es": "De la pantalla al archivo", "en": "From the screen to a file" },
+        "nodes": [
+          { "icon": "📋", "label": { "es": "ls", "en": "ls" }, "description": { "es": "Produce una línea por nombre", "en": "Produces one line per name" } },
+          { "icon": "🔀", "label": { "es": "|", "en": "|" }, "description": { "es": "Pasa esa salida al siguiente comando", "en": "Passes that output to the next command" } },
+          { "icon": "🔢", "label": { "es": "wc -l", "en": "wc -l" }, "description": { "es": "Al final de un pipe imprime solo el número", "en": "At the end of a pipe it prints only the number" } },
+          { "icon": "💾", "label": { "es": ">", "en": ">" }, "description": { "es": "Crea el archivo o borra lo que había", "en": "Creates the file or erases what was there" } },
+          { "icon": "➕", "label": { "es": ">>", "en": ">>" }, "description": { "es": "Añade al final sin borrar", "en": "Adds at the end without deleting" } }
+        ]
+      },
+      "terminal": [
+        {
+          "command": "ls /etc | wc -l",
+          "output": "142",
+          "explanation": {
+            "es": "Solo un número: wc está al final de un pipe y no recibe un nombre de archivo. El tuyo no será 142.",
+            "en": "Just a number: wc is at the end of a pipe and does not receive a file name. Yours will not be 142."
+          }
+        },
+        {
+          "command": "echo otra >> errores.txt && cat errores.txt",
+          "output": "error de red\notra",
+          "explanation": {
+            "es": ">> no borra la línea que ya estaba. > habría dejado solo otra.",
+            "en": ">> does not erase the line that was already there. > would have left only otra."
+          }
+        }
+      ],
+      "practice": {
+        "title": { "es": "Guarda y añade", "en": "Save and append" },
+        "goal": { "es": "Ver que > borra lo anterior y >> no, usando solo archivos de ~/practica.", "en": "See that > erases what was there and >> does not, using only files in ~/practica." },
+        "steps": [
+          { "instruction": { "es": "Prepara tres líneas", "en": "Prepare three lines" }, "command": "mkdir -p ~/practica && printf 'b\\na\\nb\\n' > ~/practica/nombres.txt", "expected": { "es": "Sin error", "en": "No error" } },
+          { "instruction": { "es": "Ordena, quita repetidos y guarda", "en": "Sort, drop duplicates, and save" }, "command": "sort ~/practica/nombres.txt | uniq > ~/practica/unicos.txt", "expected": { "es": "Sin error. La salida no aparece en pantalla", "en": "No error. The output does not appear on screen" } },
+          { "instruction": { "es": "Mira qué quedó", "en": "See what landed" }, "command": "cat ~/practica/unicos.txt", "expected": { "es": "a y después b", "en": "a and then b" } },
+          { "instruction": { "es": "Añade una línea sin borrar", "en": "Add a line without deleting" }, "command": "echo extra >> ~/practica/unicos.txt && cat ~/practica/unicos.txt", "expected": { "es": "a, b y extra", "en": "a, b, and extra" } },
+          { "instruction": { "es": "Sobrescribe el archivo a propósito", "en": "Overwrite the file on purpose" }, "command": "echo nuevo > ~/practica/unicos.txt && cat ~/practica/unicos.txt", "expected": { "es": "Solo la palabra nuevo", "en": "Only the word nuevo" } }
+        ]
+      },
+      "quiz": [
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": { "es": "ls | wc -l imprime 12. ¿Qué es el 12?", "en": "ls | wc -l prints 12. What is the 12?" },
+          "options": { "es": ["El PID", "Las líneas que imprimió ls", "Los bytes del disco", "El número de usuarios"], "en": ["The PID", "The lines ls printed", "The disk bytes", "The number of users"] },
+          "correct": 1,
+          "explanation": { "es": "El pipe le pasa a wc la salida de ls. En un pipe, wc -l no imprime un nombre de archivo.", "en": "The pipe feeds ls output to wc. In a pipe, wc -l does not print a file name." }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": { "es": "El archivo tenía a. echo b >> archivo. ¿Qué queda?", "en": "The file contained a. echo b >> file. What remains?" },
+          "options": { "es": ["Solo b", "Vacío", "a y después b", "Solo a"], "en": ["Only b", "Empty", "a and then b", "Only a"] },
+          "correct": 2,
+          "explanation": { "es": ">> añade. > habría dejado solo b.", "en": ">> appends. > would have left only b." }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": { "es": "echo hola > notas.txt se ejecuta dos veces. ¿Qué queda?", "en": "echo hola > notes.txt runs twice. What remains?" },
+          "options": { "es": ["hola, una vez", "hola hola", "El archivo desaparece", "Un error de pipe"], "en": ["hola, once", "hola hola", "The file disappears", "A pipe error"] },
+          "correct": 0,
+          "explanation": { "es": "Cada > borra lo anterior y escribe de nuevo. Queda una sola línea.", "en": "Each > erases what was there and writes again. One line remains." }
+        },
+        {
+          "type": "TRUE_FALSE",
+          "question": { "es": "El pipe | ejecuta el segundo comando como root.", "en": "The pipe | runs the second command as root." },
+          "correct": false,
+          "explanation": { "es": "El pipe solo conecta salida con entrada. Quien eleva privilegios es sudo.", "en": "The pipe only connects output to input. sudo is what raises privileges." }
+        }
+      ]
+    },
+    "basic-regular-expressions": {
+      "diagram": {
+        "type": "flowchart",
+        "title": { "es": "Leer un patrón de grep -E", "en": "Read a grep -E pattern" },
+        "nodes": [
+          { "icon": "📍", "label": { "es": "^", "en": "^" }, "description": { "es": "El principio de la línea", "en": "The start of the line" } },
+          { "icon": "🔚", "label": { "es": "$", "en": "$" }, "description": { "es": "El final de la línea", "en": "The end of the line" } },
+          { "icon": "🔢", "label": { "es": "[0-9]+", "en": "[0-9]+" }, "description": { "es": "Uno o más dígitos", "en": "One or more digits" } },
+          { "icon": "⚖️", "label": { "es": "a|b", "en": "a|b" }, "description": { "es": "Dentro de las comillas: esto o aquello", "en": "Inside the quotes: this or that" } }
+        ]
+      },
+      "terminal": [
+        {
+          "command": "grep -E '^hola' datos.txt",
+          "output": "hola mundo",
+          "explanation": {
+            "es": "^ exige el inicio de la línea. xhola no sale. HOLA tampoco: falta -i.",
+            "en": "^ requires the start of the line. xhola does not appear. Neither does HOLA: -i is missing."
+          }
+        },
+        {
+          "command": "grep -E '[0-9]+' datos.txt",
+          "output": "codigo 404",
+          "explanation": {
+            "es": "[0-9] es un dígito y + pide al menos uno. Una línea sin números no aparece.",
+            "en": "[0-9] is a digit and + requires at least one. A line with no numbers does not appear."
+          }
+        },
+        {
+          "command": "grep -E '\\.txt$' lista.txt",
+          "output": "nota.txt",
+          "explanation": {
+            "es": "\\. es un punto literal y $ es el final. txt.backup no coincide.",
+            "en": "\\. is a literal dot and $ is the end. txt.backup does not match."
+          }
+        }
+      ],
+      "practice": {
+        "title": { "es": "Filtra con un patrón", "en": "Filter with a pattern" },
+        "goal": { "es": "Separar, en un archivo de ~/practica, líneas por inicio, por dígitos y por final .txt.", "en": "In a file under ~/practica, separate lines by start, by digits, and by a .txt ending." },
+        "steps": [
+          { "instruction": { "es": "Crea cuatro líneas distintas", "en": "Create four different lines" }, "command": "mkdir -p ~/practica && printf 'hola mundo\\nxhola\\ncodigo 404\\nnota.txt\\n' > ~/practica/datos.txt", "expected": { "es": "Sin error", "en": "No error" } },
+          { "instruction": { "es": "Quédate con lo que empieza por hola", "en": "Keep what starts with hola" }, "command": "grep -E '^hola' ~/practica/datos.txt", "expected": { "es": "Solo hola mundo", "en": "Only hola mundo" } },
+          { "instruction": { "es": "Quédate con lo que tiene un número", "en": "Keep what contains a number" }, "command": "grep -E '[0-9]+' ~/practica/datos.txt", "expected": { "es": "Solo codigo 404", "en": "Only codigo 404" } },
+          { "instruction": { "es": "Quédate con lo que termina en .txt", "en": "Keep what ends in .txt" }, "command": "grep -E '\\.txt$' ~/practica/datos.txt", "expected": { "es": "Solo nota.txt", "en": "Only nota.txt" } }
+        ]
+      },
+      "quiz": [
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": { "es": "grep -E '^error' muestra...", "en": "grep -E '^error' shows..." },
+          "options": { "es": ["error fatal", "un error", "ERROR", "xerror"], "en": ["error fatal", "an error", "ERROR", "xerror"] },
+          "correct": 0,
+          "explanation": { "es": "^ ancla al inicio. xerror y un error no empiezan así. ERROR pide -i.", "en": "^ anchors to the start. xerror and un error do not start that way. ERROR needs -i." }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": { "es": "¿Cuál NO coincide con grep -E 'a.c'?", "en": "Which one does NOT match grep -E 'a.c'?" },
+          "options": { "es": ["abc", "ac", "a.c", "aXc"], "en": ["abc", "ac", "a.c", "aXc"] },
+          "correct": 1,
+          "explanation": { "es": "El punto pide un carácter. ac no tiene nada entre a y c.", "en": "The dot requires one character. ac has nothing between a and c." }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": { "es": "¿Qué patrón encuentra líneas que terminan en .txt?", "en": "Which pattern finds lines that end in .txt?" },
+          "options": { "es": ["^txt", "txt*", "\\.txt$", "[txt]"], "en": ["^txt", "txt*", "\\.txt$", "[txt]"] },
+          "correct": 2,
+          "explanation": { "es": "\\. es el punto literal y $ es el final. ^ sería el inicio.", "en": "\\. is a literal dot and $ is the end. ^ would be the start." }
+        },
+        {
+          "type": "TRUE_FALSE",
+          "question": { "es": "En grep -E 'error|fail', la barra | manda la salida a otro comando.", "en": "In grep -E 'error|fail', the bar | sends the output to another command." },
+          "correct": false,
+          "explanation": { "es": "Dentro del patrón, | significa esto o aquello. El pipe entre comandos va fuera de las comillas.", "en": "Inside the pattern, | means this or that. The pipe between commands sits outside the quotes." }
+        }
+      ]
+    }
+  }
+}

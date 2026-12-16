@@ -1,0 +1,2390 @@
+{
+  "level": 5,
+  "lessons": {
+    "why-git": {
+      "diagram": {
+        "type": "flowchart",
+        "title": {
+          "es": "Las tres zonas de Git",
+          "en": "Git's three areas"
+        },
+        "nodes": [
+          {
+            "icon": "📝",
+            "label": {
+              "es": "Working tree",
+              "en": "Working tree"
+            },
+            "description": {
+              "es": "Los archivos que ves y editas",
+              "en": "The files you see and edit"
+            }
+          },
+          {
+            "icon": "📥",
+            "label": {
+              "es": "Índice",
+              "en": "Index"
+            },
+            "description": {
+              "es": "Lo que entrará en el próximo commit",
+              "en": "What will enter the next commit"
+            }
+          },
+          {
+            "icon": "📚",
+            "label": {
+              "es": ".git",
+              "en": ".git"
+            },
+            "description": {
+              "es": "El historial de snapshots",
+              "en": "The snapshot history"
+            }
+          },
+          {
+            "icon": "🔗",
+            "label": {
+              "es": "Commit",
+              "en": "Commit"
+            },
+            "description": {
+              "es": "Autor, fecha, mensaje y padre",
+              "en": "Author, date, message, and parent"
+            }
+          }
+        ]
+      },
+      "terminal": [
+        {
+          "command": "git --version",
+          "output": "git version 2.43.0",
+          "explanation": {
+            "es": "Ubuntu 24.04 trae Git 2.43. git switch y git restore ya existen desde la 2.23.",
+            "en": "Ubuntu 24.04 ships Git 2.43. git switch and git restore have existed since 2.23."
+          }
+        },
+        {
+          "command": "git -C ~/practica/git-flujo status",
+          "output": "On branch main\n\nNo commits yet\n\nnothing to commit (create/copy files and use \"git add\" to track)",
+          "explanation": {
+            "es": "No commits yet significa que .git existe, pero el historial todavía está vacío. La rama es solo un nombre.",
+            "en": "No commits yet means .git exists, but the history is still empty. The branch is only a name."
+          }
+        },
+        {
+          "command": "git -C ~/practica/git-flujo log --oneline",
+          "output": "e0f054c Documenta el arranque",
+          "explanation": {
+            "es": "e0f054c es el hash corto. A la derecha está el mensaje. Esa línea es un snapshot, no una copia de la carpeta con otro nombre.",
+            "en": "e0f054c is the short hash. The message is on the right. That line is a snapshot, not a copy of the folder under another name."
+          }
+        }
+      ],
+      "practice": {
+        "title": {
+          "es": "Crea un historial mínimo",
+          "en": "Create a minimal history"
+        },
+        "goal": {
+          "es": "Ver un repositorio sin commits y después un snapshot con tu mensaje, solo dentro de ~/practica.",
+          "en": "See a repository with no commits and then a snapshot with your message, only inside ~/practica."
+        },
+        "steps": [
+          {
+            "instruction": {
+              "es": "Crea el repositorio en la rama main, sin tocar la configuración global.",
+              "en": "Create the repository on branch main, without touching the global configuration."
+            },
+            "command": "mkdir -p ~/practica && git init -b main ~/practica/git-flujo",
+            "expected": {
+              "es": "Initialized empty Git repository y la ruta termina en /.git/.",
+              "en": "Initialized empty Git repository and the path ends in /.git/."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Pon nombre y correo solo en este repo.",
+              "en": "Set the name and email only in this repo."
+            },
+            "command": "git -C ~/practica/git-flujo config user.name \"Ana Ruiz\" && git -C ~/practica/git-flujo config user.email ana@ejemplo.com",
+            "expected": {
+              "es": "No imprime nada. Los valores quedan en .git/config, no en ~/.gitconfig.",
+              "en": "It prints nothing. The values land in .git/config, not in ~/.gitconfig."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Mira el estado antes de cualquier archivo.",
+              "en": "Look at the status before any file."
+            },
+            "command": "git -C ~/practica/git-flujo status",
+            "expected": {
+              "es": "On branch main y No commits yet.",
+              "en": "On branch main and No commits yet."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Agrega un archivo y créa el primer snapshot.",
+              "en": "Add a file and create the first snapshot."
+            },
+            "command": "printf 'hola\\n' > ~/practica/git-flujo/notas.txt && git -C ~/practica/git-flujo add notas.txt && git -C ~/practica/git-flujo commit -m \"Documenta el arranque\" && git -C ~/practica/git-flujo log --oneline",
+            "expected": {
+              "es": "root-commit, 1 file changed y una línea de log con tu mensaje.",
+              "en": "root-commit, 1 file changed, and one log line with your message."
+            }
+          }
+        ]
+      },
+      "quiz": [
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "No commits yet significa…",
+            "en": "No commits yet means…"
+          },
+          "options": {
+            "es": [
+              "Falta la carpeta .git",
+              "El historial existe pero está vacío",
+              "El remoto ya tiene tus archivos",
+              "Hay que borrar el índice"
+            ],
+            "en": [
+              "The .git directory is missing",
+              "The history exists but is empty",
+              "The remote already has your files",
+              "You must delete the index"
+            ]
+          },
+          "correct": 1,
+          "explanation": {
+            "es": "git init ya creó .git. Todavía no hay un snapshot.",
+            "en": "git init already created .git. There is no snapshot yet."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "El hash corto de git log --oneline identifica…",
+            "en": "The short hash in git log --oneline identifies…"
+          },
+          "options": {
+            "es": [
+              "El commit",
+              "La contraseña del remoto",
+              "El puerto SSH",
+              "El nombre de la rama solamente"
+            ],
+            "en": [
+              "The commit",
+              "The remote password",
+              "The SSH port",
+              "Only the branch name"
+            ]
+          },
+          "correct": 0,
+          "explanation": {
+            "es": "Es el identificador del snapshot. La rama es un puntero que puede moverse.",
+            "en": "It is the snapshot's identifier. The branch is a pointer that can move."
+          }
+        },
+        {
+          "type": "TRUE_FALSE",
+          "question": {
+            "es": "Un commit se publica solo en GitHub.",
+            "en": "A commit publishes itself to GitHub."
+          },
+          "correct": false,
+          "explanation": {
+            "es": "El commit queda en tu .git. Al remoto llega recién con push.",
+            "en": "The commit stays in your .git. It reaches the remote only with push."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "¿Qué zona es el índice?",
+            "en": "Which area is the index?"
+          },
+          "options": {
+            "es": [
+              "La carpeta que borras con rm",
+              "El servidor",
+              "Lo que ya está en el próximo commit",
+              "known_hosts"
+            ],
+            "en": [
+              "The folder you delete with rm",
+              "The server",
+              "What is already lined up for the next commit",
+              "known_hosts"
+            ]
+          },
+          "correct": 2,
+          "explanation": {
+            "es": "git add copia el cambio ahí. El commit usa esa copia, no todo el working tree.",
+            "en": "git add copies the change there. The commit uses that copy, not the whole working tree."
+          }
+        }
+      ]
+    },
+    "git-config": {
+      "gaps": {
+        "es": "Git no comprueba que el correo sea tuyo. Lo que pongas queda en cada commit y quien clone el repo lo ve.\nSi un repo se porta distinto, git config --show-origin dice qué archivo ganó.\nEl valor de .git/config pisa al de ~/.gitconfig en ese repositorio.\ninit.defaultBranch main evita que los repos nuevos nazcan en master. No reescribe los que ya existen.",
+        "en": "Git does not check that the email is yours. Whatever you set stays on every commit, and whoever clones the repo sees it.\nIf one repo behaves differently, git config --show-origin says which file won.\nThe value in .git/config overrides ~/.gitconfig in that repository.\ninit.defaultBranch main stops new repos from being born on master. It does not rewrite repos that already exist."
+      },
+      "diagram": {
+        "type": "comparison",
+        "title": {
+          "es": "Dónde vive cada ajuste",
+          "en": "Where each setting lives"
+        },
+        "nodes": [
+          {
+            "icon": "🌍",
+            "label": {
+              "es": "--global",
+              "en": "--global"
+            },
+            "description": {
+              "es": "~/.gitconfig, para todos tus repos",
+              "en": "~/.gitconfig, for all your repos"
+            }
+          },
+          {
+            "icon": "📁",
+            "label": {
+              "es": "--local",
+              "en": "--local"
+            },
+            "description": {
+              "es": ".git/config, y pisa al global",
+              "en": ".git/config, and it overrides global"
+            }
+          },
+          {
+            "icon": "🔎",
+            "label": {
+              "es": "--show-origin",
+              "en": "--show-origin"
+            },
+            "description": {
+              "es": "Muestra el archivo de cada valor",
+              "en": "Shows the file for each value"
+            }
+          }
+        ]
+      },
+      "terminal": [
+        {
+          "command": "git config --list --show-origin",
+          "output": "file:/home/ana/.gitconfig\tuser.name=Ana Ruiz\nfile:/home/ana/.gitconfig\tuser.email=ana@ejemplo.com\nfile:.git/config\tuser.email=trabajo@ejemplo.com",
+          "explanation": {
+            "es": "El tabulador separa el archivo de la clave. Aquí el correo del repo pisa al global. El nombre sigue saliendo de ~/.gitconfig.",
+            "en": "The tab separates the file from the key. Here the repo email overrides the global one. The name still comes from ~/.gitconfig."
+          }
+        },
+        {
+          "command": "git config user.email",
+          "output": "trabajo@ejemplo.com",
+          "explanation": {
+            "es": "Sin --show-origin ves el valor que gana. Por eso un repo puede firmar distinto al resto.",
+            "en": "Without --show-origin you see the value that wins. That is why one repo can sign differently from the rest."
+          }
+        },
+        {
+          "command": "git log -1 --format='%an <%ae>'",
+          "output": "Ana Ruiz <trabajo@ejemplo.com>",
+          "explanation": {
+            "es": "El commit guardó el correo de ese momento. Cambiar el config después no reescribe este snapshot.",
+            "en": "The commit stored the email from that moment. Changing the config later does not rewrite this snapshot."
+          }
+        }
+      ],
+      "practice": {
+        "title": {
+          "es": "Configura solo el repo de práctica",
+          "en": "Configure only the practice repo"
+        },
+        "goal": {
+          "es": "Ver de qué archivo sale cada valor y dejar nombre y correo locales, sin escribir un token.",
+          "en": "See which file each value comes from and set a local name and email, without writing a token."
+        },
+        "steps": [
+          {
+            "instruction": {
+              "es": "Lista la configuración global y el archivo de origen. Es solo lectura.",
+              "en": "List the global configuration and the source file. It is read-only."
+            },
+            "command": "git config --global --list --show-origin",
+            "expected": {
+              "es": "Líneas file:/home/tu/.gitconfig. Si user.email no aparece, los commits de otros repos no tendrán correo.",
+              "en": "Lines file:/home/you/.gitconfig. If user.email is missing, commits in other repos will have no email."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Crea un repo de práctica en main.",
+              "en": "Create a practice repo on main."
+            },
+            "command": "mkdir -p ~/practica && git init -b main ~/practica/git-config",
+            "expected": {
+              "es": "Un .git nuevo dentro de ~/practica/git-config.",
+              "en": "A new .git inside ~/practica/git-config."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Escribe nombre y correo solo ahí. Sustituye el correo si vas a conservar el repo.",
+              "en": "Write the name and email only there. Replace the email if you will keep the repo."
+            },
+            "command": "git -C ~/practica/git-config config user.name \"Ana Ruiz\" && git -C ~/practica/git-config config user.email ana@ejemplo.com",
+            "expected": {
+              "es": "Silencio. Nada se escribió en ~/.gitconfig.",
+              "en": "Silence. Nothing was written to ~/.gitconfig."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Mira qué archivo gana dentro de ese repo.",
+              "en": "See which file wins inside that repo."
+            },
+            "command": "git -C ~/practica/git-config config --list --show-origin | grep -E 'user\\.(name|email)'",
+            "expected": {
+              "es": "user.name y user.email con file:.git/config al principio.",
+              "en": "user.name and user.email with file:.git/config at the start."
+            }
+          }
+        ]
+      },
+      "quiz": [
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "¿Qué muestra --show-origin?",
+            "en": "What does --show-origin show?"
+          },
+          "options": {
+            "es": [
+              "El archivo de donde salió cada valor",
+              "La contraseña del remoto",
+              "Solo el último commit",
+              "El puerto de GitHub"
+            ],
+            "en": [
+              "The file each value came from",
+              "The remote password",
+              "Only the last commit",
+              "GitHub's port"
+            ]
+          },
+          "correct": 0,
+          "explanation": {
+            "es": "La ruta va antes del tabulador. Así ves si ganó ~/.gitconfig o .git/config.",
+            "en": "The path comes before the tab. That is how you see whether ~/.gitconfig or .git/config won."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "Un user.email en .git/config…",
+            "en": "A user.email in .git/config…"
+          },
+          "options": {
+            "es": [
+              "Se ignora siempre",
+              "Pisa al --global en ese repo",
+              "Borra ~/.gitconfig",
+              "Cifra la clave SSH"
+            ],
+            "en": [
+              "Is always ignored",
+              "Overrides --global in that repo",
+              "Deletes ~/.gitconfig",
+              "Encrypts the SSH key"
+            ]
+          },
+          "correct": 1,
+          "explanation": {
+            "es": "git config user.email imprime el valor que gana, no todos.",
+            "en": "git config user.email prints the value that wins, not all of them."
+          }
+        },
+        {
+          "type": "TRUE_FALSE",
+          "question": {
+            "es": "Git rechaza un commit si el correo no existe.",
+            "en": "Git rejects a commit if the email does not exist."
+          },
+          "correct": false,
+          "explanation": {
+            "es": "Solo exige que haya un nombre y un correo configurados. No los verifica.",
+            "en": "It only requires a name and an email to be set. It does not verify them."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "init.defaultBranch main cambia…",
+            "en": "init.defaultBranch main changes…"
+          },
+          "options": {
+            "es": [
+              "Los repos ya creados",
+              "La rama de los próximos git init",
+              "El correo de los commits viejos",
+              "origin"
+            ],
+            "en": [
+              "Repos already created",
+              "The branch of the next git init",
+              "The email of old commits",
+              "origin"
+            ]
+          },
+          "correct": 1,
+          "explanation": {
+            "es": "Los repos que ya están en master siguen así. git init -b main también elige la rama una sola vez.",
+            "en": "Repos already on master stay that way. git init -b main also picks the branch once."
+          }
+        }
+      ]
+    },
+    "git-repos": {
+      "fixes": {
+        "concept": {
+          "es": "git init crea .git. git clone URL carpeta descarga los commits, crea esa carpeta y deja el remoto origin apuntando al origen. Si la carpeta ya existe y no está vacía, clone se niega con: fatal: destination path '...' already exists and is not an empty directory. No mezcla archivos. El working tree es la vista de un commit.",
+          "en": "git init creates .git. git clone URL folder downloads the commits, creates that folder, and leaves the origin remote pointing at the source. If the folder already exists and is not empty, clone refuses with: fatal: destination path '...' already exists and is not an empty directory. It does not mix files. The working tree is the view of one commit."
+        }
+      },
+      "gaps": {
+        "es": "En Ubuntu 24.04, git init sin -b usa master y escribe un hint largo.\nGitHub crea los repos nuevos en main. git init -b main deja el mismo nombre en los dos lados.\ninit.defaultBranch main hace eso para los repos siguientes. No renombra un repo ya creado: ahí usas git branch -m main.\nUn clone de un repo vacío avisa: You appear to have cloned an empty repository.",
+        "en": "On Ubuntu 24.04, git init without -b uses master and prints a long hint.\nGitHub creates new repos on main. git init -b main keeps the same name on both sides.\ninit.defaultBranch main does that for later repos. It does not rename a repo already created: there you use git branch -m main.\nA clone of an empty repo warns: You appear to have cloned an empty repository."
+      },
+      "diagram": {
+        "type": "comparison",
+        "title": {
+          "es": "init y clone",
+          "en": "init and clone"
+        },
+        "nodes": [
+          {
+            "icon": "🆕",
+            "label": {
+              "es": "git init -b main",
+              "en": "git init -b main"
+            },
+            "description": {
+              "es": "Historial vacío en esa carpeta",
+              "en": "Empty history in that folder"
+            }
+          },
+          {
+            "icon": "📥",
+            "label": {
+              "es": "git clone",
+              "en": "git clone"
+            },
+            "description": {
+              "es": "Trae commits y crea origin",
+              "en": "Brings commits and creates origin"
+            }
+          },
+          {
+            "icon": "🛑",
+            "label": {
+              "es": "Carpeta con archivos",
+              "en": "Folder with files"
+            },
+            "description": {
+              "es": "clone se niega y no mezcla",
+              "en": "clone refuses and does not mix"
+            }
+          },
+          {
+            "icon": "👁️",
+            "label": {
+              "es": "Working tree",
+              "en": "Working tree"
+            },
+            "description": {
+              "es": "La vista de un commit",
+              "en": "The view of one commit"
+            }
+          }
+        ]
+      },
+      "terminal": [
+        {
+          "command": "git init ~/practica/repo-nuevo",
+          "output": "hint: Using 'master' as the name for the initial branch. This default branch name\nhint: is subject to change. To configure the initial branch name to use in all\nhint: of your new repositories, which will suppress this warning, call:\nInitialized empty Git repository in /home/ana/practica/repo-nuevo/.git/",
+          "explanation": {
+            "es": "El hint es de Git 2.43 en Ubuntu cuando no hay init.defaultBranch. La última línea es la que confirma el .git. La rama quedó en master.",
+            "en": "The hint is from Git 2.43 on Ubuntu when init.defaultBranch is unset. The last line is the one that confirms .git. The branch landed on master."
+          }
+        },
+        {
+          "command": "git clone ~/practica/origen.git ~/practica/copia",
+          "output": "Cloning into '/home/ana/practica/copia'...\ndone.",
+          "explanation": {
+            "es": "done. es el éxito. origin queda apuntando a la ruta que clonaste. Si el origen estaba vacío verás también You appear to have cloned an empty repository.",
+            "en": "done. is success. origin points at the path you cloned. If the source was empty you also see You appear to have cloned an empty repository."
+          }
+        },
+        {
+          "command": "git clone ~/practica/origen.git ~/practica/copia",
+          "output": "fatal: destination path '/home/ana/practica/copia' already exists and is not an empty directory.",
+          "explanation": {
+            "es": "La segunda vez no mezcla. Hay que elegir otra carpeta o vaciar la destino a propósito.",
+            "en": "The second time it does not mix. Pick another folder or empty the destination on purpose."
+          }
+        }
+      ],
+      "practice": {
+        "title": {
+          "es": "Init, un remoto local y un clone",
+          "en": "Init, a local remote, and a clone"
+        },
+        "goal": {
+          "es": "Crear un repo en main, publicarlo en un bare de ~/practica y clonarlo al lado.",
+          "en": "Create a repo on main, publish it to a bare repo under ~/practica, and clone it beside it."
+        },
+        "steps": [
+          {
+            "instruction": {
+              "es": "Crea el repo con la rama main desde el inicio.",
+              "en": "Create the repo with branch main from the start."
+            },
+            "command": "mkdir -p ~/practica && git init -b main ~/practica/git-repos && git -C ~/practica/git-repos config user.name \"Ana Ruiz\" && git -C ~/practica/git-repos config user.email ana@ejemplo.com",
+            "expected": {
+              "es": "Initialized empty Git repository. No aparece el hint de master.",
+              "en": "Initialized empty Git repository. The master hint does not appear."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Haz un primer commit.",
+              "en": "Make a first commit."
+            },
+            "command": "printf 'hola\\n' > ~/practica/git-repos/notas.txt && git -C ~/practica/git-repos add notas.txt && git -C ~/practica/git-repos commit -m \"Primer snapshot\"",
+            "expected": {
+              "es": "[main (root-commit) ...] Primer snapshot y 1 file changed.",
+              "en": "[main (root-commit) ...] Primer snapshot and 1 file changed."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Crea un remoto bare y publica la rama.",
+              "en": "Create a bare remote and publish the branch."
+            },
+            "command": "git init --bare -b main ~/practica/git-repos.git && git -C ~/practica/git-repos remote add origin ~/practica/git-repos.git && git -C ~/practica/git-repos push -u origin main",
+            "expected": {
+              "es": "* [new branch] main -> main y branch 'main' set up to track 'origin/main'.",
+              "en": "* [new branch] main -> main and branch 'main' set up to track 'origin/main'."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Clona ese remoto en otra carpeta.",
+              "en": "Clone that remote into another folder."
+            },
+            "command": "git clone ~/practica/git-repos.git ~/practica/git-repos-copia && git -C ~/practica/git-repos-copia remote -v && git -C ~/practica/git-repos-copia status -sb",
+            "expected": {
+              "es": "origin apunta al bare. El status corto muestra ## main...origin/main.",
+              "en": "origin points at the bare repo. The short status shows ## main...origin/main."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Intenta clonar otra vez encima.",
+              "en": "Try to clone on top again."
+            },
+            "command": "git clone ~/practica/git-repos.git ~/practica/git-repos-copia",
+            "expected": {
+              "es": "fatal: destination path '...' already exists and is not an empty directory.",
+              "en": "fatal: destination path '...' already exists and is not an empty directory."
+            }
+          }
+        ]
+      },
+      "quiz": [
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "fatal: destination path 'copia' already exists and is not an empty directory. ¿Qué pasó?",
+            "en": "fatal: destination path 'copia' already exists and is not an empty directory. What happened?"
+          },
+          "options": {
+            "es": [
+              "clone se negó y no tocó esa carpeta",
+              "Git mezcló los archivos",
+              "Borró .git",
+              "Cambió user.email"
+            ],
+            "en": [
+              "clone refused and did not touch that folder",
+              "Git mixed the files",
+              "It deleted .git",
+              "It changed user.email"
+            ]
+          },
+          "correct": 0,
+          "explanation": {
+            "es": "No es una mezcla silenciosa. Hay que usar otra ruta.",
+            "en": "It is not a silent mix. Use another path."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "En Ubuntu 24.04, git init sin -b deja la rama…",
+            "en": "On Ubuntu 24.04, git init without -b leaves the branch…"
+          },
+          "options": {
+            "es": [
+              "main, siempre",
+              "origin",
+              "HEAD detached",
+              "master, y muestra un hint"
+            ],
+            "en": [
+              "main, always",
+              "origin",
+              "HEAD detached",
+              "master, and it shows a hint"
+            ]
+          },
+          "correct": 3,
+          "explanation": {
+            "es": "El hint sugiere init.defaultBranch. git init -b main evita el nombre viejo.",
+            "en": "The hint suggests init.defaultBranch. git init -b main avoids the old name."
+          }
+        },
+        {
+          "type": "TRUE_FALSE",
+          "question": {
+            "es": "git clone deja un remoto llamado origin.",
+            "en": "git clone leaves a remote named origin."
+          },
+          "correct": true,
+          "explanation": {
+            "es": "git remote -v lo muestra dos veces: fetch y push, con la misma URL.",
+            "en": "git remote -v shows it twice: fetch and push, with the same URL."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "¿Qué comando crea un remoto sin working tree?",
+            "en": "Which command creates a remote with no working tree?"
+          },
+          "options": {
+            "es": [
+              "git clone --mix",
+              "git status -sb",
+              "git init --bare -b main ruta.git",
+              "git config user.email"
+            ],
+            "en": [
+              "git clone --mix",
+              "git status -sb",
+              "git init --bare -b main path.git",
+              "git config user.email"
+            ]
+          },
+          "correct": 2,
+          "explanation": {
+            "es": "El bare solo guarda el historial. Sirve de origin local para practicar push.",
+            "en": "A bare repo only stores history. It works as a local origin for practicing push."
+          }
+        }
+      ]
+    },
+    "git-basic-flow": {
+      "fixes": {
+        "why": {
+          "es": "Editar un archivo no lo guarda en el historial. Hay que proponerlo al índice y luego crear el commit.",
+          "en": "Editing a file does not save it in history. You have to propose it to the index and then create the commit."
+        }
+      },
+      "diagram": {
+        "type": "flowchart",
+        "title": {
+          "es": "Del archivo al log",
+          "en": "From the file to the log"
+        },
+        "nodes": [
+          {
+            "icon": "✏️",
+            "label": {
+              "es": "Editas",
+              "en": "You edit"
+            },
+            "description": {
+              "es": "status lo marca como modified o untracked",
+              "en": "status marks it modified or untracked"
+            }
+          },
+          {
+            "icon": "➕",
+            "label": {
+              "es": "git add",
+              "en": "git add"
+            },
+            "description": {
+              "es": "El cambio entra al índice",
+              "en": "The change enters the index"
+            }
+          },
+          {
+            "icon": "📸",
+            "label": {
+              "es": "git commit",
+              "en": "git commit"
+            },
+            "description": {
+              "es": "El mensaje dice por qué",
+              "en": "The message says why"
+            }
+          },
+          {
+            "icon": "📜",
+            "label": {
+              "es": "git log",
+              "en": "git log"
+            },
+            "description": {
+              "es": "El hash y el mensaje quedan en la cadena",
+              "en": "The hash and the message stay on the chain"
+            }
+          }
+        ]
+      },
+      "terminal": [
+        {
+          "command": "git status",
+          "output": "On branch main\nChanges not staged for commit:\n  (use \"git add <file>...\" to update what will be committed)\n  (use \"git restore <file>...\" to discard changes in working directory)\n\tmodified:   notas.txt\n\nno changes added to commit (use \"git add\" and/or \"git commit -a\")",
+          "explanation": {
+            "es": "modified y not staged significan que el archivo ya se rastrea, pero el índice todavía tiene la versión vieja.",
+            "en": "modified and not staged mean the file is already tracked, but the index still has the old version."
+          }
+        },
+        {
+          "command": "git add notas.txt && git status -sb",
+          "output": "## main\nM  notas.txt",
+          "explanation": {
+            "es": "La M en la primera columna es el índice. Un espacio y después M sería un cambio todavía fuera del stage.",
+            "en": "The M in the first column is the index. A space and then M would be a change still outside the stage."
+          }
+        },
+        {
+          "command": "git commit -m \"Documenta el arranque\" && git log --oneline",
+          "output": "[main a1b2c3d] Documenta el arranque\n 1 file changed, 1 insertion(+)\ne0f054c Documenta el arranque",
+          "explanation": {
+            "es": "El corchete muestra la rama y el hash. log --oneline repite el mensaje, no el diff.",
+            "en": "The brackets show the branch and the hash. log --oneline repeats the message, not the diff."
+          }
+        }
+      ],
+      "practice": {
+        "title": {
+          "es": "Add, commit y log",
+          "en": "Add, commit, and log"
+        },
+        "goal": {
+          "es": "Pasar un archivo de untracked a un commit y leer el mensaje en el log.",
+          "en": "Move a file from untracked to a commit and read the message in the log."
+        },
+        "steps": [
+          {
+            "instruction": {
+              "es": "Prepara un repo nuevo si no seguiste el anterior.",
+              "en": "Prepare a new repo if you did not follow the previous one."
+            },
+            "command": "mkdir -p ~/practica && git init -b main ~/practica/git-flujo && git -C ~/practica/git-flujo config user.name \"Ana Ruiz\" && git -C ~/practica/git-flujo config user.email ana@ejemplo.com",
+            "expected": {
+              "es": "Si la carpeta ya era un repo, git init lo reutiliza y lo dice. El config local queda puesto.",
+              "en": "If the folder was already a repo, git init reuses it and says so. The local config is set."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Crea un archivo y mira cómo lo nombra status.",
+              "en": "Create a file and see what status calls it."
+            },
+            "command": "printf 'hola\\n' > ~/practica/git-flujo/notas.txt && git -C ~/practica/git-flujo status -sb",
+            "expected": {
+              "es": "?? notas.txt. Los dos signos son un archivo sin rastrear.",
+              "en": "?? notas.txt. The two question marks are an untracked file."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Pásalo al índice y vuelve a mirar la columna.",
+              "en": "Move it to the index and look at the column again."
+            },
+            "command": "git -C ~/practica/git-flujo add notas.txt && git -C ~/practica/git-flujo status -sb",
+            "expected": {
+              "es": "A  notas.txt. La A en la primera columna es alta, staged.",
+              "en": "A  notas.txt. The A in the first column is added, staged."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Crea el commit con un mensaje de por qué y míralo.",
+              "en": "Create the commit with a why message and look at it."
+            },
+            "command": "git -C ~/practica/git-flujo commit -m \"Documenta el arranque\" && git -C ~/practica/git-flujo log --oneline && git -C ~/practica/git-flujo status -sb",
+            "expected": {
+              "es": "El log muestra el mensaje. El status queda en ## main, sin archivos pendientes.",
+              "en": "The log shows the message. Status stays on ## main, with no pending files."
+            }
+          }
+        ]
+      },
+      "quiz": [
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "En git status -sb, ?? notas.txt significa…",
+            "en": "In git status -sb, ?? notes.txt means…"
+          },
+          "options": {
+            "es": [
+              "Está en el último commit",
+              "Git no lo rastrea todavía",
+              "Hay un conflicto",
+              "Ya está en el índice"
+            ],
+            "en": [
+              "It is in the last commit",
+              "Git is not tracking it yet",
+              "There is a conflict",
+              "It is already in the index"
+            ]
+          },
+          "correct": 1,
+          "explanation": {
+            "es": "Hace falta git add. Un archivo ignorado ni siquiera aparece.",
+            "en": "It needs git add. An ignored file does not even appear."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "M  notas.txt, con la M en la primera columna, significa…",
+            "en": "M  notes.txt, with M in the first column, means…"
+          },
+          "options": {
+            "es": [
+              "Cambio solo en el working tree",
+              "Cambio ya está en el índice",
+              "Archivo borrado del disco",
+              "Rama remota"
+            ],
+            "en": [
+              "Change only in the working tree",
+              "The change is already in the index",
+              "File deleted from disk",
+              "Remote branch"
+            ]
+          },
+          "correct": 1,
+          "explanation": {
+            "es": "La columna izquierda es el stage. La derecha es el working tree. Un espacio a la izquierda sería lo contrario.",
+            "en": "The left column is the stage. The right one is the working tree. A space on the left would be the opposite."
+          }
+        },
+        {
+          "type": "TRUE_FALSE",
+          "question": {
+            "es": "git commit incluye los archivos que nunca pasaron por git add.",
+            "en": "git commit includes files that never went through git add."
+          },
+          "correct": false,
+          "explanation": {
+            "es": "Entra lo que está en el índice. Lo untracked se queda afuera.",
+            "en": "What is in the index goes in. Untracked files stay out."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "¿Qué comando muestra solo hash y mensaje?",
+            "en": "Which command shows only the hash and the message?"
+          },
+          "options": {
+            "es": [
+              "git status",
+              "git diff",
+              "git log --oneline",
+              "git remote -v"
+            ],
+            "en": [
+              "git status",
+              "git diff",
+              "git log --oneline",
+              "git remote -v"
+            ]
+          },
+          "correct": 2,
+          "explanation": {
+            "es": "Una línea por commit. El diff se pide con git show o git diff.",
+            "en": "One line per commit. You ask for the diff with git show or git diff."
+          }
+        }
+      ]
+    },
+    "git-branches": {
+      "fixes": {
+        "concept": {
+          "es": "git switch -c nombre crea la rama y entra en ella. git switch nombre cambia de rama. Un merge fast-forward solo mueve el puntero cuando la rama destino no tiene commits propios. Si las dos historias divergieron, Git prepara un merge commit. Si además editaron las mismas líneas, se detiene con marcadores y el merge commit se crea recién cuando tú terminas el commit.",
+          "en": "git switch -c name creates the branch and enters it. git switch name changes branch. A fast-forward merge only moves the pointer when the target branch has no commits of its own. If the two histories diverged, Git prepares a merge commit. If they also edited the same lines, it stops with markers and the merge commit is created only when you finish the commit."
+        }
+      },
+      "diagram": {
+        "type": "comparison",
+        "title": {
+          "es": "Fast-forward y merge commit",
+          "en": "Fast-forward and merge commit"
+        },
+        "nodes": [
+          {
+            "icon": "➡️",
+            "label": {
+              "es": "Fast-forward",
+              "en": "Fast-forward"
+            },
+            "description": {
+              "es": "Solo avanza el puntero. No hay commit nuevo",
+              "en": "It only moves the pointer. There is no new commit"
+            }
+          },
+          {
+            "icon": "🔀",
+            "label": {
+              "es": "Historias divergentes",
+              "en": "Diverged histories"
+            },
+            "description": {
+              "es": "Git arma un merge commit con dos padres",
+              "en": "Git builds a merge commit with two parents"
+            }
+          },
+          {
+            "icon": "⚠️",
+            "label": {
+              "es": "Mismas líneas",
+              "en": "Same lines"
+            },
+            "description": {
+              "es": "Para y espera tu edición antes de ese commit",
+              "en": "It stops and waits for your edit before that commit"
+            }
+          }
+        ]
+      },
+      "terminal": [
+        {
+          "command": "git switch -c experimento",
+          "output": "Switched to a new branch 'experimento'",
+          "explanation": {
+            "es": "La rama nueva apunta al mismo commit en el que estabas. No copió los archivos.",
+            "en": "The new branch points at the same commit you were on. It did not copy the files."
+          }
+        },
+        {
+          "command": "git switch - && git branch",
+          "output": "Switched to branch 'main'\n  experimento\n* main",
+          "explanation": {
+            "es": "git switch - vuelve a la rama anterior. El asterisco marca dónde está HEAD.",
+            "en": "git switch - returns to the previous branch. The asterisk marks where HEAD is."
+          }
+        },
+        {
+          "command": "git merge experimento",
+          "output": "Updating e0f054c..3b180e1\nFast-forward\n notas.txt | 2 ++\n 1 file changed, 2 insertions(+)",
+          "explanation": {
+            "es": "Fast-forward y Updating ... significan que main no tenía commits propios. No aparece un Merge commit en el log.",
+            "en": "Fast-forward and Updating ... mean main had no commits of its own. A merge commit does not appear in the log."
+          }
+        }
+      ],
+      "practice": {
+        "title": {
+          "es": "Una rama y un fast-forward",
+          "en": "A branch and a fast-forward"
+        },
+        "goal": {
+          "es": "Crear una rama, volver con git switch - y unirla cuando main no se movió.",
+          "en": "Create a branch, return with git switch -, and merge it when main did not move."
+        },
+        "steps": [
+          {
+            "instruction": {
+              "es": "Entra al repo de práctica. Si no existe, créalo con un commit.",
+              "en": "Enter the practice repo. If it does not exist, create it with one commit."
+            },
+            "command": "mkdir -p ~/practica && git init -b main ~/practica/git-flujo && git -C ~/practica/git-flujo config user.name \"Ana Ruiz\" && git -C ~/practica/git-flujo config user.email ana@ejemplo.com && test -n \"$(git -C ~/practica/git-flujo rev-parse HEAD 2>/dev/null)\" || (printf 'hola\\n' > ~/practica/git-flujo/notas.txt && git -C ~/practica/git-flujo add notas.txt && git -C ~/practica/git-flujo commit -m \"Documenta el arranque\")",
+            "expected": {
+              "es": "git -C ~/practica/git-flujo status -sb muestra ## main.",
+              "en": "git -C ~/practica/git-flujo status -sb shows ## main."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Crea la rama y agrega una línea.",
+              "en": "Create the branch and add a line."
+            },
+            "command": "git -C ~/practica/git-flujo switch -c experimento && printf 'cambio\\n' >> ~/practica/git-flujo/notas.txt && git -C ~/practica/git-flujo add notas.txt && git -C ~/practica/git-flujo commit -m \"Prueba en la rama\"",
+            "expected": {
+              "es": "Switched to a new branch 'experimento' y un commit en esa rama.",
+              "en": "Switched to a new branch 'experimento' and a commit on that branch."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Vuelve a la rama anterior y lístalas.",
+              "en": "Return to the previous branch and list them."
+            },
+            "command": "git -C ~/practica/git-flujo switch - && git -C ~/practica/git-flujo branch",
+            "expected": {
+              "es": "Switched to branch 'main' y el asterisco junto a main.",
+              "en": "Switched to branch 'main' and the asterisk next to main."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Une la rama.",
+              "en": "Merge the branch."
+            },
+            "command": "git -C ~/practica/git-flujo merge experimento && git -C ~/practica/git-flujo log --oneline",
+            "expected": {
+              "es": "La palabra Fast-forward. El log no agrega un commit que diga Merge.",
+              "en": "The word Fast-forward. The log does not add a commit that says Merge."
+            }
+          }
+        ]
+      },
+      "quiz": [
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "Switched to a new branch 'experimento' implica…",
+            "en": "Switched to a new branch 'experimento' means…"
+          },
+          "options": {
+            "es": [
+              "Se copió todo el disco",
+              "HEAD ahora apunta a esa rama, en el mismo commit",
+              "Se hizo push",
+              "Se borró main"
+            ],
+            "en": [
+              "The whole disk was copied",
+              "HEAD now points at that branch, on the same commit",
+              "A push happened",
+              "main was deleted"
+            ]
+          },
+          "correct": 1,
+          "explanation": {
+            "es": "Crear la rama es barato. El historial no se duplica.",
+            "en": "Creating the branch is cheap. History is not duplicated."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "La salida Fast-forward significa…",
+            "en": "The Fast-forward output means…"
+          },
+          "options": {
+            "es": [
+              "Hubo un conflicto",
+              "Solo se movió el puntero",
+              "Hace falta un force push",
+              "El merge se abortó"
+            ],
+            "en": [
+              "There was a conflict",
+              "Only the pointer moved",
+              "A force push is required",
+              "The merge was aborted"
+            ]
+          },
+          "correct": 1,
+          "explanation": {
+            "es": "Updating hash..hash acompaña esa palabra. No hay un segundo padre.",
+            "en": "Updating hash..hash comes with that word. There is no second parent."
+          }
+        },
+        {
+          "type": "TRUE_FALSE",
+          "question": {
+            "es": "Si las dos ramas tienen commits propios, Git siempre crea el merge commit sin preguntar.",
+            "en": "If both branches have their own commits, Git always creates the merge commit without asking."
+          },
+          "correct": false,
+          "explanation": {
+            "es": "Si las mismas líneas cambiaron, se detiene. El merge commit aparece cuando tú haces el commit.",
+            "en": "If the same lines changed, it stops. The merge commit appears when you make the commit."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "¿Qué comando vuelve a la rama anterior?",
+            "en": "Which command returns to the previous branch?"
+          },
+          "options": {
+            "es": [
+              "git switch -",
+              "git branch -d -",
+              "git remote -v",
+              "git log --oneline"
+            ],
+            "en": [
+              "git switch -",
+              "git branch -d -",
+              "git remote -v",
+              "git log --oneline"
+            ]
+          },
+          "correct": 0,
+          "explanation": {
+            "es": "El guion es la rama previa, como cd -. Hace falta haber cambiado de rama antes.",
+            "en": "The dash is the previous branch, like cd -. You need to have switched once before."
+          }
+        }
+      ]
+    },
+    "git-conflicts": {
+      "gaps": {
+        "es": "Después de quitar los marcadores, git status dice: All conflicts fixed but you are still merging.\nEse texto significa que falta el commit. Sin él, sigues en medio del merge.\ngit add marca la ruta como resuelta. No elige el contenido: eso ya lo hiciste tú en el archivo.\nUU en git status -sb es un conflicto sin resolver. Un archivo así no debe quedar en el historial.",
+        "en": "After you remove the markers, git status says: All conflicts fixed but you are still merging.\nThat text means the commit is still missing. Without it, you are still in the middle of the merge.\ngit add marks the path as resolved. It does not choose the content: you already did that in the file.\nUU in git status -sb is an unresolved conflict. A file like that should not land in history."
+      },
+      "diagram": {
+        "type": "flowchart",
+        "title": {
+          "es": "Cómo se cierra un conflicto",
+          "en": "How a conflict gets closed"
+        },
+        "nodes": [
+          {
+            "icon": "🔀",
+            "label": {
+              "es": "git merge",
+              "en": "git merge"
+            },
+            "description": {
+              "es": "Para si las mismas líneas cambiaron",
+              "en": "It stops if the same lines changed"
+            }
+          },
+          {
+            "icon": "✏️",
+            "label": {
+              "es": "Editas",
+              "en": "You edit"
+            },
+            "description": {
+              "es": "Borras <<<<<<< ======= y >>>>>>>",
+              "en": "You delete <<<<<<< ======= and >>>>>>>"
+            }
+          },
+          {
+            "icon": "➕",
+            "label": {
+              "es": "git add",
+              "en": "git add"
+            },
+            "description": {
+              "es": "Marca el archivo como resuelto",
+              "en": "Marks the file resolved"
+            }
+          },
+          {
+            "icon": "📸",
+            "label": {
+              "es": "git commit",
+              "en": "git commit"
+            },
+            "description": {
+              "es": "Ahí sí nace el merge commit",
+              "en": "That is when the merge commit is born"
+            }
+          }
+        ]
+      },
+      "terminal": [
+        {
+          "command": "git merge lado-b",
+          "output": "Auto-merging choque.txt\nCONFLICT (add/add): Merge conflict in choque.txt\nAutomatic merge failed; fix conflicts and then commit the result.",
+          "explanation": {
+            "es": "add/add significa que las dos ramas crearon el archivo. Automatic merge failed no borró nada: dejó el archivo con marcadores.",
+            "en": "add/add means both branches created the file. Automatic merge failed did not delete anything: it left the file with markers."
+          }
+        },
+        {
+          "command": "cat choque.txt",
+          "output": "<<<<<<< HEAD\nlinea A\n=======\nlinea B\n>>>>>>> lado-b",
+          "explanation": {
+            "es": "HEAD es la rama en la que estás. Después de ======= está lo que traía lado-b. Esas tres marcas no pueden quedar en el commit.",
+            "en": "HEAD is the branch you are on. After ======= is what lado-b brought. Those three marks must not remain in the commit."
+          }
+        },
+        {
+          "command": "git status -sb",
+          "output": "## main\nUU choque.txt",
+          "explanation": {
+            "es": "UU es unmerged. Cuando lo resuelves y haces add, esas letras desaparecen y status pide el commit del merge.",
+            "en": "UU is unmerged. When you resolve it and add, those letters disappear and status asks for the merge commit."
+          }
+        }
+      ],
+      "practice": {
+        "title": {
+          "es": "Provoca un conflicto y ciérralo",
+          "en": "Cause a conflict and close it"
+        },
+        "goal": {
+          "es": "Editar la misma línea en dos ramas, dejar un solo texto y completar el merge commit.",
+          "en": "Edit the same line on two branches, leave a single text, and finish the merge commit."
+        },
+        "steps": [
+          {
+            "instruction": {
+              "es": "Crea un repo limpio para el conflicto.",
+              "en": "Create a clean repo for the conflict."
+            },
+            "command": "rm -rf ~/practica/git-conflicto && git init -b main ~/practica/git-conflicto && git -C ~/practica/git-conflicto config user.name \"Ana Ruiz\" && git -C ~/practica/git-conflicto config user.email ana@ejemplo.com && printf 'base\\n' > ~/practica/git-conflicto/choque.txt && git -C ~/practica/git-conflicto add choque.txt && git -C ~/practica/git-conflicto commit -m \"Base\"",
+            "expected": {
+              "es": "Un root-commit en main con choque.txt.",
+              "en": "A root-commit on main with choque.txt."
+            }
+          },
+          {
+            "instruction": {
+              "es": "En una rama, cambia la línea.",
+              "en": "On one branch, change the line."
+            },
+            "command": "git -C ~/practica/git-conflicto switch -c lado-a && printf 'linea A\\n' > ~/practica/git-conflicto/choque.txt && git -C ~/practica/git-conflicto add choque.txt && git -C ~/practica/git-conflicto commit -m \"Lado A\"",
+            "expected": {
+              "es": "Switched to a new branch 'lado-a' y un commit.",
+              "en": "Switched to a new branch 'lado-a' and a commit."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Desde main, otra rama cambia la misma línea.",
+              "en": "From main, another branch changes the same line."
+            },
+            "command": "git -C ~/practica/git-conflicto switch main && git -C ~/practica/git-conflicto switch -c lado-b && printf 'linea B\\n' > ~/practica/git-conflicto/choque.txt && git -C ~/practica/git-conflicto add choque.txt && git -C ~/practica/git-conflicto commit -m \"Lado B\"",
+            "expected": {
+              "es": "Estás en lado-b y el archivo dice linea B.",
+              "en": "You are on lado-b and the file says linea B."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Vuelve a lado-a y une lado-b.",
+              "en": "Return to lado-a and merge lado-b."
+            },
+            "command": "git -C ~/practica/git-conflicto switch lado-a && git -C ~/practica/git-conflicto merge lado-b || true && git -C ~/practica/git-conflicto status -sb",
+            "expected": {
+              "es": "CONFLICT y UU choque.txt. El archivo contiene <<<<<<< y >>>>>>>.",
+              "en": "CONFLICT and UU choque.txt. The file contains <<<<<<< and >>>>>>>."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Déjate una sola línea, márcala resuelta y cierra el merge.",
+              "en": "Keep a single line, mark it resolved, and close the merge."
+            },
+            "command": "printf 'linea unica\\n' > ~/practica/git-conflicto/choque.txt && git -C ~/practica/git-conflicto add choque.txt && git -C ~/practica/git-conflicto commit -m \"Une las dos versiones\" && git -C ~/practica/git-conflicto grep -n '<<<<<<' choque.txt || echo \"sin marcadores\"",
+            "expected": {
+              "es": "El commit termina y la última línea es sin marcadores.",
+              "en": "The commit finishes and the last line is sin marcadores."
+            }
+          }
+        ]
+      },
+      "quiz": [
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "UU choque.txt en git status -sb significa…",
+            "en": "UU choque.txt in git status -sb means…"
+          },
+          "options": {
+            "es": [
+              "El merge ya se commiteó",
+              "El archivo sigue en conflicto",
+              "Está ignorado",
+              "Es un fast-forward"
+            ],
+            "en": [
+              "The merge is already committed",
+              "The file is still in conflict",
+              "It is ignored",
+              "It is a fast-forward"
+            ]
+          },
+          "correct": 1,
+          "explanation": {
+            "es": "UU es unmerged. git add lo quita cuando el texto ya es el definitivo.",
+            "en": "UU is unmerged. git add clears it once the text is final."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "All conflicts fixed but you are still merging pide…",
+            "en": "All conflicts fixed but you are still merging asks for…"
+          },
+          "options": {
+            "es": [
+              "git push --force",
+              "Borrar .git",
+              "El commit que cierra el merge",
+              "git switch -c"
+            ],
+            "en": [
+              "git push --force",
+              "Deleting .git",
+              "The commit that closes the merge",
+              "git switch -c"
+            ]
+          },
+          "correct": 2,
+          "explanation": {
+            "es": "Los marcadores ya no están, pero el merge commit todavía no existe.",
+            "en": "The markers are gone, but the merge commit does not exist yet."
+          }
+        },
+        {
+          "type": "TRUE_FALSE",
+          "question": {
+            "es": "git add elige solo cuál de las dos versiones conservar.",
+            "en": "git add by itself chooses which of the two versions to keep."
+          },
+          "correct": false,
+          "explanation": {
+            "es": "Tú dejas el texto final. add solo avisa que esa ruta ya está resuelta.",
+            "en": "You leave the final text. add only reports that the path is resolved."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "¿Qué comando deshace un merge a medias?",
+            "en": "Which command undoes a merge in progress?"
+          },
+          "options": {
+            "es": [
+              "git merge --abort",
+              "git clone",
+              "git remote remove origin",
+              "git config --global user.name"
+            ],
+            "en": [
+              "git merge --abort",
+              "git clone",
+              "git remote remove origin",
+              "git config --global user.name"
+            ]
+          },
+          "correct": 0,
+          "explanation": {
+            "es": "Vuelve al estado de antes del merge, si todavía no hiciste el commit.",
+            "en": "It returns to the state from before the merge, if you have not committed yet."
+          }
+        }
+      ]
+    },
+    "git-rebase": {
+      "fixes": {
+        "concept": {
+          "es": "git rebase main, estando en tu rama, vuelve a aplicar tus commits encima de main. Los hash cambian. git rebase -i HEAD~3 abre un editor para reordenar, juntar (squash) o reescribir mensajes de commits que todavía no publicaste. Si esa rama ya estaba en el remoto, tu historia y la publicada dejan de coincidir y haría falta un force push. No rebases commits que otras personas ya tienen.",
+          "en": "git rebase main, while you are on your branch, replays your commits on top of main. The hashes change. git rebase -i HEAD~3 opens an editor to reorder, squash, or rewrite messages of commits you have not published yet. If that branch was already on the remote, your history and the published one no longer match and a force push would be required. Do not rebase commits other people already have."
+        },
+        "commands": {
+          "es": "git switch experimento\ngit rebase main\ngit rebase --abort\ngit rebase -i HEAD~3",
+          "en": "git switch experiment\ngit rebase main\ngit rebase --abort\ngit rebase -i HEAD~3"
+        }
+      },
+      "gaps": {
+        "es": "Durante un rebase con conflicto, git status -sb muestra ## HEAD (no branch).\nNo estás en una rama con nombre: estás aplicando un commit encima de otro. UU marca el archivo.\ngit rebase --continue sigue después del add. --skip tira ese commit. --abort vuelve al principio.\nEl editor de git rebase -i lista pick. squash junta el commit con el de arriba. reword solo cambia el mensaje. También reescribe hash.",
+        "en": "During a rebase with a conflict, git status -sb shows ## HEAD (no branch).\nYou are not on a named branch: you are applying one commit on top of another. UU marks the file.\ngit rebase --continue goes on after the add. --skip drops that commit. --abort returns to the start.\nThe git rebase -i editor lists pick. squash joins the commit into the one above. reword only changes the message. It rewrites hashes too."
+      },
+      "diagram": {
+        "type": "flowchart",
+        "title": {
+          "es": "Rebase de una rama local",
+          "en": "Rebase of a local branch"
+        },
+        "nodes": [
+          {
+            "icon": "🌿",
+            "label": {
+              "es": "Tu rama",
+              "en": "Your branch"
+            },
+            "description": {
+              "es": "Tiene commits que main no tiene",
+              "en": "It has commits main does not have"
+            }
+          },
+          {
+            "icon": "📌",
+            "label": {
+              "es": "Nueva base",
+              "en": "New base"
+            },
+            "description": {
+              "es": "La punta actual de main",
+              "en": "The current tip of main"
+            }
+          },
+          {
+            "icon": "♻️",
+            "label": {
+              "es": "Reaplica",
+              "en": "Replay"
+            },
+            "description": {
+              "es": "Cada commit nace de nuevo, con otro hash",
+              "en": "Each commit is born again, with another hash"
+            }
+          },
+          {
+            "icon": "🛑",
+            "label": {
+              "es": "Si ya estaba publicada",
+              "en": "If it was already published"
+            },
+            "description": {
+              "es": "Parar. El force push reescribe a los demás",
+              "en": "Stop. A force push rewrites everyone else's copy"
+            }
+          }
+        ]
+      },
+      "terminal": [
+        {
+          "command": "git rebase main",
+          "output": "Rebasing (1/1)\nAuto-merging n.txt\nCONFLICT (content): Merge conflict in n.txt\nerror: could not apply 20b0cb2... Tema\nhint: Resolve all conflicts manually, mark them as resolved with\nhint: \"git add/rm <conflicted_files>\", then run \"git rebase --continue\".\nhint: You can instead skip this commit: run \"git rebase --skip\".\nhint: To abort and get back to the state before \"git rebase\", run \"git rebase --abort\".\nCould not apply 20b0cb2... Tema",
+          "explanation": {
+            "es": "could not apply y el hash corto son el commit que no entró limpio. Las tres pistas son continue, skip y abort.",
+            "en": "could not apply and the short hash are the commit that did not apply cleanly. The three hints are continue, skip, and abort."
+          }
+        },
+        {
+          "command": "git status -sb",
+          "output": "## HEAD (no branch)\nUU n.txt",
+          "explanation": {
+            "es": "HEAD (no branch) es normal a mitad de un rebase. UU es el archivo que todavía tiene marcadores.",
+            "en": "HEAD (no branch) is normal in the middle of a rebase. UU is the file that still has markers."
+          }
+        },
+        {
+          "command": "git rebase --abort && git status -sb",
+          "output": "## tema\n",
+          "explanation": {
+            "es": "Abort devuelve la rama al commit en el que estaba antes del rebase. El nombre de la rama vuelve a aparecer.",
+            "en": "Abort returns the branch to the commit it was on before the rebase. The branch name shows up again."
+          }
+        }
+      ],
+      "practice": {
+        "title": {
+          "es": "Rebase local y un abort",
+          "en": "A local rebase and an abort"
+        },
+        "goal": {
+          "es": "Mover un commit de práctica encima de main y, si hay conflicto, volver atrás sin force push.",
+          "en": "Move a practice commit on top of main and, if there is a conflict, go back without a force push."
+        },
+        "steps": [
+          {
+            "instruction": {
+              "es": "Crea un repo con un commit base.",
+              "en": "Create a repo with a base commit."
+            },
+            "command": "rm -rf ~/practica/git-rebase && git init -b main ~/practica/git-rebase && git -C ~/practica/git-rebase config user.name \"Ana Ruiz\" && git -C ~/practica/git-rebase config user.email ana@ejemplo.com && printf 'base\\n' > ~/practica/git-rebase/n.txt && git -C ~/practica/git-rebase add n.txt && git -C ~/practica/git-rebase commit -m \"Base\"",
+            "expected": {
+              "es": "Un root-commit en main.",
+              "en": "A root-commit on main."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Abre una rama con otro texto en la misma línea.",
+              "en": "Open a branch with different text on the same line."
+            },
+            "command": "git -C ~/practica/git-rebase switch -c tema && printf 'tema\\n' > ~/practica/git-rebase/n.txt && git -C ~/practica/git-rebase add n.txt && git -C ~/practica/git-rebase commit -m \"Tema\"",
+            "expected": {
+              "es": "Estás en tema, un commit por delante de main.",
+              "en": "You are on tema, one commit ahead of main."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Avanza main con otra versión de la misma línea.",
+              "en": "Move main forward with another version of the same line."
+            },
+            "command": "git -C ~/practica/git-rebase switch main && printf 'main\\n' > ~/practica/git-rebase/n.txt && git -C ~/practica/git-rebase add n.txt && git -C ~/practica/git-rebase commit -m \"Main\" && git -C ~/practica/git-rebase switch tema",
+            "expected": {
+              "es": "Vuelves a tema. main tiene un commit que tema no tiene.",
+              "en": "You return to tema. main has a commit tema does not have."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Intenta el rebase y mira el estado.",
+              "en": "Try the rebase and look at the status."
+            },
+            "command": "git -C ~/practica/git-rebase rebase main || true && git -C ~/practica/git-rebase status -sb",
+            "expected": {
+              "es": "CONFLICT (content) y ## HEAD (no branch) con UU n.txt.",
+              "en": "CONFLICT (content) and ## HEAD (no branch) with UU n.txt."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Cancela. No hay remoto, así que no hace falta ningún push.",
+              "en": "Cancel it. There is no remote, so no push is required."
+            },
+            "command": "git -C ~/practica/git-rebase rebase --abort && git -C ~/practica/git-rebase status -sb && git -C ~/practica/git-rebase log --oneline",
+            "expected": {
+              "es": "## tema y el commit Tema sigue en el log, con su hash original.",
+              "en": "## tema and the Tema commit is still in the log, with its original hash."
+            }
+          }
+        ]
+      },
+      "quiz": [
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "A mitad de un rebase, ## HEAD (no branch) significa…",
+            "en": "In the middle of a rebase, ## HEAD (no branch) means…"
+          },
+          "options": {
+            "es": [
+              "Estás aplicando un commit, fuera del nombre de la rama",
+              "El repo se borró",
+              "El push ya salió",
+              "main fue a master"
+            ],
+            "en": [
+              "You are applying a commit, off the branch name",
+              "The repo was deleted",
+              "The push already went out",
+              "main became master"
+            ]
+          },
+          "correct": 0,
+          "explanation": {
+            "es": "Es el estado normal hasta --continue o --abort. La rama vuelve a nombrarse al terminar.",
+            "en": "It is the normal state until --continue or --abort. The branch gets its name back when you finish."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "could not apply 20b0cb2... Tema pide…",
+            "en": "could not apply 20b0cb2... Tema asks you to…"
+          },
+          "options": {
+            "es": [
+              "Hacer push --force ya",
+              "Borrar .git",
+              "Cambiar user.email",
+              "Resolver, git add y git rebase --continue"
+            ],
+            "en": [
+              "Force-push right away",
+              "Delete .git",
+              "Change user.email",
+              "Resolve, git add, and git rebase --continue"
+            ]
+          },
+          "correct": 3,
+          "explanation": {
+            "es": "El hash es el commit que no aplicó. --abort existe si prefieres no seguir.",
+            "en": "The hash is the commit that did not apply. --abort is there if you would rather not continue."
+          }
+        },
+        {
+          "type": "TRUE_FALSE",
+          "question": {
+            "es": "git rebase -i también cambia los hash de los commits que reescribas.",
+            "en": "git rebase -i also changes the hashes of the commits you rewrite."
+          },
+          "correct": true,
+          "explanation": {
+            "es": "squash y reword crean commits nuevos. Por eso no se usa en historia que otros ya tienen.",
+            "en": "squash and reword create new commits. That is why you do not use it on history other people already have."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "¿Qué línea del editor de rebase junta un commit con el anterior?",
+            "en": "Which line in the rebase editor joins a commit into the previous one?"
+          },
+          "options": {
+            "es": [
+              "pick",
+              "exec rm -rf /",
+              "squash",
+              "drop origin"
+            ],
+            "en": [
+              "pick",
+              "exec rm -rf /",
+              "squash",
+              "drop origin"
+            ]
+          },
+          "correct": 2,
+          "explanation": {
+            "es": "squash funde ese commit en el de arriba y te deja unir los mensajes. pick lo deja como está.",
+            "en": "squash melts that commit into the one above and lets you join the messages. pick leaves it as it is."
+          }
+        }
+      ]
+    },
+    "git-remotes": {
+      "gaps": {
+        "es": "En Git 2.43 el push rechazado suele decir (fetch first), no solo (non-fast-forward).\nLa pista es: the remote contains work that you do not have locally. El paso siguiente es git pull, o fetch y después merge.\nDespués de fetch, git status -sb muestra [ahead 1, behind 1] si los dos lados tienen commits distintos.\nnon-fast-forward aparece más bien cuando reescribiste historia. Ahí tampoco corresponde un force push a main.",
+        "en": "On Git 2.43 a rejected push usually says (fetch first), not only (non-fast-forward).\nThe hint is: the remote contains work that you do not have locally. The next step is git pull, or fetch and then merge.\nAfter fetch, git status -sb shows [ahead 1, behind 1] when both sides have different commits.\nnon-fast-forward shows up more when you rewrote history. A force push to main is still the wrong move there."
+      },
+      "diagram": {
+        "type": "flowchart",
+        "title": {
+          "es": "fetch, pull y push",
+          "en": "fetch, pull, and push"
+        },
+        "nodes": [
+          {
+            "icon": "⬇️",
+            "label": {
+              "es": "git fetch",
+              "en": "git fetch"
+            },
+            "description": {
+              "es": "Actualiza origin/main y no toca tu rama",
+              "en": "Updates origin/main and does not touch your branch"
+            }
+          },
+          {
+            "icon": "🔀",
+            "label": {
+              "es": "git pull",
+              "en": "git pull"
+            },
+            "description": {
+              "es": "fetch más un merge o un rebase",
+              "en": "fetch plus a merge or a rebase"
+            }
+          },
+          {
+            "icon": "⬆️",
+            "label": {
+              "es": "git push",
+              "en": "git push"
+            },
+            "description": {
+              "es": "Publica commits que el remoto no tiene",
+              "en": "Publishes commits the remote does not have"
+            }
+          },
+          {
+            "icon": "🚫",
+            "label": {
+              "es": "(fetch first)",
+              "en": "(fetch first)"
+            },
+            "description": {
+              "es": "El remoto avanzó. Integra antes de insistir",
+              "en": "The remote moved ahead. Integrate before you insist"
+            }
+          }
+        ]
+      },
+      "terminal": [
+        {
+          "command": "git remote -v",
+          "output": "origin\t/home/ana/practica/git-repos.git (fetch)\norigin\t/home/ana/practica/git-repos.git (push)",
+          "explanation": {
+            "es": "La misma URL sale dos veces. (fetch) es de dónde bajas. (push) es a dónde publicas. Un bare local sirve igual que un GitHub para practicar.",
+            "en": "The same URL appears twice. (fetch) is where you download from. (push) is where you publish. A local bare repo works like GitHub for practice."
+          }
+        },
+        {
+          "command": "git push",
+          "output": "To /home/ana/practica/bare.git\n ! [rejected]        main -> main (fetch first)\nerror: failed to push some refs to '/home/ana/practica/bare.git'\nhint: Updates were rejected because the remote contains work that you do not\nhint: have locally. This is usually caused by another repository pushing to\nhint: the same ref. If you want to integrate the remote changes, use\nhint: 'git pull' before pushing again.",
+          "explanation": {
+            "es": "(fetch first) es el rechazo de Git 2.43 cuando el remoto tiene commits tuyos que todavía no están en tu copia. La pista dice git pull.",
+            "en": "(fetch first) is Git 2.43's rejection when the remote has commits that are not in your copy yet. The hint says git pull."
+          }
+        },
+        {
+          "command": "git fetch && git status -sb",
+          "output": "From /home/ana/practica/bare\n   f661f66..091df66  main       -> origin/main\n## main...origin/main [ahead 1, behind 1]",
+          "explanation": {
+            "es": "fetch movió origin/main y no cambió tus archivos. ahead 1, behind 1 significa que cada lado tiene un commit que el otro no tiene.",
+            "en": "fetch moved origin/main and did not change your files. ahead 1, behind 1 means each side has a commit the other does not have."
+          }
+        }
+      ],
+      "practice": {
+        "title": {
+          "es": "Dos clones y un push rechazado",
+          "en": "Two clones and a rejected push"
+        },
+        "goal": {
+          "es": "Ver (fetch first) y el estado ahead/behind usando solo carpetas de ~/practica.",
+          "en": "See (fetch first) and the ahead/behind status using only folders under ~/practica."
+        },
+        "steps": [
+          {
+            "instruction": {
+              "es": "Crea un bare y el primer clon con un commit.",
+              "en": "Create a bare repo and the first clone with one commit."
+            },
+            "command": "rm -rf ~/practica/git-remoto.git ~/practica/git-a ~/practica/git-b && git init --bare -b main ~/practica/git-remoto.git && git clone ~/practica/git-remoto.git ~/practica/git-a && git -C ~/practica/git-a config user.name \"Ana Ruiz\" && git -C ~/practica/git-a config user.email ana@ejemplo.com && git -C ~/practica/git-a commit --allow-empty -m \"Inicio\" && git -C ~/practica/git-a push -u origin HEAD",
+            "expected": {
+              "es": "El primer clone avisa que el repo está vacío. El push crea main en el bare.",
+              "en": "The first clone warns that the repo is empty. The push creates main on the bare repo."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Clona otra copia y haz un commit que todavía no publicas.",
+              "en": "Clone another copy and make a commit you have not published yet."
+            },
+            "command": "git clone ~/practica/git-remoto.git ~/practica/git-b && git -C ~/practica/git-b config user.name \"Ana Ruiz\" && git -C ~/practica/git-b config user.email ana@ejemplo.com && git -C ~/practica/git-b commit --allow-empty -m \"Desde B\"",
+            "expected": {
+              "es": "git status -sb en git-b muestra ## main...origin/main [ahead 1].",
+              "en": "git status -sb in git-b shows ## main...origin/main [ahead 1]."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Desde la otra copia, publica un commit distinto.",
+              "en": "From the other copy, publish a different commit."
+            },
+            "command": "git -C ~/practica/git-a commit --allow-empty -m \"Desde A\" && git -C ~/practica/git-a push",
+            "expected": {
+              "es": "main -> main. El bare avanzó. git-b todavía no lo sabe.",
+              "en": "main -> main. The bare repo moved forward. git-b does not know yet."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Intenta publicar desde B.",
+              "en": "Try to publish from B."
+            },
+            "command": "git -C ~/practica/git-b push",
+            "expected": {
+              "es": "! [rejected] main -> main (fetch first) y la pista de git pull.",
+              "en": "! [rejected] main -> main (fetch first) and the git pull hint."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Trae las refs y lee el estado, sin fundir todavía.",
+              "en": "Bring the refs and read the status, without merging yet."
+            },
+            "command": "git -C ~/practica/git-b fetch && git -C ~/practica/git-b status -sb",
+            "expected": {
+              "es": "origin/main se mueve y el status dice [ahead 1, behind 1]. Tu working tree no cambió.",
+              "en": "origin/main moves and the status says [ahead 1, behind 1]. Your working tree did not change."
+            }
+          }
+        ]
+      },
+      "quiz": [
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "! [rejected] main -> main (fetch first) significa…",
+            "en": "! [rejected] main -> main (fetch first) means…"
+          },
+          "options": {
+            "es": [
+              "El remoto tiene commits que tú no tienes",
+              "Hay que borrar .git",
+              "La clave SSH caducó",
+              "El archivo está en el índice"
+            ],
+            "en": [
+              "The remote has commits you do not have",
+              "You must delete .git",
+              "The SSH key expired",
+              "The file is in the index"
+            ]
+          },
+          "correct": 0,
+          "explanation": {
+            "es": "Git 2.43 usa ese texto. El arreglo es integrar, no un force push.",
+            "en": "Git 2.43 uses that text. The fix is to integrate, not a force push."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "[ahead 1, behind 1] después de fetch dice…",
+            "en": "[ahead 1, behind 1] after fetch says…"
+          },
+          "options": {
+            "es": [
+              "Las dos copias están iguales",
+              "No hay remoto",
+              "El merge ya terminó",
+              "Cada lado tiene un commit que el otro no tiene"
+            ],
+            "en": [
+              "The two copies are identical",
+              "There is no remote",
+              "The merge already finished",
+              "Each side has a commit the other lacks"
+            ]
+          },
+          "correct": 3,
+          "explanation": {
+            "es": "ahead es lo que tú no has publicado. behind es lo que origin/main tiene de más.",
+            "en": "ahead is what you have not published. behind is what origin/main has extra."
+          }
+        },
+        {
+          "type": "TRUE_FALSE",
+          "question": {
+            "es": "git fetch modifica los archivos de tu working tree.",
+            "en": "git fetch modifies the files in your working tree."
+          },
+          "correct": false,
+          "explanation": {
+            "es": "Solo mueve las refs remotas, como origin/main. Tu rama sigue donde estaba.",
+            "en": "It only moves remote refs, such as origin/main. Your branch stays where it was."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "En git remote -v, ¿qué marca la URL de la que bajas objetos?",
+            "en": "In git remote -v, what marks the URL you download objects from?"
+          },
+          "options": {
+            "es": [
+              "(push)",
+              "(main)",
+              "(fetch)",
+              "(HEAD)"
+            ],
+            "en": [
+              "(push)",
+              "(main)",
+              "(fetch)",
+              "(HEAD)"
+            ]
+          },
+          "correct": 2,
+          "explanation": {
+            "es": "(fetch) es la bajada. (push) es la subida. En un clone simple las dos URL coinciden.",
+            "en": "(fetch) is the download. (push) is the upload. On a simple clone the two URLs match."
+          }
+        }
+      ]
+    },
+    "pull-requests": {
+      "gaps": {
+        "es": "El diff de una pull request es el de tres puntos: git diff main...rama.\nEso muestra lo que la rama cambió desde que se separó, no el historial completo de main.\nDos puntos, git diff main..rama, compara las puntas y puede mezclar cambios que main hizo después.\nCerrar la PR en la web no borra la rama ni tus commits. Borrar la rama remota es otro botón, git push origin --delete rama.",
+        "en": "A pull request diff is the three-dot one: git diff main...rama.\nThat shows what the branch changed since it split, not the whole history of main.\nTwo dots, git diff main..rama, compare the tips and can mix in changes main made later.\nClosing the PR on the web does not delete the branch or your commits. Deleting the remote branch is another button, git push origin --delete rama."
+      },
+      "diagram": {
+        "type": "flowchart",
+        "title": {
+          "es": "Del commit a la pull request",
+          "en": "From the commit to the pull request"
+        },
+        "nodes": [
+          {
+            "icon": "🌿",
+            "label": {
+              "es": "Rama",
+              "en": "Branch"
+            },
+            "description": {
+              "es": "Un tema, aparte de main",
+              "en": "One topic, off main"
+            }
+          },
+          {
+            "icon": "⬆️",
+            "label": {
+              "es": "push -u",
+              "en": "push -u"
+            },
+            "description": {
+              "es": "La rama queda en el remoto",
+              "en": "The branch lands on the remote"
+            }
+          },
+          {
+            "icon": "🔍",
+            "label": {
+              "es": "Diff de tres puntos",
+              "en": "Three-dot diff"
+            },
+            "description": {
+              "es": "Lo que el revisor lee",
+              "en": "What the reviewer reads"
+            }
+          },
+          {
+            "icon": "✅",
+            "label": {
+              "es": "Checks y merge",
+              "en": "Checks and merge"
+            },
+            "description": {
+              "es": "Los tests pasan y main incorpora la rama",
+              "en": "Tests pass and main takes the branch in"
+            }
+          }
+        ]
+      },
+      "terminal": [
+        {
+          "command": "git push -u origin HEAD",
+          "output": "To /home/ana/practica/git-remoto.git\n * [new branch]      HEAD -> tema\nbranch 'tema' set up to track 'origin/tema'.",
+          "explanation": {
+            "es": "HEAD es la rama en la que estás. -u deja el upstream, así el próximo push no pide el nombre. Esa rama es la que abrirías como PR.",
+            "en": "HEAD is the branch you are on. -u sets the upstream, so the next push does not ask for the name. That branch is the one you would open as a PR."
+          }
+        },
+        {
+          "command": "git diff main...tema",
+          "output": "diff --git a/z b/z\nnew file mode 100644\nindex 0000000..b680253\n--- /dev/null\n+++ b/z\n@@ -0,0 +1 @@\n+z",
+          "explanation": {
+            "es": "Los tres puntos son el diff de la PR. Aquí la rama solo agrega el archivo z con la línea z. main no se ensucia en esta salida.",
+            "en": "The three dots are the PR diff. Here the branch only adds file z with the line z. main stays out of this output."
+          }
+        },
+        {
+          "command": "git status -sb",
+          "output": "## tema...origin/tema",
+          "explanation": {
+            "es": "Sin ahead ni behind, tu rama y la remota apuntan al mismo commit. Eso es lo que el revisor está mirando.",
+            "en": "With no ahead or behind, your branch and the remote one point at the same commit. That is what the reviewer is looking at."
+          }
+        }
+      ],
+      "practice": {
+        "title": {
+          "es": "El diff que vería una PR",
+          "en": "The diff a PR would show"
+        },
+        "goal": {
+          "es": "Publicar una rama en un remoto local y leer git diff main...tema, sin cuenta de GitHub.",
+          "en": "Publish a branch to a local remote and read git diff main...tema, with no GitHub account."
+        },
+        "steps": [
+          {
+            "instruction": {
+              "es": "Reutiliza el bare de la práctica anterior o crea uno con main.",
+              "en": "Reuse the bare repo from the previous practice or create one with main."
+            },
+            "command": "mkdir -p ~/practica && if [ ! -d ~/practica/git-remoto.git ]; then git init --bare -b main ~/practica/git-remoto.git && git clone ~/practica/git-remoto.git ~/practica/git-a && git -C ~/practica/git-a config user.name \"Ana Ruiz\" && git -C ~/practica/git-a config user.email ana@ejemplo.com && git -C ~/practica/git-a commit --allow-empty -m \"Inicio\" && git -C ~/practica/git-a push -u origin HEAD; fi",
+            "expected": {
+              "es": "~/practica/git-remoto.git existe y tiene main.",
+              "en": "~/practica/git-remoto.git exists and has main."
+            }
+          },
+          {
+            "instruction": {
+              "es": "En una copia, crea la rama del cambio.",
+              "en": "In one copy, create the change branch."
+            },
+            "command": "git -C ~/practica/git-a switch main && git -C ~/practica/git-a pull && git -C ~/practica/git-a switch -c tema && printf 'z\\n' > ~/practica/git-a/z && git -C ~/practica/git-a add z && git -C ~/practica/git-a commit -m \"Agrega z\"",
+            "expected": {
+              "es": "Un commit en tema que solo toca el archivo z.",
+              "en": "One commit on tema that only touches file z."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Mira el diff de tres puntos antes de publicarlo.",
+              "en": "Look at the three-dot diff before publishing it."
+            },
+            "command": "git -C ~/practica/git-a diff main...tema",
+            "expected": {
+              "es": "Solo aparece el archivo z, con una línea nueva. No sale el resto de main.",
+              "en": "Only file z appears, with one new line. The rest of main does not show up."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Publica la rama. Eso es lo que una PR usaría como origen.",
+              "en": "Publish the branch. That is what a PR would use as the source."
+            },
+            "command": "git -C ~/practica/git-a push -u origin HEAD && git -C ~/practica/git-a status -sb",
+            "expected": {
+              "es": "HEAD -> tema y ## tema...origin/tema sin ahead ni behind.",
+              "en": "HEAD -> tema and ## tema...origin/tema with no ahead or behind."
+            }
+          }
+        ]
+      },
+      "quiz": [
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "git diff main...tema es…",
+            "en": "git diff main...tema is…"
+          },
+          "options": {
+            "es": [
+              "El diff que muestra una PR",
+              "Un force push",
+              "El contenido de .gitconfig",
+              "Un conflicto ya commiteado"
+            ],
+            "en": [
+              "The diff a PR shows",
+              "A force push",
+              "The contents of .gitconfig",
+              "A conflict already committed"
+            ]
+          },
+          "correct": 0,
+          "explanation": {
+            "es": "Los tres puntos parten del ancestro común. Se ve el tema de la rama.",
+            "en": "The three dots start from the common ancestor. You see the branch's topic."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "git push -u origin HEAD publica…",
+            "en": "git push -u origin HEAD publishes…"
+          },
+          "options": {
+            "es": [
+              "Todas las ramas locales",
+              "La rama en la que estás y deja el upstream",
+              "Solo los archivos ignorados",
+              "La clave privada"
+            ],
+            "en": [
+              "Every local branch",
+              "The branch you are on, and sets the upstream",
+              "Only ignored files",
+              "The private key"
+            ]
+          },
+          "correct": 1,
+          "explanation": {
+            "es": "HEAD es esa rama. -u hace que el siguiente push sepa a dónde ir.",
+            "en": "HEAD is that branch. -u makes the next push know where to go."
+          }
+        },
+        {
+          "type": "TRUE_FALSE",
+          "question": {
+            "es": "Cerrar una PR sin merge borra los commits de tu disco.",
+            "en": "Closing a PR without merging deletes the commits on your disk."
+          },
+          "correct": false,
+          "explanation": {
+            "es": "La propuesta se cierra en el sitio. Tu rama local sigue. Borrar la remota es un comando aparte.",
+            "en": "The proposal closes on the site. Your local branch remains. Deleting the remote one is a separate command."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "## tema...origin/tema sin ahead ni behind significa…",
+            "en": "## tema...origin/tema with no ahead or behind means…"
+          },
+          "options": {
+            "es": [
+              "La PR no tiene rama",
+              "Tu rama y la remota apuntan al mismo commit",
+              "Hay un conflicto",
+              "Falta user.email"
+            ],
+            "en": [
+              "The PR has no branch",
+              "Your branch and the remote one point at the same commit",
+              "There is a conflict",
+              "user.email is missing"
+            ]
+          },
+          "correct": 1,
+          "explanation": {
+            "es": "El revisor ve ese commit. Si luego editas, aparecería ahead 1 hasta el próximo push.",
+            "en": "The reviewer sees that commit. If you edit later, ahead 1 would show up until the next push."
+          }
+        }
+      ]
+    },
+    "git-advanced": {
+      "fixes": {
+        "concept": {
+          "es": "git diff muestra cambios de archivos ya rastreados que aún no están en el índice. No lista los archivos nuevos. git diff --staged muestra lo que el próximo commit incluiría. git stash aparta cambios rastreados; los archivos nuevos se quedan, salvo que uses git stash -u. git restore archivo descarta lo no commiteado de ese archivo. git restore --staged archivo lo saca del índice y lo deja en el working tree. git reset --hard mueve la rama y borra cambios locales: no lo uses si no tienes otra copia.",
+          "en": "git diff shows changes to tracked files that are not in the index yet. It does not list new files. git diff --staged shows what the next commit would include. git stash sets tracked changes aside; new files stay, unless you use git stash -u. git restore file discards uncommitted work on that file. git restore --staged file takes it out of the index and leaves it in the working tree. git reset --hard moves the branch and deletes local changes: do not use it unless you have another copy."
+        }
+      },
+      "gaps": {
+        "es": "Un archivo nuevo no sale en git diff. Si tampoco debe commitearse, va en .gitignore: un patrón por línea, por ejemplo *.env.\nEl propio .gitignore sí se commitea, para que el resto del equipo ignore lo mismo.\ngit stash sin -u deja los untracked en su sitio. git stash -u también los aparta.\ngit cherry-pick hash copia un commit suelto sobre tu rama. git tag v1.0 marca un commit con un nombre que no se mueve como una rama.",
+        "en": "A new file does not show up in git diff. If it should not be committed either, it goes in .gitignore: one pattern per line, for example *.env.\nThe .gitignore file itself does get committed, so the rest of the team ignores the same things.\ngit stash without -u leaves untracked files where they are. git stash -u sets them aside too.\ngit cherry-pick hash copies one commit onto your branch. git tag v1.0 marks a commit with a name that does not move the way a branch does."
+      },
+      "diagram": {
+        "type": "comparison",
+        "title": {
+          "es": "Deshacer sin borrar el historial",
+          "en": "Undo without deleting history"
+        },
+        "nodes": [
+          {
+            "icon": "👀",
+            "label": {
+              "es": "git diff",
+              "en": "git diff"
+            },
+            "description": {
+              "es": "Lo rastreado que aún no está en el índice",
+              "en": "Tracked work that is not in the index yet"
+            }
+          },
+          {
+            "icon": "📥",
+            "label": {
+              "es": "git stash",
+              "en": "git stash"
+            },
+            "description": {
+              "es": "Aparta el cambio y lo devuelve con pop",
+              "en": "Sets the change aside and pop brings it back"
+            }
+          },
+          {
+            "icon": "↩️",
+            "label": {
+              "es": "git restore",
+              "en": "git restore"
+            },
+            "description": {
+              "es": "Tira el cambio de un archivo",
+              "en": "Throws away one file's change"
+            }
+          },
+          {
+            "icon": "🙈",
+            "label": {
+              "es": ".gitignore",
+              "en": ".gitignore"
+            },
+            "description": {
+              "es": "El archivo nuevo ni aparece en status",
+              "en": "The new file does not even appear in status"
+            }
+          }
+        ]
+      },
+      "terminal": [
+        {
+          "command": "git diff",
+          "output": "diff --git a/notas.txt b/notas.txt\nindex 5c1b149..96af53b 100644\n--- a/notas.txt\n+++ b/notas.txt\n@@ -1 +1,2 @@\n hola\n+cambio",
+          "explanation": {
+            "es": "El + es la línea nueva. Si el archivo nunca se commiteó, este comando no lo muestra: status lo marca con ??.",
+            "en": "The + is the new line. If the file was never committed, this command does not show it: status marks it with ??."
+          }
+        },
+        {
+          "command": "git stash push -m \"pausa\" && git status -sb",
+          "output": "Saved working directory and index state On main: pausa\n## main",
+          "explanation": {
+            "es": "El mensaje pausa identifica el stash. El status limpio es solo de archivos rastreados. Un archivo nuevo seguiría como ??.",
+            "en": "The message pausa identifies the stash. The clean status covers tracked files only. A new file would still show as ??."
+          }
+        },
+        {
+          "command": "printf '*.env\\n' > .gitignore && printf 'clave\\n' > secreto.env && git status -sb",
+          "output": "## main\n?? .gitignore",
+          "explanation": {
+            "es": "secreto.env no está en la lista: *.env lo ocultó. .gitignore sí aparece, y ese archivo sí se agrega al commit.",
+            "en": "secreto.env is not on the list: *.env hid it. .gitignore does appear, and that file does go into the commit."
+          }
+        }
+      ],
+      "practice": {
+        "title": {
+          "es": "Diff, stash, ignore y restore",
+          "en": "Diff, stash, ignore, and restore"
+        },
+        "goal": {
+          "es": "Apartar un cambio, ocultar un .env y descartar una edición con restore, dentro de ~/practica.",
+          "en": "Set a change aside, hide a .env, and discard an edit with restore, inside ~/practica."
+        },
+        "steps": [
+          {
+            "instruction": {
+              "es": "Prepara un repo con un archivo ya commiteado.",
+              "en": "Prepare a repo with a file already committed."
+            },
+            "command": "rm -rf ~/practica/git-avanzado && git init -b main ~/practica/git-avanzado && git -C ~/practica/git-avanzado config user.name \"Ana Ruiz\" && git -C ~/practica/git-avanzado config user.email ana@ejemplo.com && printf 'hola\\n' > ~/practica/git-avanzado/notas.txt && git -C ~/practica/git-avanzado add notas.txt && git -C ~/practica/git-avanzado commit -m \"Base\"",
+            "expected": {
+              "es": "Un commit y status limpio.",
+              "en": "One commit and a clean status."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Edita el archivo y lee el diff.",
+              "en": "Edit the file and read the diff."
+            },
+            "command": "printf 'cambio\\n' >> ~/practica/git-avanzado/notas.txt && git -C ~/practica/git-avanzado diff",
+            "expected": {
+              "es": "Una línea que empieza por +cambio.",
+              "en": "A line that starts with +cambio."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Apártalo y confirma que el árbol rastreado queda limpio.",
+              "en": "Set it aside and confirm the tracked tree is clean."
+            },
+            "command": "git -C ~/practica/git-avanzado stash push -m \"pausa\" && git -C ~/practica/git-avanzado status -sb && git -C ~/practica/git-avanzado stash pop",
+            "expected": {
+              "es": "Saved working directory... pausa, luego ## main, y al final el diff vuelve con pop.",
+              "en": "Saved working directory... pausa, then ## main, and at the end the diff comes back with pop."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Ignora un secreto y mira qué queda visible.",
+              "en": "Ignore a secret and see what stays visible."
+            },
+            "command": "printf '*.env\\n' > ~/practica/git-avanzado/.gitignore && printf 'clave\\n' > ~/practica/git-avanzado/secreto.env && git -C ~/practica/git-avanzado status -sb",
+            "expected": {
+              "es": "?? .gitignore. secreto.env no sale.",
+              "en": "?? .gitignore. secreto.env does not appear."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Tira la edición de notas.txt sin reset --hard.",
+              "en": "Throw away the notas.txt edit without reset --hard."
+            },
+            "command": "git -C ~/practica/git-avanzado restore notas.txt && git -C ~/practica/git-avanzado diff",
+            "expected": {
+              "es": "git diff no imprime nada. El archivo volvió al último commit. .gitignore sigue sin commitear.",
+              "en": "git diff prints nothing. The file returned to the last commit. .gitignore is still uncommitted."
+            }
+          }
+        ]
+      },
+      "quiz": [
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "Creas secreto.env y git diff no lo muestra. ¿Por qué puede ser?",
+            "en": "You create secreto.env and git diff does not show it. Why might that be?"
+          },
+          "options": {
+            "es": [
+              "diff solo muestra archivos ya rastreados",
+              "El archivo está en el índice",
+              "Git lo subió a origin",
+              "Está en un merge"
+            ],
+            "en": [
+              "diff only shows files that are already tracked",
+              "The file is in the index",
+              "Git uploaded it to origin",
+              "It is in a merge"
+            ]
+          },
+          "correct": 0,
+          "explanation": {
+            "es": "Lo nuevo se ve con git status, como ??. Si un patrón de .gitignore coincide, tampoco sale ahí.",
+            "en": "New files show up in git status, as ??. If a .gitignore pattern matches, they do not show up there either."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "git status -sb muestra ?? .gitignore y no secreto.env. ¿Qué pasó?",
+            "en": "git status -sb shows ?? .gitignore and not secreto.env. What happened?"
+          },
+          "options": {
+            "es": [
+              "secreto.env está commiteado",
+              "Un patrón del ignore lo ocultó",
+              "reset --hard ya corrió",
+              "Es un conflicto UU"
+            ],
+            "en": [
+              "secreto.env is committed",
+              "An ignore pattern hid it",
+              "reset --hard already ran",
+              "It is a UU conflict"
+            ]
+          },
+          "correct": 1,
+          "explanation": {
+            "es": "*.env saca a secreto.env de la lista. .gitignore todavía es un archivo nuevo y sí se puede agregar.",
+            "en": "*.env takes secreto.env off the list. .gitignore is still a new file and can be added."
+          }
+        },
+        {
+          "type": "TRUE_FALSE",
+          "question": {
+            "es": "git stash sin -u guarda también los archivos untracked.",
+            "en": "git stash without -u also saves untracked files."
+          },
+          "correct": false,
+          "explanation": {
+            "es": "Solo aparta lo rastreado. -u incluye lo nuevo. pop lo devuelve.",
+            "en": "It only sets tracked work aside. -u includes new files. pop brings it back."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "¿Qué comando descarta la edición no commiteada de un archivo?",
+            "en": "Which command discards the uncommitted edit of one file?"
+          },
+          "options": {
+            "es": [
+              "git push --force",
+              "git restore notas.txt",
+              "git remote -v",
+              "git tag v1"
+            ],
+            "en": [
+              "git push --force",
+              "git restore notes.txt",
+              "git remote -v",
+              "git tag v1"
+            ]
+          },
+          "correct": 1,
+          "explanation": {
+            "es": "restore toca ese archivo. reset --hard mueve además la rama y el resto de los cambios.",
+            "en": "restore touches that file. reset --hard also moves the branch and the rest of the changes."
+          }
+        }
+      ]
+    }
+  }
+}

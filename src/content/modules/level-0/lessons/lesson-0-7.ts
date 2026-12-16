@@ -84,12 +84,12 @@ In this lesson you will learn:
         title: "macOS",
         text: `**Desarrollado por:** Apple
 **Modelo:** Propietario (basado en Darwin/BSD)
-**Costo:** Gratis (pero solo en hardware Apple)
+**Costo:** Viene con el computador Apple. No se instala en otro hardware.
 
 **Fortalezas:**
 - Excelente integración hardware-software
 - Muy estable y pulido
-- Terminal Unix nativa (similar a Linux)
+- Terminal Unix con herramientas BSD: se parecen a Linux, pero algunos flags cambian
 - Ideal para diseño y desarrollo
 - Ecosistema Apple integrado
 
@@ -104,12 +104,12 @@ In this lesson you will learn:
         title: "macOS",
         text: `**Developed by:** Apple
 **Model:** Proprietary (based on Darwin/BSD)
-**Cost:** Free (but only on Apple hardware)
+**Cost:** Comes with the Apple computer. It is not installed on other hardware.
 
 **Strengths:**
 - Excellent hardware-software integration
 - Very stable and polished
-- Native Unix terminal (similar to Linux)
+- Unix terminal with BSD tools: they look like Linux, but some flags differ
 - Ideal for design and development
 - Integrated Apple ecosystem
 
@@ -134,8 +134,8 @@ In this lesson you will learn:
 **Costo:** Gratis
 
 **Fortalezas:**
-- Completamente gratuito
-- Código abierto (puedes ver y modificar todo)
+- Sin costo de licencia en Ubuntu, Debian y la mayoría de las distros
+- Código abierto: puedes estudiar y cambiar el kernel y casi todos los programas
 - Extremadamente personalizable
 - Muy seguro y estable
 - Domina servidores y cloud
@@ -155,8 +155,8 @@ In this lesson you will learn:
 **Cost:** Free
 
 **Strengths:**
-- Completely free
-- Open source (you can see and modify everything)
+- No license fee on Ubuntu, Debian, and most distros
+- Open source: you can study and change the kernel and almost all programs
 - Extremely customizable
 - Very secure and stable
 - Dominates servers and cloud
@@ -218,7 +218,7 @@ In this lesson you will learn:
 **Comunidad:** Documentación y soporte abundante
 **Contenedores:** Docker y Kubernetes funcionan mejor en Linux
 
-Por eso AWS, Google Cloud, Azure y la mayoría de la infraestructura de internet usan Linux.`,
+Por eso la mayoría de las máquinas virtuales en AWS, Google Cloud y Azure corren Linux.`,
       },
       en: {
         title: "Why Linux for servers?",
@@ -233,7 +233,7 @@ Por eso AWS, Google Cloud, Azure y la mayoría de la infraestructura de internet
 **Community:** Abundant documentation and support
 **Containers:** Docker and Kubernetes work better on Linux
 
-That's why AWS, Google Cloud, Azure, and most internet infrastructure use Linux.`,
+That is why most virtual machines on AWS, Google Cloud, and Azure run Linux.`,
       },
     },
   },
@@ -354,13 +354,13 @@ export const lesson07Exercises: Exercise[] = [
     slug: "server-os",
     type: "TRUE_FALSE",
     question: {
-      es: "Más del 90% de los servidores web en internet usan Linux.",
-      en: "More than 90% of web servers on the internet use Linux.",
+      es: "Linux es el sistema operativo más usado en los sitios web cuyo sistema se conoce.",
+      en: "Linux is the most used operating system on websites whose operating system is known.",
     },
     correctAnswer: "true",
     explanation: {
-      es: "Linux domina completamente el mercado de servidores web por su estabilidad, seguridad y costo.",
-      en: "Linux completely dominates the web server market for its stability, security, and cost.",
+      es: "W3Techs medía cerca del 65% para Linux en diciembre de 2026. Unix en conjunto, Linux incluido, supera el 90%. La cifra del 96% solo para Linux no se sostiene.",
+      en: "W3Techs measured about 65% for Linux in December 2026. Unix as a whole, Linux included, is above 90%. The 96% figure for Linux alone does not hold.",
     },
     hints: {
       es: ["Linux es el estándar en servidores"],

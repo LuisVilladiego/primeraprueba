@@ -1,0 +1,1860 @@
+{
+  "level": 10,
+  "lessons": {
+    "least-privilege": {
+      "fixes": {
+        "concept": {
+          "es": "Servicios con usuario propio y sudo limitado al comando necesario. Claves privadas en 600. Configuración que guarda secretos en 640. sshd_config en Ubuntu suele ser 644 root:root y no lleva contraseñas: ver 644 no es un fallo. El usuario del servicio no lee el home de las personas. id muestra tu uid, sudo -l lo que puedes elevar y ps el usuario real del proceso. Si systemctl show -p User sale vacío, la unidad no fijó usuario y el proceso arranca como root.",
+          "en": "Services with their own user and sudo limited to the needed command. Private keys at 600. Config that holds secrets at 640. On Ubuntu, sshd_config is usually 644 root:root and holds no passwords: seeing 644 is not a fault. The service user does not read people's homes. id shows your uid, sudo -l what you can raise, and ps the process's real user. If systemctl show -p User is empty, the unit set no user and the process starts as root."
+        },
+        "commands": {
+          "es": "id\nsudo -l\nps -o user=,pid=,comm= -C sshd\nstat -c '%a %U %G' /etc/ssh/sshd_config",
+          "en": "id\nsudo -l\nps -o user=,pid=,comm= -C sshd\nstat -c '%a %U %G' /etc/ssh/sshd_config"
+        }
+      },
+      "gaps": {
+        "es": "ps -o user= -C sshd muestra el usuario real del proceso. systemctl show ssh -p User a menudo imprime User= vacío: la unidad no declaró usuario y arranca como root.\nEl listener de SSH es root porque abre el puerto 22. La sesión de cada persona corre después con su propio usuario.\nUna app web es distinta: su unidad debe fijar User= a una cuenta que no lee /root ni homes ajenos.\nsudo -l lista lo que tú puedes elevar. No dice con qué usuario corre el servicio.\nEn Ubuntu, 644 en sshd_config es el valor de fábrica. 600 es para claves. 640 es para un archivo que sí guarda un secreto.",
+        "en": "ps -o user= -C sshd shows the process's real user. systemctl show ssh -p User often prints User= empty: the unit declared no user and starts as root.\nThe SSH listener is root because it opens port 22. Each person's session then runs as their own user.\nA web app is different: its unit should set User= to an account that cannot read /root or other homes.\nsudo -l lists what you can raise. It does not say which user the service runs as.\nOn Ubuntu, 644 on sshd_config is the stock mode. 600 is for keys. 640 is for a file that actually holds a secret."
+      },
+      "diagram": {
+        "type": "comparison",
+        "title": {
+          "es": "Tres formas de tener poder",
+          "en": "Three ways to hold power"
+        },
+        "nodes": [
+          {
+            "icon": "👑",
+            "label": {
+              "es": "root",
+              "en": "root"
+            },
+            "description": {
+              "es": "Puede todo el equipo. Un fallo de la app tumba la máquina.",
+              "en": "Can do anything on the machine. An app bug takes the machine with it."
+            }
+          },
+          {
+            "icon": "👤",
+            "label": {
+              "es": "Usuario de servicio",
+              "en": "Service user"
+            },
+            "description": {
+              "es": "Solo su directorio. No entra a /root ni a homes ajenos.",
+              "en": "Only its directory. It does not enter /root or other homes."
+            }
+          },
+          {
+            "icon": "🪪",
+            "label": {
+              "es": "sudo de un comando",
+              "en": "sudo for one command"
+            },
+            "description": {
+              "es": "Una persona ejecuta una ruta concreta, no una shell de root.",
+              "en": "A person runs one path, not a root shell."
+            }
+          }
+        ]
+      },
+      "terminal": [
+        {
+          "command": "id",
+          "output": "uid=1000(ubuntu) gid=1000(ubuntu) groups=1000(ubuntu),4(adm),27(sudo)",
+          "explanation": {
+            "es": "uid es tu número. El grupo sudo significa que esta cuenta puede pedir privilegios. No dice que el servicio web corra con ella.",
+            "en": "uid is your number. The sudo group means this account can ask for privileges. It does not mean the web service runs as this account."
+          }
+        },
+        {
+          "command": "sudo -l",
+          "output": "User ubuntu may run the following commands on box:\n    (ALL : ALL) ALL",
+          "explanation": {
+            "es": "(ALL : ALL) ALL significa cualquier comando como root. Menor privilegio sería una sola línea, por ejemplo (root) /bin/systemctl reload nginx.",
+            "en": "(ALL : ALL) ALL means any command as root. Least privilege would be a single line, for example (root) /bin/systemctl reload nginx."
+          }
+        },
+        {
+          "command": "ps -o user=,pid=,comm= -C sshd",
+          "output": "root         842 sshd",
+          "explanation": {
+            "es": "El proceso se llama sshd y su usuario es root. Es el listener del puerto 22, no el modelo para una app.",
+            "en": "The process is named sshd and its user is root. It is the port 22 listener, not the model for an app."
+          }
+        }
+      ],
+      "practice": {
+        "title": {
+          "es": "Mide tu cuenta y la de SSH",
+          "en": "Measure your account and SSH's"
+        },
+        "goal": {
+          "es": "Ver tu uid, qué te permite sudo, con qué usuario escucha sshd y el modo real de sshd_config. Solo lectura.",
+          "en": "See your uid, what sudo allows you, which user sshd listens as, and the real mode of sshd_config. Read-only."
+        },
+        "steps": [
+          {
+            "instruction": {
+              "es": "Mira tu uid y si estás en el grupo sudo.",
+              "en": "Look at your uid and whether you are in the sudo group."
+            },
+            "command": "id",
+            "expected": {
+              "es": "Una línea uid=… gid=… groups=…. Anota si aparece sudo.",
+              "en": "A line uid=… gid=… groups=…. Note whether sudo appears."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Lista los comandos que sudo te deja ejecutar.",
+              "en": "List the commands sudo lets you run."
+            },
+            "command": "sudo -l",
+            "expected": {
+              "es": "Un bloque User … may run. (ALL : ALL) ALL es poder total. Una sola ruta es menor privilegio.",
+              "en": "A User … may run block. (ALL : ALL) ALL is full power. A single path is least privilege."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Mira el usuario del proceso sshd.",
+              "en": "See the user of the sshd process."
+            },
+            "command": "ps -o user=,pid=,comm= -C sshd",
+            "expected": {
+              "es": "Una o más líneas que empiezan con root y terminan en sshd. Si no hay sshd, la salida queda vacía.",
+              "en": "One or more lines that start with root and end in sshd. If sshd is absent, the output is empty."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Lee el modo de sshd_config sin cambiarlo.",
+              "en": "Read the mode of sshd_config without changing it."
+            },
+            "command": "stat -c '%a %U %G' /etc/ssh/sshd_config",
+            "expected": {
+              "es": "En Ubuntu: 644 root root. No lo pases a 640 solo por ver 644.",
+              "en": "On Ubuntu: 644 root root. Do not change it to 640 just because you see 644."
+            }
+          }
+        ]
+      },
+      "quiz": [
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "¿Qué comando muestra tu uid y tus grupos?",
+            "en": "Which command shows your uid and your groups?"
+          },
+          "options": {
+            "es": [
+              "sudo -l",
+              "last",
+              "ss -tulpn",
+              "id"
+            ],
+            "en": [
+              "sudo -l",
+              "last",
+              "ss -tulpn",
+              "id"
+            ]
+          },
+          "correct": 3,
+          "explanation": {
+            "es": "id imprime uid, gid y groups. sudo -l lista comandos elevados.",
+            "en": "id prints uid, gid, and groups. sudo -l lists raised commands."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "sudo -l muestra (ALL : ALL) ALL. ¿Qué significa esa línea?",
+            "en": "sudo -l shows (ALL : ALL) ALL. What does that line mean?"
+          },
+          "options": {
+            "es": [
+              "Puedes ejecutar cualquier comando como root",
+              "Solo puedes recargar nginx",
+              "El servicio web corre sin usuario",
+              "sshd_config está en modo 600"
+            ],
+            "en": [
+              "You can run any command as root",
+              "You can only reload nginx",
+              "The web service runs with no user",
+              "sshd_config is mode 600"
+            ]
+          },
+          "correct": 0,
+          "explanation": {
+            "es": "ALL en los tres campos es poder de root, no un comando acotado.",
+            "en": "ALL in all three fields is root power, not a limited command."
+          }
+        },
+        {
+          "type": "TRUE_FALSE",
+          "question": {
+            "es": "Un usuario de servicio debe poder leer /root para escribir sus logs.",
+            "en": "A service user must be able to read /root in order to write its logs."
+          },
+          "correct": false,
+          "explanation": {
+            "es": "Los logs van a /var/log o al journal. /root es el home de root.",
+            "en": "Logs go to /var/log or the journal. /root is root's home."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "ps muestra root … sshd. ¿Qué miras en esa salida?",
+            "en": "ps shows root … sshd. What are you looking at in that output?"
+          },
+          "options": {
+            "es": [
+              "El modo del archivo de configuración",
+              "La IP baneada por fail2ban",
+              "El usuario real del listener SSH",
+              "El kernel que quedó pendiente de reboot"
+            ],
+            "en": [
+              "The mode of the config file",
+              "The IP banned by fail2ban",
+              "The real user of the SSH listener",
+              "The kernel still waiting for a reboot"
+            ]
+          },
+          "correct": 2,
+          "explanation": {
+            "es": "La primera columna es el usuario. root ahí es el proceso que escucha el puerto 22.",
+            "en": "The first column is the user. root there is the process listening on port 22."
+          }
+        }
+      ]
+    },
+    "hardening": {
+      "gaps": {
+        "es": "enabled no significa en ejecución. systemctl list-units --type=service --state=running muestra lo que corre ahora, y ese comando necesita el bus de systemd.\nSin sudo, ss esconde el proceso ajeno: la columna Process sale vacía.\n0.0.0.0 es todas las interfaces IPv4. 127.0.0.1 es solo esta máquina.\nEn Ubuntu 24.04 el arranque de SSH suele ser la unidad ssh.socket, no solo ssh.service.\nlist-unit-files puede leer los archivos aunque el bus no esté. start y show fallan con PID 1 is not systemd en un contenedor o en WSL sin systemd.\nNo desactives una unidad hasta poder decir qué hace y qué puerto justifica.",
+        "en": "enabled does not mean running. systemctl list-units --type=service --state=running shows what is running now, and that command needs the systemd bus.\nWithout sudo, ss hides another user's process: the Process column is empty.\n0.0.0.0 is every IPv4 interface. 127.0.0.1 is only this machine.\nOn Ubuntu 24.04, SSH startup is usually the ssh.socket unit, not only ssh.service.\nlist-unit-files can read the files even when the bus is down. start and show fail with PID 1 is not systemd in a container or in WSL without systemd.\nDo not disable a unit until you can say what it does and which port it justifies."
+      },
+      "diagram": {
+        "type": "flowchart",
+        "title": {
+          "es": "Qué revisar antes de cerrar algo",
+          "en": "What to check before you close anything"
+        },
+        "nodes": [
+          {
+            "icon": "📦",
+            "label": {
+              "es": "Paquetes",
+              "en": "Packages"
+            },
+            "description": {
+              "es": "Lo que no está instalado no se puede explotar.",
+              "en": "What is not installed cannot be exploited."
+            }
+          },
+          {
+            "icon": "🔌",
+            "label": {
+              "es": "Puertos",
+              "en": "Ports"
+            },
+            "description": {
+              "es": "ss dice quién escucha y en qué dirección.",
+              "en": "ss says who is listening and on which address."
+            }
+          },
+          {
+            "icon": "⚙️",
+            "label": {
+              "es": "Arranque",
+              "en": "Startup"
+            },
+            "description": {
+              "es": "enabled es lo que systemd lanzará al boot.",
+              "en": "enabled is what systemd will start at boot."
+            }
+          },
+          {
+            "icon": "📝",
+            "label": {
+              "es": "Nota",
+              "en": "Note"
+            },
+            "description": {
+              "es": "Anota el puerto que queda abierto y por qué.",
+              "en": "Write down the port that stays open and why."
+            }
+          }
+        ]
+      },
+      "terminal": [
+        {
+          "command": "sudo ss -tulpn",
+          "output": "Netid State  Recv-Q Send-Q Local Address:Port Peer Address:PortProcess\ntcp   LISTEN 0      128          0.0.0.0:22        0.0.0.0:*    users:((\"sshd\",pid=842,fd=3))\ntcp   LISTEN 0      200        127.0.0.1:5432      0.0.0.0:*    users:((\"postgres\",pid=990,fd=5))\ntcp   LISTEN 0      128             [::]:22           [::]:*    users:((\"sshd\",pid=842,fd=4))",
+          "explanation": {
+            "es": "0.0.0.0:22 es SSH en todas las IPv4. 127.0.0.1:5432 es Postgres solo local. La columna Process pide sudo.",
+            "en": "0.0.0.0:22 is SSH on every IPv4. 127.0.0.1:5432 is Postgres on localhost only. The Process column needs sudo."
+          }
+        },
+        {
+          "command": "systemctl list-unit-files --state=enabled --no-pager",
+          "output": "UNIT FILE     STATE   PRESET\nssh.socket    enabled enabled\nnginx.service enabled enabled\n\n2 unit files listed.",
+          "explanation": {
+            "es": "STATE enabled significa que arranca con la máquina. ssh.socket es el arranque habitual de SSH en Ubuntu 24.04. No lo apagues por no reconocer el nombre.",
+            "en": "STATE enabled means it starts with the machine. ssh.socket is the usual SSH startup on Ubuntu 24.04. Do not turn it off because the name is unfamiliar."
+          }
+        }
+      ],
+      "practice": {
+        "title": {
+          "es": "Separa un puerto público de uno local",
+          "en": "Separate a public port from a local one"
+        },
+        "goal": {
+          "es": "Leer dos direcciones de escucha y la lista enabled, sin desactivar ninguna unidad.",
+          "en": "Read two listening addresses and the enabled list, without disabling any unit."
+        },
+        "steps": [
+          {
+            "instruction": {
+              "es": "Guarda un inventario de ejemplo en la carpeta de práctica.",
+              "en": "Save a sample inventory in the practice folder."
+            },
+            "command": "mkdir -p ~/practica/bastionado\ncat > ~/practica/bastionado/puertos.txt << 'EOF'\ntcp LISTEN 0.0.0.0:22 users:((\"sshd\",pid=842,fd=3))\ntcp LISTEN 127.0.0.1:5432 users:((\"postgres\",pid=990,fd=5))\nEOF",
+            "expected": {
+              "es": "El archivo queda en ~/practica/bastionado/puertos.txt. No cambia el sistema.",
+              "en": "The file is at ~/practica/bastionado/puertos.txt. The system does not change."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Clasifica qué línea es pública y cuál es local.",
+              "en": "Classify which line is public and which is local."
+            },
+            "command": "python3 -c 'import pathlib; t=pathlib.Path.home().joinpath(\"practica/bastionado/puertos.txt\").read_text(); print(\"publico\" if \"0.0.0.0:22\" in t else \"no\"); print(\"local\" if \"127.0.0.1:5432\" in t else \"no\")'",
+            "expected": {
+              "es": "Dos líneas: publico y luego local.",
+              "en": "Two lines: publico and then local."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Compara con los puertos reales de tu equipo.",
+              "en": "Compare with the real ports on your machine."
+            },
+            "command": "sudo ss -tulpn | head -n 8",
+            "expected": {
+              "es": "Cabecera Netid State y filas LISTEN. Si dice command not found, instala iproute2. No cierres ningún puerto en este paso.",
+              "en": "A Netid State header and LISTEN rows. If it says command not found, install iproute2. Do not close any port in this step."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Lista unidades enabled y no desactives ninguna.",
+              "en": "List enabled units and do not disable any."
+            },
+            "command": "systemctl list-unit-files --state=enabled --no-pager | head -n 15",
+            "expected": {
+              "es": "Una tabla STATE enabled, o un aviso de que PID 1 no es systemd. En ambos casos no ejecutes disable.",
+              "en": "A table with STATE enabled, or a notice that PID 1 is not systemd. In both cases do not run disable."
+            }
+          }
+        ]
+      },
+      "quiz": [
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "Esta línea de ss: tcp LISTEN 0.0.0.0:22. ¿Qué significa 0.0.0.0?",
+            "en": "This ss line: tcp LISTEN 0.0.0.0:22. What does 0.0.0.0 mean?"
+          },
+          "options": {
+            "es": [
+              "Solo localhost",
+              "Solo IPv6",
+              "Todas las interfaces IPv4",
+              "El puerto está cerrado"
+            ],
+            "en": [
+              "Localhost only",
+              "IPv6 only",
+              "Every IPv4 interface",
+              "The port is closed"
+            ]
+          },
+          "correct": 2,
+          "explanation": {
+            "es": "0.0.0.0 escucha en todas las IPv4. 127.0.0.1 sería solo esta máquina.",
+            "en": "0.0.0.0 listens on every IPv4. 127.0.0.1 would be this machine only."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "¿Qué comando lista unidades que arrancan solas?",
+            "en": "Which command lists units that start on their own?"
+          },
+          "options": {
+            "es": [
+              "systemctl list-unit-files --state=enabled",
+              "ss -tulpn",
+              "last",
+              "ufw status"
+            ],
+            "en": [
+              "systemctl list-unit-files --state=enabled",
+              "ss -tulpn",
+              "last",
+              "ufw status"
+            ]
+          },
+          "correct": 0,
+          "explanation": {
+            "es": "enabled es el arranque configurado. ss muestra quién escucha ahora.",
+            "en": "enabled is the configured startup. ss shows who is listening now."
+          }
+        },
+        {
+          "type": "TRUE_FALSE",
+          "question": {
+            "es": "Hay que desactivar hoy toda unidad enabled cuyo nombre no reconozcas.",
+            "en": "You should disable today every enabled unit whose name you do not recognize."
+          },
+          "correct": false,
+          "explanation": {
+            "es": "Primero identificas la unidad. Apagar ssh.socket por el nombre te deja sin administración.",
+            "en": "You identify the unit first. Turning off ssh.socket because of the name leaves you with no administration."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "ss muestra 127.0.0.1:5432 y users:((\"postgres\")). ¿Qué miras?",
+            "en": "ss shows 127.0.0.1:5432 and users:((\"postgres\")). What are you looking at?"
+          },
+          "options": {
+            "es": [
+              "Postgres publicado en Internet",
+              "Postgres aceptando solo en esta máquina",
+              "Un ban de fail2ban",
+              "El índice de apt"
+            ],
+            "en": [
+              "Postgres published on the Internet",
+              "Postgres accepting only on this machine",
+              "A fail2ban ban",
+              "The apt index"
+            ]
+          },
+          "correct": 1,
+          "explanation": {
+            "es": "127.0.0.1 no sale de la máquina. 0.0.0.0:5432 sería otra historia.",
+            "en": "127.0.0.1 does not leave the machine. 0.0.0.0:5432 would be a different story."
+          }
+        }
+      ]
+    },
+    "ssh-hardening": {
+      "fixes": {
+        "concept": {
+          "es": "En Ubuntu, sshd incluye primero /etc/ssh/sshd_config.d/*.conf y se queda con el primer valor de cada clave. Una imagen cloud suele traer 50-cloud-init.conf con PasswordAuthentication yes, y eso anula el no que escribas después en sshd_config. Cuando tu clave ya entra, pon PermitRootLogin no y PasswordAuthentication no en un archivo que ordene antes, como 00-hardening.conf. sshd -t solo revisa la sintaxis. sshd -T muestra el valor efectivo, en minúsculas. Recarga con systemctl reload ssh y mantén la sesión abierta hasta probar otro login.",
+          "en": "On Ubuntu, sshd includes /etc/ssh/sshd_config.d/*.conf first and keeps the first value of each keyword. A cloud image often ships 50-cloud-init.conf with PasswordAuthentication yes, and that overrides the no you write later in sshd_config. Once your key already works, put PermitRootLogin no and PasswordAuthentication no in a file that sorts first, such as 00-hardening.conf. sshd -t only checks syntax. sshd -T shows the effective value, in lowercase. Reload with systemctl reload ssh and keep the session open until another login works."
+        },
+        "commands": {
+          "es": "sudo sshd -t\nsudo sshd -T | grep -Ei 'permitrootlogin|passwordauthentication|kbdinteractive'\nsudo systemctl reload ssh",
+          "en": "sudo sshd -t\nsudo sshd -T | grep -Ei 'permitrootlogin|passwordauthentication|kbdinteractive'\nsudo systemctl reload ssh"
+        }
+      },
+      "gaps": {
+        "es": "En Ubuntu 24.04 de fábrica, sshd -T muestra permitrootlogin without-password. Es el mismo criterio que prohibit-password: root con clave todavía entra. PermitRootLogin no lo corta.\npasswordauthentication yes es el valor por defecto cuando la línea de sshd_config está comentada. Un archivo válido puede dejar las contraseñas prendidas.\nEl Include está al principio. El primer valor gana, al revés de muchos otros programas, donde gana el último.\nMira también kbdinteractiveauthentication. En Ubuntu 24.04 ya viene en no, pero un drop-in puede cambiarlo.\nLa unidad de arranque suele ser ssh.socket. reload ssh no corta la sesión ya abierta. La siguiente conexión sí usa la config nueva.\nsshd -t en silencio y código 0 solo dice que la sintaxis está bien.",
+        "en": "On stock Ubuntu 24.04, sshd -T shows permitrootlogin without-password. That is the same rule as prohibit-password: root with a key can still get in. PermitRootLogin no stops it.\npasswordauthentication yes is the default when the sshd_config line is commented out. A valid file can leave passwords on.\nInclude is at the top. The first value wins, unlike many other programs, where the last one wins.\nAlso look at kbdinteractiveauthentication. On Ubuntu 24.04 it already comes as no, but a drop-in can change it.\nThe startup unit is usually ssh.socket. reload ssh does not cut the session you already have. The next connection does use the new config.\nsshd -t silent with exit code 0 only says the syntax is fine."
+      },
+      "diagram": {
+        "type": "flowchart",
+        "title": {
+          "es": "Cambiar SSH sin quedarte fuera",
+          "en": "Change SSH without locking yourself out"
+        },
+        "nodes": [
+          {
+            "icon": "📄",
+            "label": {
+              "es": "00-hardening.conf",
+              "en": "00-hardening.conf"
+            },
+            "description": {
+              "es": "Ordena antes que 50-cloud-init.conf. El primer valor gana.",
+              "en": "It sorts before 50-cloud-init.conf. The first value wins."
+            }
+          },
+          {
+            "icon": "✅",
+            "label": {
+              "es": "sshd -t",
+              "en": "sshd -t"
+            },
+            "description": {
+              "es": "Revisa sintaxis. Silencio y código 0 alcanzan para este paso.",
+              "en": "Checks syntax. Silence and exit code 0 are enough for this step."
+            }
+          },
+          {
+            "icon": "🔎",
+            "label": {
+              "es": "sshd -T",
+              "en": "sshd -T"
+            },
+            "description": {
+              "es": "Imprime el valor efectivo, en minúsculas.",
+              "en": "Prints the effective value, in lowercase."
+            }
+          },
+          {
+            "icon": "🔄",
+            "label": {
+              "es": "reload",
+              "en": "reload"
+            },
+            "description": {
+              "es": "systemctl reload ssh no cierra la sesión actual.",
+              "en": "systemctl reload ssh does not close the current session."
+            }
+          },
+          {
+            "icon": "🚪",
+            "label": {
+              "es": "Otro login",
+              "en": "Another login"
+            },
+            "description": {
+              "es": "Prueba una conexión nueva antes de cerrar la vieja.",
+              "en": "Test a new connection before you close the old one."
+            }
+          }
+        ]
+      },
+      "terminal": [
+        {
+          "command": "sudo sshd -t",
+          "output": "/etc/ssh/sshd_config.d/00-hardening.conf: line 2: Bad configuration option: PermitRootLogn\n/etc/ssh/sshd_config.d/00-hardening.conf: terminating, 1 bad configuration options",
+          "explanation": {
+            "es": "Un error de sintaxis nombra archivo y línea. Si no hay ninguna línea y el código es 0, la sintaxis está bien. Eso no dice que las contraseñas hayan quedado apagadas.",
+            "en": "A syntax error names the file and the line. If there is no line and the code is 0, the syntax is fine. That does not say passwords ended up off."
+          }
+        },
+        {
+          "command": "sudo sshd -T | grep -Ei 'permitrootlogin|passwordauthentication|kbdinteractive'",
+          "output": "permitrootlogin without-password\npasswordauthentication yes\nkbdinteractiveauthentication no",
+          "explanation": {
+            "es": "Esta es la salida de fábrica en Ubuntu 24.04. without-password todavía deja entrar a root con clave. yes deja contraseñas. El valor que buscas después de bastionar es no y no.",
+            "en": "This is the stock output on Ubuntu 24.04. without-password still lets root in with a key. yes leaves passwords on. The value you want after hardening is no and no."
+          }
+        }
+      ],
+      "practice": {
+        "title": {
+          "es": "Gana el primer PasswordAuthentication",
+          "en": "The first PasswordAuthentication wins"
+        },
+        "goal": {
+          "es": "Ver, en archivos de práctica, que 00-hardening.conf le gana a 50-cloud-init.conf. Leer el sshd real sin recargarlo.",
+          "en": "See, in practice files, that 00-hardening.conf beats 50-cloud-init.conf. Read the real sshd without reloading it."
+        },
+        "steps": [
+          {
+            "instruction": {
+              "es": "Crea el drop-in de cloud y el de bastionado dentro de ~/practica.",
+              "en": "Create the cloud drop-in and the hardening drop-in inside ~/practica."
+            },
+            "command": "mkdir -p ~/practica/ssh\nprintf '%s\\n' 'PasswordAuthentication yes' > ~/practica/ssh/50-cloud-init.conf\nprintf '%s\\n' 'PasswordAuthentication no' 'PermitRootLogin no' > ~/practica/ssh/00-hardening.conf",
+            "expected": {
+              "es": "Dos archivos en ~/practica/ssh. El sshd del sistema no se toca.",
+              "en": "Two files in ~/practica/ssh. The system sshd is untouched."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Aplica la regla de sshd: orden alfabético y primer valor.",
+              "en": "Apply sshd's rule: alphabetical order and the first value."
+            },
+            "command": "python3 -c 'import pathlib; d=pathlib.Path.home()/\"practica\"/\"ssh\"; value=None\nfor f in sorted(d.glob(\"*.conf\")):\n  for line in f.read_text().splitlines():\n    parts=line.split()\n    if len(parts)==2 and parts[0]==\"PasswordAuthentication\" and value is None:\n      value=parts[1]\nprint(value)'",
+            "expected": {
+              "es": "La palabra no. Sale de 00-hardening.conf porque ordena primero.",
+              "en": "The word no. It comes from 00-hardening.conf because that file sorts first."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Lee el valor efectivo de tu sshd, sin reload.",
+              "en": "Read your sshd's effective value, with no reload."
+            },
+            "command": "sudo sshd -T | grep -Ei 'permitrootlogin|passwordauthentication|kbdinteractive'",
+            "expected": {
+              "es": "Tres líneas en minúsculas. En un Ubuntu de fábrica verás without-password y yes. No ejecutes systemctl reload en esta práctica.",
+              "en": "Three lowercase lines. On stock Ubuntu you will see without-password and yes. Do not run systemctl reload in this practice."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Confirma que no vas a recargar el servicio.",
+              "en": "Confirm you are not going to reload the service."
+            },
+            "command": "printf '%s\\n' 'sin reload'",
+            "expected": {
+              "es": "La línea sin reload. La sesión real sigue con la config que ya tenía.",
+              "en": "The line sin reload. The real session keeps the config it already had."
+            }
+          }
+        ]
+      },
+      "quiz": [
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "¿Qué comando imprime el valor efectivo de sshd?",
+            "en": "Which command prints sshd's effective value?"
+          },
+          "options": {
+            "es": [
+              "sshd -T",
+              "sshd -t",
+              "ufw status",
+              "last"
+            ],
+            "en": [
+              "sshd -T",
+              "sshd -t",
+              "ufw status",
+              "last"
+            ]
+          },
+          "correct": 0,
+          "explanation": {
+            "es": "sshd -T vuelca la config ya resuelta. sshd -t solo dice si el archivo se puede leer.",
+            "en": "sshd -T dumps the resolved config. sshd -t only says whether the file can be parsed."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "sshd -T imprime permitrootlogin without-password. ¿Qué significa?",
+            "en": "sshd -T prints permitrootlogin without-password. What does it mean?"
+          },
+          "options": {
+            "es": [
+              "root ya no puede entrar de ninguna forma",
+              "El daemon está apagado",
+              "root todavía puede entrar con clave",
+              "Las contraseñas de todos los usuarios están apagadas"
+            ],
+            "en": [
+              "root can no longer get in by any means",
+              "The daemon is off",
+              "root can still get in with a key",
+              "Passwords for every user are off"
+            ]
+          },
+          "correct": 2,
+          "explanation": {
+            "es": "without-password es el alias de prohibit-password. La clave de root sigue valiendo. PermitRootLogin no la corta.",
+            "en": "without-password is the alias of prohibit-password. root's key still works. PermitRootLogin no stops it."
+          }
+        },
+        {
+          "type": "TRUE_FALSE",
+          "question": {
+            "es": "systemctl reload ssh cierra la sesión SSH que ya tienes abierta.",
+            "en": "systemctl reload ssh closes the SSH session you already have open."
+          },
+          "correct": false,
+          "explanation": {
+            "es": "El reload aplica a las conexiones nuevas. Por eso la práctica es probar otro login antes de soltar el actual.",
+            "en": "The reload applies to new connections. That is why the practice is to test another login before you let go of the current one."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "50-cloud-init.conf dice PasswordAuthentication yes y se incluye primero. Al final de sshd_config pusiste no. ¿Qué queda?",
+            "en": "50-cloud-init.conf says PasswordAuthentication yes and is included first. You put no at the end of sshd_config. What remains?"
+          },
+          "options": {
+            "es": [
+              "no, porque el archivo principal siempre gana",
+              "yes, porque el primer valor gana",
+              "El daemon no arranca",
+              "Se mezclan yes y no"
+            ],
+            "en": [
+              "no, because the main file always wins",
+              "yes, because the first value wins",
+              "The daemon does not start",
+              "yes and no are merged"
+            ]
+          },
+          "correct": 1,
+          "explanation": {
+            "es": "El Include está arriba. 50-cloud-init.conf fija yes antes de que sshd llegue a tu línea.",
+            "en": "Include is at the top. 50-cloud-init.conf sets yes before sshd reaches your line."
+          }
+        }
+      ]
+    },
+    "firewall": {
+      "gaps": {
+        "es": "ufw allow OpenSSH abre el puerto del perfil, casi siempre 22/tcp. Si ssh escucha en 2222, ese perfil no lo cubre.\nLimitar por origen es ufw allow from TU_IP to any port 22 proto tcp. Anywhere deja el puerto a toda Internet.\nEn WSL2, ufw no filtra lo que entra por la red de Windows. En un servidor vale el cortafuegos de esa máquina o el del proveedor.\nNo ejecutes ufw enable en un equipo remoto sin la regla de SSH ya escrita y una sesión abierta.\nufw es la herramienta de Ubuntu. La lectura del día a día es ufw status verbose: ahí está Default y cada ALLOW.",
+        "en": "ufw allow OpenSSH opens the profile's port, almost always 22/tcp. If ssh listens on 2222, that profile does not cover it.\nLimiting by source is ufw allow from YOUR_IP to any port 22 proto tcp. Anywhere leaves the port open to the whole Internet.\nOn WSL2, ufw does not filter what comes in through the Windows network. On a server, the firewall that counts is that machine's or the provider's.\nDo not run ufw enable on a remote machine without the SSH rule already written and a session left open.\nufw is Ubuntu's tool. The everyday read is ufw status verbose: Default and each ALLOW are there."
+      },
+      "diagram": {
+        "type": "flowchart",
+        "title": {
+          "es": "Activar el cortafuegos sin perder SSH",
+          "en": "Turn the firewall on without losing SSH"
+        },
+        "nodes": [
+          {
+            "icon": "🚫",
+            "label": {
+              "es": "deny incoming",
+              "en": "deny incoming"
+            },
+            "description": {
+              "es": "Lo que no nombras queda cerrado.",
+              "en": "What you do not name stays closed."
+            }
+          },
+          {
+            "icon": "🔑",
+            "label": {
+              "es": "OpenSSH",
+              "en": "OpenSSH"
+            },
+            "description": {
+              "es": "La regla del puerto 22 se escribe antes de enable.",
+              "en": "The port 22 rule is written before enable."
+            }
+          },
+          {
+            "icon": "🔥",
+            "label": {
+              "es": "enable",
+              "en": "enable"
+            },
+            "description": {
+              "es": "Aplica la política. Sin la regla anterior no vuelves a entrar.",
+              "en": "Applies the policy. Without the previous rule you cannot get back in."
+            }
+          },
+          {
+            "icon": "👀",
+            "label": {
+              "es": "status verbose",
+              "en": "status verbose"
+            },
+            "description": {
+              "es": "Aquí lees Default y la lista de ALLOW.",
+              "en": "Here you read Default and the ALLOW list."
+            }
+          }
+        ]
+      },
+      "terminal": [
+        {
+          "command": "sudo ufw status verbose",
+          "output": "Status: active\nLogging: on (low)\nDefault: deny (incoming), allow (outgoing), disabled (routed)\nNew profiles: skip\n\nTo                         Action      From\n--                         ------      ----\n22/tcp (OpenSSH)           ALLOW IN    Anywhere\n22/tcp (OpenSSH (v6))      ALLOW IN    Anywhere (v6)",
+          "explanation": {
+            "es": "Default: deny (incoming) es la política. ALLOW IN Anywhere en el 22 significa que cualquier IPv4 puede intentar SSH. Para una base, esa columna no debería decir Anywhere.",
+            "en": "Default: deny (incoming) is the policy. ALLOW IN Anywhere on 22 means any IPv4 can try SSH. For a database, that column should not say Anywhere."
+          }
+        },
+        {
+          "command": "sudo ufw allow from 192.0.2.10 to any port 22 proto tcp",
+          "output": "Rule added",
+          "explanation": {
+            "es": "192.0.2.10 es una IP de documentación, no la tuya. La regla deja el 22 solo desde ese origen. Rule added no significa que el cortafuegos ya estuviera activo.",
+            "en": "192.0.2.10 is a documentation IP, not yours. The rule leaves 22 open only from that source. Rule added does not mean the firewall was already active."
+          }
+        }
+      ],
+      "practice": {
+        "title": {
+          "es": "Lee una política sin activarla",
+          "en": "Read a policy without enabling it"
+        },
+        "goal": {
+          "es": "Interpretar Default y comprobar que el 5432 no está abierto a Anywhere. No ejecutes ufw enable.",
+          "en": "Interpret Default and check that 5432 is not open to Anywhere. Do not run ufw enable."
+        },
+        "steps": [
+          {
+            "instruction": {
+              "es": "Guarda un status de ejemplo.",
+              "en": "Save a sample status."
+            },
+            "command": "mkdir -p ~/practica/firewall\ncat > ~/practica/firewall/estado.txt << 'EOF'\nStatus: active\nDefault: deny (incoming), allow (outgoing), disabled (routed)\n22/tcp (OpenSSH)           ALLOW IN    Anywhere\nEOF",
+            "expected": {
+              "es": "El archivo queda en ~/practica/firewall/estado.txt.",
+              "en": "The file is at ~/practica/firewall/estado.txt."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Lee la política de entrada.",
+              "en": "Read the incoming policy."
+            },
+            "command": "grep '^Default:' ~/practica/firewall/estado.txt",
+            "expected": {
+              "es": "Default: deny (incoming), allow (outgoing), disabled (routed).",
+              "en": "Default: deny (incoming), allow (outgoing), disabled (routed)."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Comprueba que el ejemplo no abre 5432.",
+              "en": "Check that the sample does not open 5432."
+            },
+            "command": "grep '5432' ~/practica/firewall/estado.txt || echo '5432 cerrado'",
+            "expected": {
+              "es": "La línea 5432 cerrado. grep no encontró el puerto.",
+              "en": "The line 5432 cerrado. grep did not find the port."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Mira el estado real, sin enable.",
+              "en": "Look at the real status, with no enable."
+            },
+            "command": "sudo ufw status verbose || echo 'ufw no instalado'",
+            "expected": {
+              "es": "Status: active o inactive, con su Default. Si ufw no está, verás ufw no instalado. No ejecutes ufw enable.",
+              "en": "Status: active or inactive, with its Default. If ufw is missing, you will see ufw no instalado. Do not run ufw enable."
+            }
+          }
+        ]
+      },
+      "quiz": [
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "status verbose dice Default: deny (incoming), allow (outgoing). El tráfico nuevo de entrada…",
+            "en": "status verbose says Default: deny (incoming), allow (outgoing). New incoming traffic…"
+          },
+          "options": {
+            "es": [
+              "Entra libre y la salida se bloquea",
+              "Se rechaza salvo una regla ALLOW",
+              "Solo pasa si es UDP",
+              "Apaga la interfaz"
+            ],
+            "en": [
+              "Comes in freely and outbound is blocked",
+              "Is rejected unless an ALLOW rule exists",
+              "Passes only if it is UDP",
+              "Turns the interface off"
+            ]
+          },
+          "correct": 1,
+          "explanation": {
+            "es": "deny incoming cierra lo que no nombraste. allow outgoing deja salir lo que la máquina inicia.",
+            "en": "deny incoming closes what you did not name. allow outgoing lets out what the machine starts."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "¿Qué comando abre el perfil de SSH en el puerto 22?",
+            "en": "Which command opens the SSH profile on port 22?"
+          },
+          "options": {
+            "es": [
+              "sudo ufw deny 22",
+              "sudo ufw reset",
+              "sudo sshd -T",
+              "sudo ufw allow OpenSSH"
+            ],
+            "en": [
+              "sudo ufw deny 22",
+              "sudo ufw reset",
+              "sudo sshd -T",
+              "sudo ufw allow OpenSSH"
+            ]
+          },
+          "correct": 3,
+          "explanation": {
+            "es": "OpenSSH es el perfil de /etc/ufw/applications.d. Abre 22/tcp, no un puerto SSH distinto.",
+            "en": "OpenSSH is the profile in /etc/ufw/applications.d. It opens 22/tcp, not some other SSH port."
+          }
+        },
+        {
+          "type": "TRUE_FALSE",
+          "question": {
+            "es": "Una base privada debe verse como 5432 ALLOW IN Anywhere.",
+            "en": "A private database should show up as 5432 ALLOW IN Anywhere."
+          },
+          "correct": false,
+          "explanation": {
+            "es": "Anywhere es toda Internet. El 5432, si hace falta, sale solo desde la IP o el security group de la app.",
+            "en": "Anywhere is the whole Internet. Port 5432, if it is needed, comes only from the app's IP or security group."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "Ves 22/tcp (OpenSSH) ALLOW IN Anywhere. ¿Qué dice esa línea?",
+            "en": "You see 22/tcp (OpenSSH) ALLOW IN Anywhere. What does that line say?"
+          },
+          "options": {
+            "es": [
+              "Cualquier IPv4 puede intentar SSH",
+              "SSH solo acepta tu IP",
+              "El cortafuegos está apagado",
+              "El puerto 22 quedó cerrado"
+            ],
+            "en": [
+              "Any IPv4 can try SSH",
+              "SSH only accepts your IP",
+              "The firewall is off",
+              "Port 22 was closed"
+            ]
+          },
+          "correct": 0,
+          "explanation": {
+            "es": "Anywhere en la columna From no es un límite. Un from TU_IP sí lo es.",
+            "en": "Anywhere in the From column is not a limit. A from YOUR_IP is."
+          }
+        }
+      ]
+    },
+    "fail2ban": {
+      "gaps": {
+        "es": "Si el jail no está enabled, fail2ban-client status sshd responde que el jail no existe. El comando de la lección puede estar bien escrito y aun así fallar.\nEl ban dura bantime y después se olvida. Quien tenga la contraseña puede volver cuando termina.\nUna IP de oficina o de celular compartido te deja fuera a ti y a quienes salgan por ella.\nTen la consola del proveedor antes de provocar fallos contra tu propia IP.\nFail2ban no mira las claves que ya funcionan. Solo cuenta el patrón de fallos del log.",
+        "en": "If the jail is not enabled, fail2ban-client status sshd answers that the jail does not exist. The lesson's command can be spelled right and still fail.\nThe ban lasts bantime and is then forgotten. Whoever has the password can come back when it ends.\nAn office or shared mobile IP locks you out, and everyone else leaving through it.\nHave the provider console before you cause failures against your own IP.\nFail2ban does not look at keys that already work. It only counts the log's failure pattern."
+      },
+      "diagram": {
+        "type": "flowchart",
+        "title": {
+          "es": "Del fallo en el log al ban",
+          "en": "From a log failure to a ban"
+        },
+        "nodes": [
+          {
+            "icon": "📜",
+            "label": {
+              "es": "Log",
+              "en": "Log"
+            },
+            "description": {
+              "es": "auth.log o el journal de sshd.",
+              "en": "auth.log or the sshd journal."
+            }
+          },
+          {
+            "icon": "🔎",
+            "label": {
+              "es": "Filtro",
+              "en": "Filter"
+            },
+            "description": {
+              "es": "Cuenta líneas que coinciden con el patrón.",
+              "en": "Counts lines that match the pattern."
+            }
+          },
+          {
+            "icon": "🔢",
+            "label": {
+              "es": "maxretry",
+              "en": "maxretry"
+            },
+            "description": {
+              "es": "Si se pasan dentro de findtime, toca ban.",
+              "en": "If they are exceeded within findtime, a ban is due."
+            }
+          },
+          {
+            "icon": "🚫",
+            "label": {
+              "es": "bantime",
+              "en": "bantime"
+            },
+            "description": {
+              "es": "El cortafuegos tira esa IP durante ese rato.",
+              "en": "The firewall drops that IP for that long."
+            }
+          }
+        ]
+      },
+      "terminal": [
+        {
+          "command": "sudo fail2ban-client status",
+          "output": "Status\n|- Number of jail:\t1\n`- Jail list:\tsshd",
+          "explanation": {
+            "es": "Jail list nombra los jails activos. Si sshd no aparece, el jail está apagado aunque el paquete esté instalado.",
+            "en": "Jail list names the active jails. If sshd is missing, the jail is off even when the package is installed."
+          }
+        },
+        {
+          "command": "sudo fail2ban-client status sshd",
+          "output": "Status for the jail: sshd\n|- Filter\n|  |- Currently failed:\t1\n|  |- Total failed:\t8\n|  `- File list:\t/var/log/auth.log\n`- Actions\n   |- Currently banned:\t1\n   |- Total banned:\t2\n   `- Banned IP list:\t203.0.113.50",
+          "explanation": {
+            "es": "Currently banned es lo que está bloqueado ahora. 203.0.113.50 es una IP de documentación. File list dice qué log alimenta el filtro.",
+            "en": "Currently banned is what is blocked right now. 203.0.113.50 is a documentation IP. File list says which log feeds the filter."
+          }
+        },
+        {
+          "command": "sudo fail2ban-client status sshd",
+          "output": "Sorry but the jail 'sshd' does not exist",
+          "explanation": {
+            "es": "El mismo comando, con el jail apagado. No es un error de tipeo. enabled = true en el jail, y otra vía de acceso, antes de probar bans.",
+            "en": "The same command, with the jail off. It is not a typo. enabled = true in the jail, and another way in, before you test bans."
+          }
+        }
+      ],
+      "practice": {
+        "title": {
+          "es": "Lee maxretry sin banear a nadie",
+          "en": "Read maxretry without banning anyone"
+        },
+        "goal": {
+          "es": "Interpretar un jail de ejemplo. No instales un ban contra tu IP.",
+          "en": "Interpret a sample jail. Do not install a ban against your IP."
+        },
+        "steps": [
+          {
+            "instruction": {
+              "es": "Escribe un jail de práctica.",
+              "en": "Write a practice jail."
+            },
+            "command": "mkdir -p ~/practica/fail2ban\ncat > ~/practica/fail2ban/jail.local << 'EOF'\n[sshd]\nenabled = true\nmaxretry = 5\nfindtime = 10m\nbantime = 1h\nEOF",
+            "expected": {
+              "es": "El archivo queda en ~/practica/fail2ban/jail.local. fail2ban del sistema no se entera.",
+              "en": "The file is at ~/practica/fail2ban/jail.local. The system fail2ban does not see it."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Saca maxretry, findtime y bantime.",
+              "en": "Pull out maxretry, findtime, and bantime."
+            },
+            "command": "python3 -c 'import pathlib; d={}\nfor line in pathlib.Path.home().joinpath(\"practica/fail2ban/jail.local\").read_text().splitlines():\n  if \"=\" in line and not line.startswith(\"[\"):\n    k,v=line.split(\"=\",1); d[k.strip()]=v.strip()\nprint(d[\"maxretry\"]); print(d[\"findtime\"]); print(d[\"bantime\"])'",
+            "expected": {
+              "es": "Tres líneas: 5, 10m y 1h.",
+              "en": "Three lines: 5, 10m, and 1h."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Confirma que el jail de ejemplo está enabled.",
+              "en": "Confirm the sample jail is enabled."
+            },
+            "command": "grep '^enabled' ~/practica/fail2ban/jail.local",
+            "expected": {
+              "es": "enabled = true. Eso es el archivo de práctica, no un ban en tu máquina.",
+              "en": "enabled = true. That is the practice file, not a ban on your machine."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Deja escrito que no vas a probar el ban contra ti.",
+              "en": "Write down that you will not test the ban against yourself."
+            },
+            "command": "printf '%s\\n' 'sin ban a mi IP'",
+            "expected": {
+              "es": "La línea sin ban a mi IP.",
+              "en": "The line sin ban a mi IP."
+            }
+          }
+        ]
+      },
+      "quiz": [
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "status sshd dice Currently banned: 1 y Banned IP list: 203.0.113.50. ¿Qué miras?",
+            "en": "status sshd says Currently banned: 1 and Banned IP list: 203.0.113.50. What are you looking at?"
+          },
+          "options": {
+            "es": [
+              "Un paquete pendiente de apt",
+              "Una clave SSH nueva",
+              "Una IP bloqueada ahora mismo",
+              "El kernel en ejecución"
+            ],
+            "en": [
+              "A package waiting on apt",
+              "A new SSH key",
+              "An IP blocked right now",
+              "The running kernel"
+            ]
+          },
+          "correct": 2,
+          "explanation": {
+            "es": "Currently banned es el conteo. La lista de abajo es la IP que el firewall está tirando.",
+            "en": "Currently banned is the count. The list below is the IP the firewall is dropping."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "¿Qué es maxretry en el jail?",
+            "en": "What is maxretry in the jail?"
+          },
+          "options": {
+            "es": [
+              "Cuántos fallos disparan el ban",
+              "El puerto que se abre",
+              "El usuario del servicio",
+              "Los días que se guarda el log"
+            ],
+            "en": [
+              "How many failures trigger the ban",
+              "The port that gets opened",
+              "The service user",
+              "How many days the log is kept"
+            ]
+          },
+          "correct": 0,
+          "explanation": {
+            "es": "maxretry se cuenta dentro de findtime. bantime es cuánto dura el corte después.",
+            "en": "maxretry is counted inside findtime. bantime is how long the block lasts afterwards."
+          }
+        },
+        {
+          "type": "TRUE_FALSE",
+          "question": {
+            "es": "El ban cambia la contraseña del usuario que falló.",
+            "en": "The ban changes the password of the user who failed."
+          },
+          "correct": false,
+          "explanation": {
+            "es": "El ban tira la IP durante bantime. La contraseña sigue igual cuando el ban termina.",
+            "en": "The ban drops the IP for bantime. The password is still the same when the ban ends."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "¿Qué comando muestra el jail de SSH?",
+            "en": "Which command shows the SSH jail?"
+          },
+          "options": {
+            "es": [
+              "sudo sshd -T",
+              "sudo ufw status",
+              "last",
+              "sudo fail2ban-client status sshd"
+            ],
+            "en": [
+              "sudo sshd -T",
+              "sudo ufw status",
+              "last",
+              "sudo fail2ban-client status sshd"
+            ]
+          },
+          "correct": 3,
+          "explanation": {
+            "es": "status a secas lista los jails. status sshd entra a ese jail. Si no existe, hay que habilitarlo, no reescribir el comando.",
+            "en": "status alone lists the jails. status sshd enters that jail. If it does not exist, you enable it, you do not rewrite the command."
+          }
+        }
+      ]
+    },
+    "updates": {
+      "gaps": {
+        "es": "apt upgrade no quita paquetes. Si una actualización queda kept back, apt full-upgrade sí puede borrarlos. No lo lances en un servidor y te vayas.\nLa línea WARNING: apt does not have a stable CLI interface al usar apt list es normal. No es un fallo del índice.\nDespués de instalar un kernel, uname -r sigue mostrando el que arrancó. /var/run/reboot-required aparece cuando un paquete pide reinicio.\nunattended-upgrades solo aplica parches de seguridad si el paquete está instalado y su timer está activo. No viene decidido en todas las imágenes.\napt update necesita red y no instala. La instalación es apt upgrade.",
+        "en": "apt upgrade does not remove packages. If an update is kept back, apt full-upgrade can remove packages. Do not start it on a server and walk away.\nThe line WARNING: apt does not have a stable CLI interface when you use apt list is normal. It is not an index failure.\nAfter a kernel is installed, uname -r still shows the one that booted. /var/run/reboot-required appears when a package asks for a restart.\nunattended-upgrades only applies security patches if the package is installed and its timer is active. That is not decided on every image.\napt update needs the network and does not install. The install is apt upgrade."
+      },
+      "diagram": {
+        "type": "flowchart",
+        "title": {
+          "es": "Del índice al reinicio",
+          "en": "From the index to the reboot"
+        },
+        "nodes": [
+          {
+            "icon": "🔄",
+            "label": {
+              "es": "apt update",
+              "en": "apt update"
+            },
+            "description": {
+              "es": "Refresca la lista. No instala paquetes.",
+              "en": "Refreshes the list. It does not install packages."
+            }
+          },
+          {
+            "icon": "📋",
+            "label": {
+              "es": "apt list",
+              "en": "apt list"
+            },
+            "description": {
+              "es": "--upgradable muestra qué cambiaría.",
+              "en": "--upgradable shows what would change."
+            }
+          },
+          {
+            "icon": "⬆️",
+            "label": {
+              "es": "apt upgrade",
+              "en": "apt upgrade"
+            },
+            "description": {
+              "es": "Instala sin quitar paquetes a la fuerza.",
+              "en": "Installs without force-removing packages."
+            }
+          },
+          {
+            "icon": "🔁",
+            "label": {
+              "es": "reboot",
+              "en": "reboot"
+            },
+            "description": {
+              "es": "Hace falta si entró un kernel. uname -r cambia al arrancar.",
+              "en": "Needed if a kernel came in. uname -r changes at boot."
+            }
+          }
+        ]
+      },
+      "terminal": [
+        {
+          "command": "sudo apt update",
+          "output": "Hit:1 http://archive.ubuntu.com/ubuntu noble InRelease\nGet:2 http://archive.ubuntu.com/ubuntu noble-security InRelease [126 kB]\nFetched 126 kB in 1s (120 kB/s)\nReading package lists... Done\nBuilding dependency tree... Done\n4 packages can be upgraded. Run 'apt list --upgradable' to see them.",
+          "explanation": {
+            "es": "Hit es un índice que no cambió. Get baja uno nuevo. La última línea dice cuántos paquetes puedes subir. Todavía no se instaló nada.",
+            "en": "Hit is an index that did not change. Get downloads a new one. The last line says how many packages you can upgrade. Nothing is installed yet."
+          }
+        },
+        {
+          "command": "apt list --upgradable",
+          "output": "WARNING: apt does not have a stable CLI interface. Use with caution in scripts.\n\nListing...\nbinutils/noble-security 2.42-4ubuntu2.12 amd64 [upgradable from: 2.42-4ubuntu2.10]\nlinux-image-generic/noble-updates 6.8.0-49.49 amd64 [upgradable from: 6.8.0-48.48]",
+          "explanation": {
+            "es": "El WARNING de apt list es habitual. noble-security en binutils es un parche de seguridad. linux-image-generic es kernel: después de instalarlo hace falta reiniciar.",
+            "en": "The apt list WARNING is normal. noble-security on binutils is a security patch. linux-image-generic is a kernel: after you install it you need to reboot."
+          }
+        },
+        {
+          "command": "cat /var/run/reboot-required",
+          "output": "*** System restart required ***",
+          "explanation": {
+            "es": "Ese archivo lo crea un paquete que pide reinicio. Si cat dice No such file, ahora no hay reboot pendiente. uname -r sigue siendo el kernel que arrancó, no el recién instalado.",
+            "en": "A package that asks for a restart creates that file. If cat says No such file, no reboot is pending right now. uname -r is still the kernel that booted, not the one just installed."
+          }
+        }
+      ],
+      "practice": {
+        "title": {
+          "es": "Mira parches sin instalarlos",
+          "en": "Look at patches without installing them"
+        },
+        "goal": {
+          "es": "Distinguir un paquete de seguridad de un kernel, y saber si esta máquina pide reinicio. No ejecutes apt upgrade.",
+          "en": "Tell a security package apart from a kernel, and see whether this machine wants a restart. Do not run apt upgrade."
+        },
+        "steps": [
+          {
+            "instruction": {
+              "es": "Lista actualizables sin instalar.",
+              "en": "List upgradable packages without installing."
+            },
+            "command": "apt list --upgradable 2>&1 | head -n 6",
+            "expected": {
+              "es": "El WARNING de la interfaz de apt y Listing.... Después, cero o más líneas con [upgradable from:]. Nada se instala.",
+              "en": "The apt interface WARNING and Listing.... Then zero or more lines with [upgradable from:]. Nothing is installed."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Anota el kernel que está corriendo.",
+              "en": "Note the kernel that is running."
+            },
+            "command": "uname -r",
+            "expected": {
+              "es": "Una versión, por ejemplo 6.8.0-48-generic. Es el kernel de este arranque.",
+              "en": "A version, for example 6.8.0-48-generic. It is this boot's kernel."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Pregunta si hay reinicio pendiente.",
+              "en": "Ask whether a restart is pending."
+            },
+            "command": "test -f /var/run/reboot-required && cat /var/run/reboot-required || echo sin-reboot",
+            "expected": {
+              "es": "El texto *** System restart required *** o la línea sin-reboot.",
+              "en": "The text *** System restart required *** or the line sin-reboot."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Clasifica dos líneas de ejemplo.",
+              "en": "Classify two sample lines."
+            },
+            "command": "mkdir -p ~/practica/updates\nprintf '%s\\n' 'linux-image-generic/noble-updates 6.8.0-49.49 amd64 [upgradable from: 6.8.0-48.48]' 'binutils/noble-security 2.42-4ubuntu2.12 amd64 [upgradable from: 2.42-4ubuntu2.10]' > ~/practica/updates/lista.txt\npython3 -c 'import pathlib\nfor line in pathlib.Path.home().joinpath(\"practica/updates/lista.txt\").read_text().splitlines():\n  print(\"kernel\" if line.startswith(\"linux-image\") else \"seguridad\" if \"noble-security\" in line else \"otro\")'",
+            "expected": {
+              "es": "Dos líneas: kernel y luego seguridad.",
+              "en": "Two lines: kernel and then seguridad."
+            }
+          }
+        ]
+      },
+      "quiz": [
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "¿Qué comando instala lo que apt update solo anunció?",
+            "en": "Which command installs what apt update only announced?"
+          },
+          "options": {
+            "es": [
+              "sudo apt update",
+              "sudo sshd -t",
+              "sudo apt upgrade",
+              "uname -r"
+            ],
+            "en": [
+              "sudo apt update",
+              "sudo sshd -t",
+              "sudo apt upgrade",
+              "uname -r"
+            ]
+          },
+          "correct": 2,
+          "explanation": {
+            "es": "update refresca el índice. upgrade instala. uname -r solo muestra el kernel en memoria.",
+            "en": "update refreshes the index. upgrade installs. uname -r only shows the kernel in memory."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "Ves linux-image-generic/noble-updates … [upgradable from: …]. ¿Qué es?",
+            "en": "You see linux-image-generic/noble-updates … [upgradable from: …]. What is it?"
+          },
+          "options": {
+            "es": [
+              "Un paquete de kernel pendiente",
+              "Un jail de fail2ban",
+              "Una regla de ufw",
+              "El historial de logins"
+            ],
+            "en": [
+              "A pending kernel package",
+              "A fail2ban jail",
+              "A ufw rule",
+              "The login history"
+            ]
+          },
+          "correct": 0,
+          "explanation": {
+            "es": "linux-image es el kernel. Instalarlo no cambia uname -r hasta el reboot.",
+            "en": "linux-image is the kernel. Installing it does not change uname -r until reboot."
+          }
+        },
+        {
+          "type": "TRUE_FALSE",
+          "question": {
+            "es": "apt update deja los paquetes nuevos ya instalados.",
+            "en": "apt update leaves the new packages already installed."
+          },
+          "correct": false,
+          "explanation": {
+            "es": "update solo baja índices. La instalación es upgrade.",
+            "en": "update only downloads indexes. The install is upgrade."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "¿Qué archivo anuncia que hace falta reiniciar?",
+            "en": "Which file announces that a restart is needed?"
+          },
+          "options": {
+            "es": [
+              "/etc/hostname",
+              "/var/run/reboot-required",
+              "/etc/shadow",
+              "~/.bashrc"
+            ],
+            "en": [
+              "/etc/hostname",
+              "/var/run/reboot-required",
+              "/etc/shadow",
+              "~/.bashrc"
+            ]
+          },
+          "correct": 1,
+          "explanation": {
+            "es": "Lo crea el paquete que pidió el reboot. Si no existe, no hay reinicio pendiente.",
+            "en": "The package that asked for the reboot creates it. If it is missing, no restart is pending."
+          }
+        }
+      ]
+    },
+    "audit": {
+      "gaps": {
+        "es": "En Ubuntu la unidad se llama ssh. journalctl -u sshd no la encuentra, aunque el texto del log diga sshd.\n/var/log/auth.log existe cuando rsyslog está instalado. Si el archivo no está, la fuente es el journal.\nlast lee /var/log/wtmp. Trae sesiones, no la palabra Accepted o Failed. Ese detalle está en el journal.\nUn secreto escrito en la línea de comandos también queda en ~/.bash_history. auth.log no es el único rastro.\nNo pegues tokens en un comando. Quedan en el historial y a veces en el log del proceso.",
+        "en": "On Ubuntu the unit is named ssh. journalctl -u sshd does not find it, even when the log text says sshd.\n/var/log/auth.log exists when rsyslog is installed. If the file is missing, the source is the journal.\nlast reads /var/log/wtmp. It brings sessions, not the word Accepted or Failed. That detail is in the journal.\nA secret typed on the command line also lands in ~/.bash_history. auth.log is not the only trail.\nDo not paste tokens into a command. They stay in the history and sometimes in the process log."
+      },
+      "diagram": {
+        "type": "flowchart",
+        "title": {
+          "es": "Dónde queda un ingreso",
+          "en": "Where a login is recorded"
+        },
+        "nodes": [
+          {
+            "icon": "🚪",
+            "label": {
+              "es": "sshd",
+              "en": "sshd"
+            },
+            "description": {
+              "es": "Escribe Accepted o Failed con la IP.",
+              "en": "Writes Accepted or Failed with the IP."
+            }
+          },
+          {
+            "icon": "📜",
+            "label": {
+              "es": "journal",
+              "en": "journal"
+            },
+            "description": {
+              "es": "journalctl -u ssh lee la unidad ssh.",
+              "en": "journalctl -u ssh reads the ssh unit."
+            }
+          },
+          {
+            "icon": "📒",
+            "label": {
+              "es": "auth.log",
+              "en": "auth.log"
+            },
+            "description": {
+              "es": "El mismo hecho, si rsyslog está instalado.",
+              "en": "The same event, if rsyslog is installed."
+            }
+          },
+          {
+            "icon": "👤",
+            "label": {
+              "es": "last",
+              "en": "last"
+            },
+            "description": {
+              "es": "Sesiones desde wtmp. No el motivo del fallo.",
+              "en": "Sessions from wtmp. Not the reason for the failure."
+            }
+          }
+        ]
+      },
+      "terminal": [
+        {
+          "command": "journalctl -u ssh --since today --no-pager",
+          "output": "Dec 16 18:01:12 box sshd[2101]: Accepted publickey for ubuntu from 192.0.2.10 port 51422 ssh2: ED25519 SHA256:abCD\nDec 16 17:40:02 box sshd[1990]: Failed password for invalid user admin from 203.0.113.50 port 44102 ssh2",
+          "explanation": {
+            "es": "Accepted publickey es una entrada con clave. Failed password for invalid user es un intento a una cuenta que no existe. La unidad pedida es ssh; el texto dice sshd.",
+            "en": "Accepted publickey is a key login. Failed password for invalid user is an attempt at an account that does not exist. The unit you ask for is ssh; the text says sshd."
+          }
+        },
+        {
+          "command": "last -a -n 3",
+          "output": "ubuntu   pts/0        Wed Dec 16 18:01   still logged in    192.0.2.10\nreboot   system boot  Wed Dec 16 09:02   still running      6.8.0-48-generic\n\nwtmp begins Fri Dec 12 08:11:02 2026",
+          "explanation": {
+            "es": "-a deja el origen en la última columna. still logged in es una sesión abierta. wtmp begins dice desde cuándo hay historial. No aparece Accepted ni Failed.",
+            "en": "-a puts the source in the last column. still logged in is an open session. wtmp begins says how far back the history goes. Accepted and Failed do not appear."
+          }
+        }
+      ],
+      "practice": {
+        "title": {
+          "es": "Lee un auth de ejemplo",
+          "en": "Read a sample auth log"
+        },
+        "goal": {
+          "es": "Separar un login con clave, un fallo y un sudo. Confirmar que el ejemplo no guarda secretos.",
+          "en": "Separate a key login, a failure, and a sudo. Confirm the sample stores no secrets."
+        },
+        "steps": [
+          {
+            "instruction": {
+              "es": "Guarda tres líneas de ejemplo.",
+              "en": "Save three sample lines."
+            },
+            "command": "mkdir -p ~/practica/auditoria\ncat > ~/practica/auditoria/auth-ejemplo.log << 'EOF'\nDec 16 18:01:12 box sshd[2101]: Accepted publickey for ubuntu from 192.0.2.10 port 51422 ssh2: ED25519 SHA256:abCD\nDec 16 17:40:02 box sshd[1990]: Failed password for invalid user admin from 203.0.113.50 port 44102 ssh2\nDec 16 17:12:01 box sudo: ubuntu : TTY=pts/0 ; PWD=/home/ubuntu ; USER=root ; COMMAND=/usr/bin/systemctl reload nginx\nEOF",
+            "expected": {
+              "es": "El archivo queda en ~/practica/auditoria/auth-ejemplo.log.",
+              "en": "The file is at ~/practica/auditoria/auth-ejemplo.log."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Cuenta Accepted, Failed y sudo.",
+              "en": "Count Accepted, Failed, and sudo."
+            },
+            "command": "python3 -c 'import pathlib; t=pathlib.Path.home().joinpath(\"practica/auditoria/auth-ejemplo.log\").read_text(); print(\"accepted\", t.count(\"Accepted\")); print(\"failed\", t.count(\"Failed\")); print(\"sudo\", t.count(\"COMMAND=\"))'",
+            "expected": {
+              "es": "Tres líneas: accepted 1, failed 1, sudo 1.",
+              "en": "Three lines: accepted 1, failed 1, sudo 1."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Confirma que no hay un secreto pegado.",
+              "en": "Confirm there is no pasted secret."
+            },
+            "command": "grep -E 'DB_PASSWORD|ghp_|clave-aws' ~/practica/auditoria/auth-ejemplo.log || echo 'sin secretos'",
+            "expected": {
+              "es": "La línea sin secretos.",
+              "en": "The line sin secretos."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Mira tus sesiones reales.",
+              "en": "Look at your real sessions."
+            },
+            "command": "last -n 5",
+            "expected": {
+              "es": "Unas filas de sesiones o la línea wtmp begins. No copies esa salida a un chat si trae IPs que no quieras compartir.",
+              "en": "A few session rows or the line wtmp begins. Do not paste that output into a chat if it has IPs you do not want to share."
+            }
+          }
+        ]
+      },
+      "quiz": [
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "¿Qué comando lee el log de hoy de la unidad SSH en Ubuntu?",
+            "en": "Which command reads today's log for the SSH unit on Ubuntu?"
+          },
+          "options": {
+            "es": [
+              "journalctl -u sshd --since today",
+              "journalctl -u ssh --since today",
+              "ufw status verbose",
+              "apt list --upgradable"
+            ],
+            "en": [
+              "journalctl -u sshd --since today",
+              "journalctl -u ssh --since today",
+              "ufw status verbose",
+              "apt list --upgradable"
+            ]
+          },
+          "correct": 1,
+          "explanation": {
+            "es": "La unidad es ssh. El programa que escribe la línea se llama sshd. -u sshd no encuentra la unidad.",
+            "en": "The unit is ssh. The program that writes the line is named sshd. -u sshd does not find the unit."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "Ves Accepted publickey for ubuntu from 192.0.2.10. ¿Qué pasó?",
+            "en": "You see Accepted publickey for ubuntu from 192.0.2.10. What happened?"
+          },
+          "options": {
+            "es": [
+              "Esa IP entró con clave",
+              "Falló una contraseña",
+              "Se baneó la IP",
+              "Se instaló un kernel"
+            ],
+            "en": [
+              "That IP got in with a key",
+              "A password failed",
+              "The IP was banned",
+              "A kernel was installed"
+            ]
+          },
+          "correct": 0,
+          "explanation": {
+            "es": "Accepted publickey es entrada con clave. Failed password sería el otro caso.",
+            "en": "Accepted publickey is a key login. Failed password would be the other case."
+          }
+        },
+        {
+          "type": "TRUE_FALSE",
+          "question": {
+            "es": "En Ubuntu pides la unidad ssh, aunque la línea del log diga sshd.",
+            "en": "On Ubuntu you ask for the ssh unit, even when the log line says sshd."
+          },
+          "correct": true,
+          "explanation": {
+            "es": "ssh.service es el nombre de la unidad. sshd es el nombre del proceso dentro del mensaje.",
+            "en": "ssh.service is the unit name. sshd is the process name inside the message."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "Ves sudo: ubuntu : COMMAND=/usr/bin/systemctl reload nginx. ¿Qué miras?",
+            "en": "You see sudo: ubuntu : COMMAND=/usr/bin/systemctl reload nginx. What are you looking at?"
+          },
+          "options": {
+            "es": [
+              "Un login SSH fallido",
+              "El contenido de una clave privada",
+              "Un comando que ubuntu elevó",
+              "Una regla de ufw"
+            ],
+            "en": [
+              "A failed SSH login",
+              "The contents of a private key",
+              "A command ubuntu raised",
+              "A ufw rule"
+            ]
+          },
+          "correct": 2,
+          "explanation": {
+            "es": "USER=root y COMMAND= dicen qué se ejecutó elevado. No es una línea Accepted.",
+            "en": "USER=root and COMMAND= say what was run with privileges. It is not an Accepted line."
+          }
+        }
+      ]
+    },
+    "secrets": {
+      "gaps": {
+        "es": "git check-ignore sale con código 1 y sin texto cuando la ruta no está ignorada. Código 0, con la regla impresa, es el caso que quieres.\n.gitignore no viaja hacia atrás. Si el valor ya se subió a un remoto, se rota primero. Un commit que borra el archivo deja el secreto en los commits viejos.\ngit log -S muestra commits donde cambió el número de apariciones de esa cadena. No cifra nada y no reemplaza mirar el remoto.\nLa clave de esta práctica no tiene frase de paso. No la copies a ~/.ssh ni la uses para entrar a un servidor.\nssh ignora una clave privada si el grupo u otros pueden leerla. El modo es 600 o 400.",
+        "en": "git check-ignore exits 1 with no text when the path is not ignored. Exit 0, with the rule printed, is the case you want.\n.gitignore does not travel backwards. If the value was already pushed to a remote, rotate it first. A commit that deletes the file leaves the secret in the old commits.\ngit log -S shows commits where the number of times that string appeared changed. It encrypts nothing and does not replace checking the remote.\nThe key in this practice has no passphrase. Do not copy it to ~/.ssh or use it to log in to a server.\nssh ignores a private key if the group or others can read it. The mode is 600 or 400."
+      },
+      "diagram": {
+        "type": "flowchart",
+        "title": {
+          "es": "Un secreto que no entra a git",
+          "en": "A secret that does not enter git"
+        },
+        "nodes": [
+          {
+            "icon": "🔐",
+            "label": {
+              "es": "Valor",
+              "en": "Value"
+            },
+            "description": {
+              "es": "Va en el entorno del servicio o en un archivo 600.",
+              "en": "It goes in the service environment or in a mode 600 file."
+            }
+          },
+          {
+            "icon": "🙈",
+            "label": {
+              "es": ".gitignore",
+              "en": ".gitignore"
+            },
+            "description": {
+              "es": "La regla .env evita el próximo git add.",
+              "en": "The .env rule stops the next git add."
+            }
+          },
+          {
+            "icon": "🔎",
+            "label": {
+              "es": "check-ignore",
+              "en": "check-ignore"
+            },
+            "description": {
+              "es": "Muestra qué línea ignora la ruta.",
+              "en": "Shows which line ignores the path."
+            }
+          },
+          {
+            "icon": "🔄",
+            "label": {
+              "es": "Rotar",
+              "en": "Rotate"
+            },
+            "description": {
+              "es": "Si ya se subió, el valor viejo se invalida.",
+              "en": "If it was already pushed, the old value is invalidated."
+            }
+          }
+        ]
+      },
+      "terminal": [
+        {
+          "command": "git check-ignore -v .env",
+          "output": ".gitignore:1:.env\t.env",
+          "explanation": {
+            "es": "El 1 es el número de línea de .gitignore. Hay un tabulador entre el patrón .env y la ruta .env. Código 0: está ignorado. Código 1 y silencio: no lo está.",
+            "en": "The 1 is the line number in .gitignore. There is a tab between the .env pattern and the .env path. Exit 0: it is ignored. Exit 1 and silence: it is not."
+          }
+        },
+        {
+          "command": "ssh-keygen -y -f ~/practica/secretos/id_practica",
+          "output": "@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@\n@         WARNING: UNPROTECTED PRIVATE KEY FILE!          @\n@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@\nPermissions 0644 for '/home/ubuntu/practica/secretos/id_practica' are too open.\nThis private key will be ignored.",
+          "explanation": {
+            "es": "0644 es demasiado abierto. ssh no imprime la clave pública: la ignora. chmod 600 en ese archivo de práctica, y ssh-keygen -y pasa a imprimir ssh-ed25519.",
+            "en": "0644 is too open. ssh does not print the public key: it ignores the file. chmod 600 on that practice file, and ssh-keygen -y goes on to print ssh-ed25519."
+          }
+        }
+      ],
+      "practice": {
+        "title": {
+          "es": "Ignora .env y cierra una clave de práctica",
+          "en": "Ignore .env and lock a practice key"
+        },
+        "goal": {
+          "es": "Dejar un secreto fuera de git y ver el aviso UNPROTECTED de una clave que solo vive en ~/practica.",
+          "en": "Keep a secret out of git and see the UNPROTECTED warning of a key that lives only in ~/practica."
+        },
+        "steps": [
+          {
+            "instruction": {
+              "es": "Crea un repo de práctica con .env ignorado.",
+              "en": "Create a practice repo with .env ignored."
+            },
+            "command": "mkdir -p ~/practica/secretos\ngit -C ~/practica/secretos init -b main\nprintf '%s\\n' '.env' 'id_practica' 'id_practica.pub' > ~/practica/secretos/.gitignore\nprintf '%s\\n' 'DB_PASSWORD=cambia-esto' > ~/practica/secretos/.env",
+            "expected": {
+              "es": "Hay .gitignore y .env. El valor cambia-esto no es una clave real.",
+              "en": "There is a .gitignore and a .env. The value cambia-esto is not a real key."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Confirma qué regla ignora .env.",
+              "en": "Confirm which rule ignores .env."
+            },
+            "command": "git -C ~/practica/secretos check-ignore -v .env",
+            "expected": {
+              "es": ".gitignore:1:.env, un tabulador y .env. El código de salida es 0.",
+              "en": ".gitignore:1:.env, a tab, and .env. The exit code is 0."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Genera una clave de práctica y ábrele el modo a propósito.",
+              "en": "Generate a practice key and open its mode on purpose."
+            },
+            "command": "ssh-keygen -t ed25519 -f ~/practica/secretos/id_practica -N '' -q\nchmod 644 ~/practica/secretos/id_practica\nssh-keygen -y -f ~/practica/secretos/id_practica; echo codigo:$?",
+            "expected": {
+              "es": "El aviso UNPROTECTED PRIVATE KEY FILE, Permissions 0644, y codigo:255. Esta clave no va a ~/.ssh.",
+              "en": "The UNPROTECTED PRIVATE KEY FILE warning, Permissions 0644, and codigo:255. This key does not go to ~/.ssh."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Ciérrala en 600 y vuelve a leer la pública.",
+              "en": "Lock it at 600 and read the public key again."
+            },
+            "command": "chmod 600 ~/practica/secretos/id_practica\nssh-keygen -y -f ~/practica/secretos/id_practica | cut -d ' ' -f 1",
+            "expected": {
+              "es": "La palabra ssh-ed25519. No hay aviso de permisos.",
+              "en": "The word ssh-ed25519. There is no permissions warning."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Mira que git no ofrece el secreto para commit.",
+              "en": "See that git does not offer the secret for commit."
+            },
+            "command": "git -C ~/practica/secretos status --short --ignored",
+            "expected": {
+              "es": "Líneas !! .env y !! id_practica. No aparece .env sin los signos de ignorado. No hagas git add de esos archivos.",
+              "en": "Lines !! .env and !! id_practica. .env does not appear without the ignored marks. Do not git add those files."
+            }
+          }
+        ]
+      },
+      "quiz": [
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "git check-ignore -v .env imprime .gitignore:1:.env y la ruta. ¿Qué significa el 1?",
+            "en": "git check-ignore -v .env prints .gitignore:1:.env and the path. What does the 1 mean?"
+          },
+          "options": {
+            "es": [
+              "La línea 1 de .gitignore es la regla que ignora el archivo",
+              "Hay un secreto ya commiteado",
+              "La clave está en modo 644",
+              "El remoto ya rotó el token"
+            ],
+            "en": [
+              "Line 1 of .gitignore is the rule that ignores the file",
+              "A secret is already committed",
+              "The key is mode 644",
+              "The remote already rotated the token"
+            ]
+          },
+          "correct": 0,
+          "explanation": {
+            "es": "check-ignore -v nombra archivo, número de línea y patrón. Código 0: ignorado.",
+            "en": "check-ignore -v names the file, the line number, and the pattern. Exit 0: ignored."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "¿Qué comando busca en el historial una cadena que no debía estar?",
+            "en": "Which command searches history for a string that should not have been there?"
+          },
+          "options": {
+            "es": [
+              "git check-ignore -v .env",
+              "git status",
+              "git log -S 'DB_PASSWORD'",
+              "ssh-keygen -y"
+            ],
+            "en": [
+              "git check-ignore -v .env",
+              "git status",
+              "git log -S 'DB_PASSWORD'",
+              "ssh-keygen -y"
+            ]
+          },
+          "correct": 2,
+          "explanation": {
+            "es": "-S lista commits donde cambió cuántas veces aparece esa cadena. No la borra.",
+            "en": "-S lists commits where the number of times that string appears changed. It does not delete it."
+          }
+        },
+        {
+          "type": "TRUE_FALSE",
+          "question": {
+            "es": "Un commit nuevo que borra .env saca el secreto de los commits viejos.",
+            "en": "A new commit that deletes .env removes the secret from the old commits."
+          },
+          "correct": false,
+          "explanation": {
+            "es": "El archivo desaparece del último commit. El historial anterior lo conserva. Hay que rotar el valor.",
+            "en": "The file disappears from the latest commit. The earlier history keeps it. You have to rotate the value."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "ssh-keygen dice UNPROTECTED PRIVATE KEY FILE y Permissions 0644. ¿Qué haces con esa clave de práctica?",
+            "en": "ssh-keygen says UNPROTECTED PRIVATE KEY FILE and Permissions 0644. What do you do with that practice key?"
+          },
+          "options": {
+            "es": [
+              "Dejarla en 644",
+              "Pasarla a 600",
+              "Pasarla a 777",
+              "Copiarla a /tmp"
+            ],
+            "en": [
+              "Leave it at 644",
+              "Change it to 600",
+              "Change it to 777",
+              "Copy it to /tmp"
+            ]
+          },
+          "correct": 1,
+          "explanation": {
+            "es": "ssh ignora la privada si otros pueden leerla. 600 deja lectura solo al dueño. 777 la abre más.",
+            "en": "ssh ignores the private key if others can read it. 600 leaves read access to the owner only. 777 opens it further."
+          }
+        }
+      ]
+    }
+  }
+}

@@ -27,7 +27,7 @@ export function ExamPage() {
   const navigate = useNavigate();
   const { t, tBilingual, locale } = useTranslation();
   const { markAsCompleted, getProgress, setExamPassed } = useProgressStore();
-  const { incrementXp, updateStats, stats } = useUserStore();
+  const { incrementXp, updateStats, recordStudyDay, stats } = useUserStore();
   const course = useActiveCourse();
   const [examState, setExamState] = useState<ExamState>("start");
   const [currentQuestion, setCurrentQuestion] = useState(0);
@@ -43,13 +43,14 @@ export function ExamPage() {
       </div>
     );
   }
-  const level0Exam = course.exam;
-  const questions = level0Exam.questions;
-  const progress = getProgress("EXAM", level0Exam.id);
+  const exam = course.exam;
+  const questions = exam.questions;
+  const progress = getProgress("EXAM", exam.id);
   const alreadyPassed = progress?.status === "COMPLETED";
 
   const handleStartExam = () => {
     setExamState("in_progress");
+    setShowResults(false);
     setCurrentQuestion(0);
     setAnswers({});
   };
@@ -73,19 +74,20 @@ export function ExamPage() {
   const handleSubmit = () => {
     setExamState("results");
     setShowResults(true);
+    const result = scoreExam(questions, answers);
+    if (result.percentage >= exam.passingScore && !alreadyPassed) {
+      markAsCompleted("EXAM", exam.id, result.percentage);
+      setExamPassed(exam.id);
+      incrementXp(200);
+      recordStudyDay();
+      updateStats({ examsPassed: stats.examsPassed + 1 });
+    }
   };
 
-  const calculateScore = () => scoreExam(questions, answers);
-
-  const { correct, total, percentage } = showResults ? calculateScore() : { correct: 0, total: 0, percentage: 0 };
-  const passed = percentage >= level0Exam.passingScore;
-
-  if (showResults && passed && !alreadyPassed) {
-    markAsCompleted("EXAM", level0Exam.id, percentage);
-    setExamPassed(level0Exam.id);
-    incrementXp(200);
-    updateStats({ examsPassed: stats.examsPassed + 1 });
-  }
+  const { correct, total, percentage } = showResults
+    ? scoreExam(questions, answers)
+    : { correct: 0, total: 0, percentage: 0 };
+  const passed = percentage >= exam.passingScore;
 
   const question = questions[currentQuestion];
 
@@ -108,10 +110,10 @@ export function ExamPage() {
             <GraduationCap className="h-10 w-10 text-green-600 dark:text-green-400" />
           </div>
           <h1 className="text-2xl font-bold text-zinc-900 dark:text-white">
-            {tBilingual(level0Exam.title)}
+            {tBilingual(exam.title)}
           </h1>
           <p className="mx-auto mt-2 max-w-md text-zinc-600 dark:text-zinc-400">
-            {tBilingual(level0Exam.description)}
+            {tBilingual(exam.description)}
           </p>
 
           <div className="mx-auto mt-6 flex max-w-sm justify-center gap-6">
@@ -125,7 +127,7 @@ export function ExamPage() {
             </div>
             <div className="text-center">
               <p className="text-2xl font-bold text-zinc-900 dark:text-white">
-                {level0Exam.passingScore}%
+                {exam.passingScore}%
               </p>
               <p className="text-sm text-zinc-500">
                 {locale === "es" ? "Para aprobar" : "To pass"}
@@ -285,8 +287,8 @@ export function ExamPage() {
                   ? "Has desbloqueado el siguiente nivel. ¡Sigue aprendiendo!"
                   : "You've unlocked the next level. Keep learning!")
               : (locale === "es"
-                  ? `Necesitas ${level0Exam.passingScore}% para aprobar. Revisa el material e intenta de nuevo.`
-                  : `You need ${level0Exam.passingScore}% to pass. Review the material and try again.`)}
+                  ? `Necesitas ${exam.passingScore}% para aprobar. Revisa el material e intenta de nuevo.`
+                  : `You need ${exam.passingScore}% to pass. Review the material and try again.`)}
           </p>
 
           <div className="mt-8 flex justify-center gap-4">

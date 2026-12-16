@@ -1,40 +1,30 @@
-import { useEffect, useCallback } from "react";
+import { useEffect } from "react";
 import { useUserStore } from "@/stores/userStore";
 import { useAchievementsStore } from "@/stores/achievementsStore";
+import { useProgressStore } from "@/stores/progressStore";
 
 export function useAchievementTracker() {
-  const { stats } = useUserStore();
+  const { stats, commandsExecuted } = useUserStore();
   const { checkAchievement, unlockedAchievements } = useAchievementsStore();
-
-  const checkAllAchievements = useCallback(() => {
-    checkAchievement("first-lesson", stats.lessonsCompleted);
-    checkAchievement("lesson-master", stats.lessonsCompleted);
-    checkAchievement("lesson-expert", stats.lessonsCompleted);
-    checkAchievement("first-command", stats.exercisesCompleted);
-    checkAchievement("command-runner", stats.exercisesCompleted);
-    checkAchievement("terminal-wizard", stats.exercisesCompleted);
-    checkAchievement("lab-explorer", stats.labsCompleted);
-    checkAchievement("lab-scientist", stats.labsCompleted);
-    checkAchievement("exam-passed", stats.examsPassed);
-    checkAchievement("exam-master", stats.examsPassed);
-    checkAchievement("streak-3", stats.streakDays);
-    checkAchievement("streak-7", stats.streakDays);
-    checkAchievement("streak-30", stats.streakDays);
-    
-    const totalProgress = stats.lessonsCompleted + stats.labsCompleted + stats.examsPassed;
-    checkAchievement("dedicated-learner", Math.floor(stats.totalStudyTime / 60));
-    
-    if (stats.lessonsCompleted > 0 && stats.labsCompleted > 0 && stats.examsPassed > 0) {
-      checkAchievement("linux-beginner", 1);
-    }
-  }, [stats, checkAchievement]);
+  const passedExams = useProgressStore((state) => state.passedExams);
 
   useEffect(() => {
-    checkAllAchievements();
-  }, [checkAllAchievements]);
+    checkAchievement("first-lesson", stats.lessonsCompleted);
+    checkAchievement("lesson-master", stats.lessonsCompleted);
+    checkAchievement("first-exam", stats.examsPassed);
+    checkAchievement("exam-ace", stats.examsPassed);
+    checkAchievement("lab-rat", stats.labsCompleted);
+    checkAchievement("lab-expert", stats.labsCompleted);
+    checkAchievement("terminal-newbie", commandsExecuted);
+    checkAchievement("command-warrior", commandsExecuted);
+    checkAchievement("terminal-master", commandsExecuted);
+    checkAchievement("streak-starter", stats.streakDays);
+    checkAchievement("streak-warrior", stats.streakDays);
+    checkAchievement("streak-legend", stats.streakDays);
+    checkAchievement("level-0-complete", passedExams.includes("exam-level-0") ? 1 : 0);
+    checkAchievement("xp-collector", stats.totalXp);
+    checkAchievement("xp-master", stats.totalXp);
+  }, [stats, commandsExecuted, passedExams, checkAchievement]);
 
-  return {
-    unlockedCount: unlockedAchievements.length,
-    checkAllAchievements,
-  };
+  return { unlockedCount: unlockedAchievements.length };
 }

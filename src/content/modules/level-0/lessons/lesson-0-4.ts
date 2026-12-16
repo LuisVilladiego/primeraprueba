@@ -97,10 +97,12 @@ Es como el sistema de organización de una biblioteca:
 - Cómo se controla el acceso
 
 **Sistemas de archivos comunes:**
-- **ext4**: El más usado en Linux
+- **ext4**: El habitual en Ubuntu y Debian
+- **XFS**: El habitual en RHEL
+- **Btrfs**: Lo usa Fedora por defecto
 - **NTFS**: El principal en Windows
 - **APFS**: El de macOS moderno
-- **FAT32/exFAT**: Para dispositivos USB compatibles`,
+- **FAT32/exFAT**: Para memorias USB que deben verse en varios sistemas`,
       },
       en: {
         title: "What is a File System?",
@@ -113,10 +115,12 @@ It's like the organization system of a library:
 - How access is controlled
 
 **Common file systems:**
-- **ext4**: Most used in Linux
-- **NTFS**: Main one in Windows
+- **ext4**: The usual one on Ubuntu and Debian
+- **XFS**: The usual one on RHEL
+- **Btrfs**: Fedora's default
+- **NTFS**: The main one on Windows
 - **APFS**: Modern macOS
-- **FAT32/exFAT**: For compatible USB devices`,
+- **FAT32/exFAT**: For USB drives that must be read on several systems`,
       },
     },
   },
@@ -239,7 +243,7 @@ It's like the organization system of a library:
 
 - Archivos normales (documentos, imágenes)
 - Directorios
-- Dispositivos de hardware (/dev/sda para un disco)
+- Dispositivos de hardware (/dev/sda en un disco SATA; /dev/nvme0n1 en un NVMe)
 - Procesos (/proc)
 - Configuración del sistema (/etc)
 
@@ -251,7 +255,7 @@ Esta filosofía hace que Linux sea muy consistente y flexible para administrar.`
 
 - Regular files (documents, images)
 - Directories
-- Hardware devices (/dev/sda for a disk)
+- Hardware devices (/dev/sda for a SATA disk; /dev/nvme0n1 for NVMe)
 - Processes (/proc)
 - System configuration (/etc)
 
@@ -384,8 +388,8 @@ export const lesson04Quiz: Quiz = {
       },
       correctAnswer: "2",
       explanation: {
-        es: "ext4 es el sistema de archivos predeterminado en la mayoría de distribuciones Linux.",
-        en: "ext4 is the default file system in most Linux distributions.",
+        es: "ext4 es el sistema de archivos por defecto en Ubuntu y Debian. RHEL usa XFS y Fedora puede usar Btrfs.",
+        en: "ext4 is the default filesystem on Ubuntu and Debian. RHEL uses XFS and Fedora may use Btrfs.",
       },
       points: 5,
     },

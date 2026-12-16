@@ -117,6 +117,14 @@ export interface ContentBlockContent {
   diagramData?: DiagramData;
   terminalCommands?: TerminalCommand[];
   items?: string[]; // Para listas
+  goal?: string;
+  practiceSteps?: PracticeStep[];
+}
+
+export interface PracticeStep {
+  instruction: string;
+  command?: string;
+  expected: string;
 }
 
 export interface DiagramData {

@@ -210,12 +210,12 @@ export const level0Labs: Lab[] = [
       es: [
         "En Windows: Configuración > Sistema > Acerca de",
         "En macOS: Menú Apple > Acerca de esta Mac",
-        "En Linux: Usa el comando 'neofetch' o revisa /etc/os-release",
+        "En Linux: abre una terminal y ejecuta cat /etc/os-release",
       ],
       en: [
         "On Windows: Settings > System > About",
         "On macOS: Apple Menu > About This Mac",
-        "On Linux: Use the 'neofetch' command or check /etc/os-release",
+        "On Linux: open a terminal and run cat /etc/os-release",
       ],
     },
     solution: {
@@ -277,12 +277,12 @@ export const level0Labs: Lab[] = [
       es: [
         "En Windows: Ctrl + Shift + Esc",
         "En macOS: Monitor de Actividad",
-        "En Linux: htop o gnome-system-monitor",
+        "En Linux: abre el monitor del sistema, o ejecuta top y sal con q",
       ],
       en: [
         "On Windows: Ctrl + Shift + Esc",
         "On macOS: Activity Monitor",
-        "On Linux: htop or gnome-system-monitor",
+        "On Linux: open the system monitor, or run top and leave with q",
       ],
     },
     solution: {
@@ -509,8 +509,8 @@ export const level0Exam: Exam = {
       },
       correctAnswer: "true",
       explanation: {
-        es: "Correcto. Más del 90% de los servidores web en Internet utilizan Linux.",
-        en: "Correct. More than 90% of web servers on the Internet use Linux.",
+        es: "Linux es el más usado entre los sitios cuyo sistema operativo se conoce: cerca del 65% según W3Techs (diciembre 2026). Unix en conjunto, Linux incluido, supera el 90%.",
+        en: "Linux is the most used system among websites whose operating system is known: about 65% according to W3Techs (December 2026). Unix as a whole, Linux included, is above 90%.",
       },
       points: 5,
       difficulty: "BEGINNER",

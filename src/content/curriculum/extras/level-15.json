@@ -1,0 +1,1939 @@
+{
+  "level": 15,
+  "lessons": {
+    "k8s-architecture": {
+      "diagram": {
+        "type": "flowchart",
+        "title": {
+          "es": "Del comando al contenedor",
+          "en": "From the command to the container"
+        },
+        "nodes": [
+          {
+            "icon": "💻",
+            "label": {
+              "es": "kubectl",
+              "en": "kubectl"
+            },
+            "description": {
+              "es": "Habla con el API. No con etcd.",
+              "en": "Talks to the API. Not to etcd."
+            }
+          },
+          {
+            "icon": "🚪",
+            "label": {
+              "es": "API server",
+              "en": "API server"
+            },
+            "description": {
+              "es": "Recibe el manifiesto y lo guarda.",
+              "en": "Receives the manifest and stores it."
+            }
+          },
+          {
+            "icon": "🗄️",
+            "label": {
+              "es": "etcd",
+              "en": "etcd"
+            },
+            "description": {
+              "es": "Ahí está el estado del clúster.",
+              "en": "The cluster state lives there."
+            }
+          },
+          {
+            "icon": "📌",
+            "label": {
+              "es": "scheduler",
+              "en": "scheduler"
+            },
+            "description": {
+              "es": "Elige el nodo. Tú no lo fijas.",
+              "en": "Picks the node. You do not pin it."
+            }
+          },
+          {
+            "icon": "▶️",
+            "label": {
+              "es": "kubelet",
+              "en": "kubelet"
+            },
+            "description": {
+              "es": "En el nodo, arranca el contenedor.",
+              "en": "On the node, it starts the container."
+            }
+          }
+        ]
+      },
+      "terminal": [
+        {
+          "command": "kubectl config current-context",
+          "output": "kind-practica",
+          "explanation": {
+            "es": "kind-practica es un clúster local. Si el nombre es el de producción, no sigas.",
+            "en": "kind-practica is a local cluster. If the name is production, stop."
+          }
+        },
+        {
+          "command": "kubectl get nodes",
+          "output": "NAME                     STATUS   ROLES           AGE   VERSION\npractica-control-plane   Ready    control-plane   2m    v1.38.0",
+          "explanation": {
+            "es": "En kind de un nodo, ROLES dice control-plane y ese mismo nodo corre pods. VERSION sigue la imagen del nodo, no tiene que ser la de este ejemplo.",
+            "en": "On a one-node kind, ROLES says control-plane and that same node runs pods. VERSION follows the node image, not this example."
+          }
+        },
+        {
+          "command": "kubectl get pods -n kube-system --no-headers",
+          "output": "coredns-7c9d8f6b5-abc12                 1/1   Running   0     2m\netcd-practica-control-plane             1/1   Running   0     2m\nkube-apiserver-practica-control-plane   1/1   Running   0     2m\nkube-controller-manager-practica-control-plane  1/1   Running   0     2m\nkube-proxy-xk2pl                        1/1   Running   0     2m\nkube-scheduler-practica-control-plane   1/1   Running   0     2m",
+          "explanation": {
+            "es": "Esos nombres son el control plane en pods. No edites etcd. Los sufijos de coredns y kube-proxy cambian.",
+            "en": "Those names are the control plane as pods. Do not edit etcd. The coredns and kube-proxy suffixes change."
+          }
+        }
+      ],
+      "practice": {
+        "title": {
+          "es": "Levanta un clúster local y nombra las piezas",
+          "en": "Start a local cluster and name the pieces"
+        },
+        "goal": {
+          "es": "Tener un kind llamado practica y ver el API server, etcd, el scheduler y el controller-manager.",
+          "en": "Have a kind cluster named practica and see the API server, etcd, the scheduler, and the controller-manager."
+        },
+        "steps": [
+          {
+            "instruction": {
+              "es": "Crea el clúster si todavía no está. Si usas minikube, corre minikube start en lugar de esta línea.",
+              "en": "Create the cluster if it is not there yet. If you use minikube, run minikube start instead of this line."
+            },
+            "command": "kind get clusters | grep -qx practica || kind create cluster --name practica",
+            "expected": {
+              "es": "kind get clusters incluye practica. Si ya existía, el comando no imprime error.",
+              "en": "kind get clusters includes practica. If it already existed, the command prints no error."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Usa ese contexto y mira los nodos.",
+              "en": "Use that context and look at the nodes."
+            },
+            "command": "kubectl config use-context kind-practica && kubectl get nodes",
+            "expected": {
+              "es": "Un nodo Ready con rol control-plane. En minikube el contexto es minikube y el nodo se llama minikube.",
+              "en": "One Ready node with role control-plane. On minikube the context is minikube and the node is named minikube."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Lista los pods del control plane.",
+              "en": "List the control plane pods."
+            },
+            "command": "kubectl get pods -n kube-system",
+            "expected": {
+              "es": "Aparecen kube-apiserver, etcd, kube-scheduler y kube-controller-manager.",
+              "en": "You see kube-apiserver, etcd, kube-scheduler, and kube-controller-manager."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Confirma que kubectl no apunta a otro clúster.",
+              "en": "Confirm kubectl is not pointed at another cluster."
+            },
+            "command": "kubectl config current-context",
+            "expected": {
+              "es": "kind-practica, o minikube si elegiste ese camino.",
+              "en": "kind-practica, or minikube if you chose that path."
+            }
+          }
+        ]
+      },
+      "quiz": [
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "kubectl get nodes muestra un solo nodo con rol control-plane. En kind, ¿quién corre los pods de tu app?",
+            "en": "kubectl get nodes shows a single node with role control-plane. On kind, who runs your app's pods?"
+          },
+          "options": {
+            "es": [
+              "Nadie: hace falta otro nodo",
+              "Ese mismo nodo",
+              "etcd, como contenedor de la app",
+              "El registry"
+            ],
+            "en": [
+              "Nobody: another node is required",
+              "That same node",
+              "etcd, as the app container",
+              "The registry"
+            ]
+          },
+          "correct": 1,
+          "explanation": {
+            "es": "Un kind pequeño no separa el control plane del worker.",
+            "en": "A small kind cluster does not separate the control plane from the worker."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "¿Qué comando lista el API server y etcd sin entrar al nodo?",
+            "en": "Which command lists the API server and etcd without logging into the node?"
+          },
+          "options": {
+            "es": [
+              "kubectl get pods -n kube-system",
+              "kubectl delete node",
+              "kubectl exec etcd -- sh",
+              "kubectl get ingress"
+            ],
+            "en": [
+              "kubectl get pods -n kube-system",
+              "kubectl delete node",
+              "kubectl exec etcd -- sh",
+              "kubectl get ingress"
+            ]
+          },
+          "correct": 0,
+          "explanation": {
+            "es": "Esos procesos son pods en kube-system. Se miran, no se editan a mano.",
+            "en": "Those processes are pods in kube-system. You look at them, you do not edit them by hand."
+          }
+        },
+        {
+          "type": "TRUE_FALSE",
+          "question": {
+            "es": "kubectl escribe directo en etcd.",
+            "en": "kubectl writes straight to etcd."
+          },
+          "correct": false,
+          "explanation": {
+            "es": "kubectl habla con el API server. etcd está detrás.",
+            "en": "kubectl talks to the API server. etcd sits behind it."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "current-context imprime un nombre que no es kind-practica ni minikube. ¿Qué haces?",
+            "en": "current-context prints a name that is not kind-practica or minikube. What do you do?"
+          },
+          "options": {
+            "es": [
+              "Sigues: apply es siempre local",
+              "Paras. Ese contexto puede ser otro clúster.",
+              "Borras kube-system",
+              "Cambias el rol del nodo a mano"
+            ],
+            "en": [
+              "You continue: apply is always local",
+              "You stop. That context can be another cluster.",
+              "You delete kube-system",
+              "You change the node role by hand"
+            ]
+          },
+          "correct": 1,
+          "explanation": {
+            "es": "El contexto es el clúster que va a recibir el manifiesto.",
+            "en": "The context is the cluster that will receive the manifest."
+          }
+        }
+      ],
+      "gaps": {
+        "es": "Faltan dos piezas que vas a oír en cualquier clúster. El kube-controller-manager corre los bucles que reconcilian: si faltan réplicas, crea pods. kube-proxy, o el datapath del CNI, programa el camino desde la IP del Service hasta un pod. En un kind de un solo nodo, ese nodo es control plane y worker a la vez: kubectl get nodes muestra un solo Ready. No edites etcd para «arreglar» un objeto. Se cambia con el API.",
+        "en": "Two pieces are missing that you will hear about on any cluster. The kube-controller-manager runs the loops that reconcile: if replicas are missing, it creates pods. kube-proxy, or the CNI datapath, programs the path from the Service IP to a pod. On a one-node kind cluster, that node is both control plane and worker: kubectl get nodes shows a single Ready. Do not edit etcd to \"fix\" an object. You change it through the API."
+      }
+    },
+    "pods": {
+      "diagram": {
+        "type": "flowchart",
+        "title": {
+          "es": "Qué hace el kubelet con el contenedor",
+          "en": "What the kubelet does with the container"
+        },
+        "nodes": [
+          {
+            "icon": "📌",
+            "label": {
+              "es": "Schedule",
+              "en": "Schedule"
+            },
+            "description": {
+              "es": "El pod queda asignado a un nodo.",
+              "en": "The pod is assigned to a node."
+            }
+          },
+          {
+            "icon": "📥",
+            "label": {
+              "es": "Pull",
+              "en": "Pull"
+            },
+            "description": {
+              "es": "Si la imagen no está, el pod espera.",
+              "en": "If the image is missing, the pod waits."
+            }
+          },
+          {
+            "icon": "▶️",
+            "label": {
+              "es": "Start",
+              "en": "Start"
+            },
+            "description": {
+              "es": "El proceso arranca con la IP del pod.",
+              "en": "The process starts with the pod IP."
+            }
+          },
+          {
+            "icon": "🔁",
+            "label": {
+              "es": "Restart",
+              "en": "Restart"
+            },
+            "description": {
+              "es": "Si sale, el kubelet lo vuelve a intentar.",
+              "en": "If it exits, the kubelet tries again."
+            }
+          }
+        ]
+      },
+      "terminal": [
+        {
+          "command": "kubectl get pod -n practica rompe",
+          "output": "NAME    READY   STATUS             RESTARTS   AGE\nrompe   0/1     CrashLoopBackOff   3          42s",
+          "explanation": {
+            "es": "READY 0/1 y CrashLoopBackOff: el pod sigue existiendo. RESTARTS sube. El kubelet va a intentar otra vez.",
+            "en": "READY 0/1 and CrashLoopBackOff: the pod still exists. RESTARTS goes up. The kubelet will try again."
+          }
+        },
+        {
+          "command": "kubectl logs -n practica rompe",
+          "output": "fallo",
+          "explanation": {
+            "es": "Es la salida del proceso antes del exit 1. El pod no se borró por imprimir eso.",
+            "en": "It is the process output before exit 1. The pod was not deleted for printing that."
+          }
+        },
+        {
+          "command": "kubectl get pod -n practica web",
+          "output": "NAME   READY   STATUS    RESTARTS   AGE\nweb    1/1     Running   0          30s",
+          "explanation": {
+            "es": "1/1 y Running es el contenedor que sigue en pie. Compáralo con el 0/1 de rompe.",
+            "en": "1/1 and Running is the container that is still up. Compare it with rompe's 0/1."
+          }
+        }
+      ],
+      "practice": {
+        "title": {
+          "es": "Mira un pod sano y uno que sale",
+          "en": "Watch a healthy pod and one that exits"
+        },
+        "goal": {
+          "es": "Ver que CrashLoopBackOff no borra el pod: el kubelet reinicia el contenedor.",
+          "en": "See that CrashLoopBackOff does not delete the pod: the kubelet restarts the container."
+        },
+        "steps": [
+          {
+            "instruction": {
+              "es": "Confirma que el contexto es local.",
+              "en": "Confirm the context is local."
+            },
+            "command": "kubectl config current-context",
+            "expected": {
+              "es": "kind-practica o minikube. Si es otro nombre, no sigas.",
+              "en": "kind-practica or minikube. If it is another name, stop."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Crea el namespace practica, un nginx y un pod que sale con error.",
+              "en": "Create the practica namespace, an nginx, and a pod that exits with an error."
+            },
+            "command": "kubectl delete namespace practica --ignore-not-found --wait=true\ncat << 'EOF' | kubectl apply -f -\napiVersion: v1\nkind: Namespace\nmetadata:\n  name: practica\n---\napiVersion: v1\nkind: Pod\nmetadata:\n  name: web\n  namespace: practica\n  labels:\n    app: web\nspec:\n  containers:\n  - name: nginx\n    image: nginx:1.27\n    ports:\n    - containerPort: 80\n---\napiVersion: v1\nkind: Pod\nmetadata:\n  name: rompe\n  namespace: practica\nspec:\n  containers:\n  - name: app\n    image: busybox:1.36\n    command: [\"sh\", \"-c\", \"echo fallo; exit 1\"]\nEOF\n",
+            "expected": {
+              "es": "namespace/practica created, pod/web created y pod/rompe created.",
+              "en": "namespace/practica created, pod/web created, and pod/rompe created."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Espera el arranque y lee los dos estados.",
+              "en": "Wait for startup and read both statuses."
+            },
+            "command": "sleep 15; kubectl get pod -n practica",
+            "expected": {
+              "es": "web está Running 1/1. rompe está 0/1, en Error o CrashLoopBackOff, y sigue en la lista.",
+              "en": "web is Running 1/1. rompe is 0/1, in Error or CrashLoopBackOff, and it is still in the list."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Lee el log del que falló.",
+              "en": "Read the log of the one that failed."
+            },
+            "command": "kubectl logs -n practica rompe",
+            "expected": {
+              "es": "Imprime fallo.",
+              "en": "It prints fallo."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Borra solo el namespace de práctica.",
+              "en": "Delete only the practice namespace."
+            },
+            "command": "kubectl delete namespace practica --wait=false",
+            "expected": {
+              "es": "namespace \"practica\" deleted.",
+              "en": "namespace \"practica\" deleted."
+            }
+          }
+        ]
+      },
+      "quiz": [
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "rompe muestra READY 0/1 y STATUS CrashLoopBackOff. ¿Qué pasó con el pod?",
+            "en": "rompe shows READY 0/1 and STATUS CrashLoopBackOff. What happened to the pod?"
+          },
+          "options": {
+            "es": [
+              "Se borró del clúster",
+              "Sigue ahí: el contenedor sale y el kubelet lo reinicia",
+              "Pasó a otro nodo de otra región",
+              "Se convirtió en un Service"
+            ],
+            "en": [
+              "It was deleted from the cluster",
+              "It is still there: the container exits and the kubelet restarts it",
+              "It moved to a node in another region",
+              "It became a Service"
+            ]
+          },
+          "correct": 1,
+          "explanation": {
+            "es": "CrashLoopBackOff es el contenedor, no el fin del objeto pod.",
+            "en": "CrashLoopBackOff is the container, not the end of the pod object."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "¿Qué comando muestra fallo, la última salida de rompe?",
+            "en": "Which command shows fallo, rompe's latest output?"
+          },
+          "options": {
+            "es": [
+              "kubectl logs -n practica rompe",
+              "kubectl get nodes",
+              "kubectl delete pod rompe",
+              "kubectl get ingress"
+            ],
+            "en": [
+              "kubectl logs -n practica rompe",
+              "kubectl get nodes",
+              "kubectl delete pod rompe",
+              "kubectl get ingress"
+            ]
+          },
+          "correct": 0,
+          "explanation": {
+            "es": "logs lee la salida del contenedor. get solo muestra la columna STATUS.",
+            "en": "logs reads the container output. get only shows the STATUS column."
+          }
+        },
+        {
+          "type": "TRUE_FALSE",
+          "question": {
+            "es": "Si borras un pod suelto, el scheduler lo vuelve a crear solo.",
+            "en": "If you delete a bare pod, the scheduler creates it again on its own."
+          },
+          "correct": false,
+          "explanation": {
+            "es": "Un pod suelto no tiene quien lo recree. Eso lo hace un Deployment.",
+            "en": "A bare pod has nobody to recreate it. A Deployment does that."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "web está 1/1 Running y rompe está 0/1. ¿Qué tienen en común?",
+            "en": "web is 1/1 Running and rompe is 0/1. What do they have in common?"
+          },
+          "options": {
+            "es": [
+              "Los dos comparten la misma IP",
+              "Los dos son objetos pod que siguen en el namespace",
+              "Los dos son Ingress",
+              "Los dos reinician etcd"
+            ],
+            "en": [
+              "They share the same IP",
+              "Both are pod objects that are still in the namespace",
+              "Both are Ingresses",
+              "Both restart etcd"
+            ]
+          },
+          "correct": 1,
+          "explanation": {
+            "es": "Cada pod tiene su IP. Los dos objetos siguen hasta que alguien los borra.",
+            "en": "Each pod has its own IP. Both objects remain until someone deletes them."
+          }
+        }
+      ],
+      "gaps": {
+        "es": "El kubelet reinicia el contenedor, pero no sabe si la app ya puede recibir tráfico. Una readiness probe saca el pod del Service mientras arranca. Una liveness probe lo reinicia si el proceso quedó colgado sin salir. Sin readiness, el Service manda tráfico a un puerto que todavía no escucha. CrashLoopBackOff es un proceso que sí sale con error. Una probe fallida se ve en Events de kubectl describe, no solo en STATUS.",
+        "en": "The kubelet restarts the container, but it does not know whether the app can take traffic yet. A readiness probe removes the pod from the Service while it starts. A liveness probe restarts it if the process is stuck without exiting. Without readiness, the Service sends traffic to a port that is not listening yet. CrashLoopBackOff is a process that does exit with an error. A failed probe shows up in Events from kubectl describe, not only in STATUS."
+      },
+      "fixes": {
+        "why": {
+          "es": "Un contenedor suelto no es la unidad que el scheduler coloca. El pod es esa unidad. Si el proceso sale, el kubelet reinicia el contenedor y el pod sigue ahí. Si borras el pod o muere el nodo, nadie lo vuelve a crear, salvo un Deployment.",
+          "en": "A loose container is not the unit the scheduler places. The pod is that unit. If the process exits, the kubelet restarts the container and the pod is still there. If you delete the pod or the node dies, nobody creates it again, unless a Deployment does."
+        },
+        "concept": {
+          "es": "Cada pod tiene una IP propia. Los contenedores del mismo pod se hablan por localhost. El manifiesto declara la imagen, el comando y los puertos. Si el proceso termina, el kubelet lo reinicia (restartPolicy Always, el valor por defecto) y el pod sigue existiendo: CrashLoopBackOff es ese reinicio fallido, no un pod borrado. Un pod suelto no se vuelve a crear si lo borras o si el nodo muere: eso lo hace el Deployment. kubectl logs y kubectl describe muestran por qué no arrancó (ImagePullBackOff, CrashLoopBackOff).",
+          "en": "Each pod has its own IP. Containers in the same pod talk over localhost. The manifest declares the image, command, and ports. If the process exits, the kubelet restarts it (restartPolicy Always, the default) and the pod still exists: CrashLoopBackOff is that failed restart, not a deleted pod. A bare pod is not recreated if you delete it or the node dies: a Deployment does that. kubectl logs and kubectl describe show why it did not start (ImagePullBackOff, CrashLoopBackOff)."
+        }
+      }
+    },
+    "deployments": {
+      "diagram": {
+        "type": "flowchart",
+        "title": {
+          "es": "Quién crea los pods",
+          "en": "Who creates the pods"
+        },
+        "nodes": [
+          {
+            "icon": "📄",
+            "label": {
+              "es": "Deployment",
+              "en": "Deployment"
+            },
+            "description": {
+              "es": "Declara cuántas copias quieres.",
+              "en": "Declares how many copies you want."
+            }
+          },
+          {
+            "icon": "🧱",
+            "label": {
+              "es": "ReplicaSet",
+              "en": "ReplicaSet"
+            },
+            "description": {
+              "es": "El dueño directo de los pods.",
+              "en": "The direct owner of the pods."
+            }
+          },
+          {
+            "icon": "▶️",
+            "label": {
+              "es": "Pods",
+              "en": "Pods"
+            },
+            "description": {
+              "es": "El nombre lleva un sufijo nuevo.",
+              "en": "The name carries a new suffix."
+            }
+          },
+          {
+            "icon": "⏪",
+            "label": {
+              "es": "undo",
+              "en": "undo"
+            },
+            "description": {
+              "es": "Vuelve al ReplicaSet anterior.",
+              "en": "Returns to the previous ReplicaSet."
+            }
+          }
+        ]
+      },
+      "terminal": [
+        {
+          "command": "kubectl rollout status deployment/app -n practica",
+          "output": "deployment \"app\" successfully rolled out",
+          "explanation": {
+            "es": "Esta línea sale cuando las réplicas listas igualan a las deseadas. Antes vas a ver waiting.",
+            "en": "This line appears when ready replicas match the desired ones. Before that you see waiting."
+          }
+        },
+        {
+          "command": "kubectl get rs -n practica",
+          "output": "NAME          DESIRED   CURRENT   READY   AGE\napp-6b8f9c7d5   2         2         2       40s",
+          "explanation": {
+            "es": "El sufijo es el hash de la plantilla. undo deja otro ReplicaSet, no edita el pod a mano.",
+            "en": "The suffix is the template hash. undo leaves another ReplicaSet, it does not edit the pod by hand."
+          }
+        },
+        {
+          "command": "kubectl rollout undo deployment/app -n practica",
+          "output": "deployment.apps/app rolled back",
+          "explanation": {
+            "es": "rolled back es la reversa. El Deployment apunta otra vez a la revisión anterior.",
+            "en": "rolled back is the way back. The Deployment points at the previous revision again."
+          }
+        }
+      ],
+      "practice": {
+        "title": {
+          "es": "Despliega dos copias y vuelve atrás",
+          "en": "Deploy two copies and roll back"
+        },
+        "goal": {
+          "es": "Ver un rollout de nginx y deshacerlo con rollout undo.",
+          "en": "Watch an nginx rollout and undo it with rollout undo."
+        },
+        "steps": [
+          {
+            "instruction": {
+              "es": "Confirma el contexto local.",
+              "en": "Confirm the local context."
+            },
+            "command": "kubectl config current-context",
+            "expected": {
+              "es": "kind-practica o minikube.",
+              "en": "kind-practica or minikube."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Crea el namespace y guarda el manifiesto de 2 réplicas.",
+              "en": "Create the namespace and save the 2-replica manifest."
+            },
+            "command": "kubectl delete namespace practica --ignore-not-found --wait=true && kubectl create namespace practica\ncat > ~/practica/k8s-app.yaml << 'EOF'\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: app\n  namespace: practica\n  labels:\n    app: web\nspec:\n  replicas: 2\n  selector:\n    matchLabels:\n      app: web\n  template:\n    metadata:\n      labels:\n        app: web\n    spec:\n      containers:\n      - name: app\n        image: nginx:1.27\n        ports:\n        - containerPort: 80\nEOF\n",
+            "expected": {
+              "es": "El archivo ~/practica/k8s-app.yaml existe y el namespace practica está creado.",
+              "en": "The file ~/practica/k8s-app.yaml exists and the practica namespace is created."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Aplica y espera el rollout.",
+              "en": "Apply and wait for the rollout."
+            },
+            "command": "kubectl apply -f ~/practica/k8s-app.yaml && kubectl rollout status deployment/app -n practica --timeout=180s",
+            "expected": {
+              "es": "deployment \"app\" successfully rolled out.",
+              "en": "deployment \"app\" successfully rolled out."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Mira el ReplicaSet, no solo los pods.",
+              "en": "Look at the ReplicaSet, not only the pods."
+            },
+            "command": "kubectl get rs -n practica",
+            "expected": {
+              "es": "Una fila app- con DESIRED 2.",
+              "en": "An app- row with DESIRED 2."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Cambia la imagen, aplica una segunda revisión, deshaz y borra el namespace.",
+              "en": "Change the image, apply a second revision, undo, and delete the namespace."
+            },
+            "command": "sed -i.bak 's|nginx:1.27|nginx:1.26|' ~/practica/k8s-app.yaml && kubectl apply -f ~/practica/k8s-app.yaml && kubectl rollout status deployment/app -n practica --timeout=180s && kubectl rollout undo deployment/app -n practica && kubectl delete namespace practica --wait=false",
+            "expected": {
+              "es": "deployment.apps/app rolled back y el namespace se está borrando. Hace falta una revisión previa: con una sola, undo no tiene a dónde volver.",
+              "en": "deployment.apps/app rolled back and the namespace is being deleted. A previous revision is required: with only one, undo has nowhere to return."
+            }
+          }
+        ]
+      },
+      "quiz": [
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "kubectl get rs muestra app-6b8f9c7d5 con DESIRED 2. ¿Qué es esa fila?",
+            "en": "kubectl get rs shows app-6b8f9c7d5 with DESIRED 2. What is that row?"
+          },
+          "options": {
+            "es": [
+              "El Service",
+              "El ReplicaSet que crea los pods de este Deployment",
+              "El Ingress",
+              "etcd"
+            ],
+            "en": [
+              "The Service",
+              "The ReplicaSet that creates this Deployment's pods",
+              "The Ingress",
+              "etcd"
+            ]
+          },
+          "correct": 1,
+          "explanation": {
+            "es": "El Deployment no crea pods directo. Crea un ReplicaSet.",
+            "en": "The Deployment does not create pods directly. It creates a ReplicaSet."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "¿Qué comando vuelve a la revisión anterior del Deployment?",
+            "en": "Which command returns to the previous Deployment revision?"
+          },
+          "options": {
+            "es": [
+              "kubectl rollout undo deployment/app -n practica",
+              "kubectl delete namespace kube-system",
+              "kubectl get nodes",
+              "kubectl create configmap"
+            ],
+            "en": [
+              "kubectl rollout undo deployment/app -n practica",
+              "kubectl delete namespace kube-system",
+              "kubectl get nodes",
+              "kubectl create configmap"
+            ]
+          },
+          "correct": 0,
+          "explanation": {
+            "es": "La salida es deployment.apps/app rolled back.",
+            "en": "The output is deployment.apps/app rolled back."
+          }
+        },
+        {
+          "type": "TRUE_FALSE",
+          "question": {
+            "es": "Puedes cambiar el selector de un Deployment que ya existe.",
+            "en": "You can change the selector of a Deployment that already exists."
+          },
+          "correct": false,
+          "explanation": {
+            "es": "El selector es inmutable. apply falla si lo cambias. Hay que crear otro Deployment.",
+            "en": "The selector is immutable. apply fails if you change it. You have to create another Deployment."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "deployment \"app\" successfully rolled out significa…",
+            "en": "deployment \"app\" successfully rolled out means…"
+          },
+          "options": {
+            "es": [
+              "El clúster se apagó",
+              "Las réplicas listas alcanzaron a las deseadas",
+              "Se borró el ReplicaSet",
+              "La imagen no se pudo bajar"
+            ],
+            "en": [
+              "The cluster shut down",
+              "Ready replicas caught up with the desired ones",
+              "The ReplicaSet was deleted",
+              "The image could not be pulled"
+            ]
+          },
+          "correct": 1,
+          "explanation": {
+            "es": "rollout status espera esa igualdad. ImagePullBackOff no llega a esta frase.",
+            "en": "rollout status waits for that match. ImagePullBackOff never reaches this sentence."
+          }
+        }
+      ],
+      "gaps": {
+        "es": "El Deployment no crea pods directo. Crea un ReplicaSet y ese crea los pods. Por eso el nombre lleva un sufijo. kubectl rollout undo reactiva la revisión anterior, que es otro ReplicaSet. El selector del Deployment no se puede cambiar después: si no coincide con las labels de la plantilla, apply falla al crear, y si ya existía, el API rechaza el cambio. No edites el pod suelto: el ReplicaSet lo va a pisar.",
+        "en": "The Deployment does not create pods directly. It creates a ReplicaSet and that creates the pods. That is why the name carries a suffix. kubectl rollout undo reactivates the previous revision, which is another ReplicaSet. The Deployment selector cannot be changed later: if it does not match the template labels, apply fails on create, and if it already existed, the API rejects the change. Do not edit the loose pod: the ReplicaSet will overwrite it."
+      }
+    },
+    "services": {
+      "diagram": {
+        "type": "comparison",
+        "title": {
+          "es": "Tres formas de exponer pods",
+          "en": "Three ways to expose pods"
+        },
+        "nodes": [
+          {
+            "icon": "🔒",
+            "label": {
+              "es": "ClusterIP",
+              "en": "ClusterIP"
+            },
+            "description": {
+              "es": "Una IP interna. No sale del clúster.",
+              "en": "An internal IP. It does not leave the cluster."
+            }
+          },
+          {
+            "icon": "🔢",
+            "label": {
+              "es": "NodePort",
+              "en": "NodePort"
+            },
+            "description": {
+              "es": "Un puerto alto en cada nodo.",
+              "en": "A high port on every node."
+            }
+          },
+          {
+            "icon": "🌐",
+            "label": {
+              "es": "LoadBalancer",
+              "en": "LoadBalancer"
+            },
+            "description": {
+              "es": "Pide una IP externa. En kind queda pending.",
+              "en": "Asks for an external IP. On kind it stays pending."
+            }
+          }
+        ]
+      },
+      "terminal": [
+        {
+          "command": "kubectl get svc -n practica app",
+          "output": "NAME   TYPE        CLUSTER-IP    EXTERNAL-IP   PORT(S)   AGE\napp    ClusterIP   10.96.12.34   <none>        80/TCP    40s",
+          "explanation": {
+            "es": "CLUSTER-IP es estable. EXTERNAL-IP <none> es normal en ClusterIP. La IP exacta cambia.",
+            "en": "CLUSTER-IP is stable. EXTERNAL-IP <none> is normal for ClusterIP. The exact IP changes."
+          }
+        },
+        {
+          "command": "kubectl get endpointslice -n practica -l kubernetes.io/service-name=app",
+          "output": "NAME        ADDRESSTYPE   PORTS   ENDPOINTS    AGE\napp-7k2xa   IPv4          80      10.244.0.8   30s",
+          "explanation": {
+            "es": "ENDPOINTS con una IP es el pod que cumple la label. El nombre app- y el sufijo cambian. Vacío significa selector sin pods.",
+            "en": "ENDPOINTS with an IP is the pod that matches the label. The name app- and the suffix change. Empty means a selector with no pods."
+          }
+        }
+      ],
+      "practice": {
+        "title": {
+          "es": "Mira la IP interna y el EndpointSlice",
+          "en": "Look at the internal IP and the EndpointSlice"
+        },
+        "goal": {
+          "es": "Crear un ClusterIP y ver la IP del pod en el EndpointSlice, no en el nombre del archivo.",
+          "en": "Create a ClusterIP and see the pod IP on the EndpointSlice, not in the file name."
+        },
+        "steps": [
+          {
+            "instruction": {
+              "es": "Confirma el contexto local.",
+              "en": "Confirm the local context."
+            },
+            "command": "kubectl config current-context",
+            "expected": {
+              "es": "kind-practica o minikube.",
+              "en": "kind-practica or minikube."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Crea el namespace, un Deployment y un Service ClusterIP.",
+              "en": "Create the namespace, a Deployment, and a ClusterIP Service."
+            },
+            "command": "kubectl delete namespace practica --ignore-not-found --wait=true\ncat << 'EOF' | kubectl apply -f -\napiVersion: v1\nkind: Namespace\nmetadata:\n  name: practica\n---\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: app\n  namespace: practica\nspec:\n  replicas: 1\n  selector:\n    matchLabels:\n      app: web\n  template:\n    metadata:\n      labels:\n        app: web\n    spec:\n      containers:\n      - name: app\n        image: nginx:1.27\n        ports:\n        - containerPort: 80\n---\napiVersion: v1\nkind: Service\nmetadata:\n  name: app\n  namespace: practica\nspec:\n  selector:\n    app: web\n  ports:\n  - port: 80\n    targetPort: 80\nEOF\n",
+            "expected": {
+              "es": "service/app created y deployment.apps/app created.",
+              "en": "service/app created and deployment.apps/app created."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Lee ClusterIP y el puerto.",
+              "en": "Read the ClusterIP and the port."
+            },
+            "command": "kubectl get svc -n practica app",
+            "expected": {
+              "es": "TYPE es ClusterIP, PORT es 80/TCP y EXTERNAL-IP es <none>.",
+              "en": "TYPE is ClusterIP, PORT is 80/TCP, and EXTERNAL-IP is <none>."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Espera el pod y lista el EndpointSlice.",
+              "en": "Wait for the pod and list the EndpointSlice."
+            },
+            "command": "kubectl rollout status deployment/app -n practica --timeout=180s && kubectl get endpointslice -n practica -l kubernetes.io/service-name=app",
+            "expected": {
+              "es": "ADDRESSTYPE IPv4 y ENDPOINTS tiene una IP.",
+              "en": "ADDRESSTYPE IPv4 and ENDPOINTS has an IP."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Borra el namespace.",
+              "en": "Delete the namespace."
+            },
+            "command": "kubectl delete namespace practica --wait=false",
+            "expected": {
+              "es": "namespace \"practica\" deleted.",
+              "en": "namespace \"practica\" deleted."
+            }
+          }
+        ]
+      },
+      "quiz": [
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "EXTERNAL-IP está en <none> y TYPE es ClusterIP. ¿Quién puede usar esa IP?",
+            "en": "EXTERNAL-IP is <none> and TYPE is ClusterIP. Who can use that IP?"
+          },
+          "options": {
+            "es": [
+              "Cualquier máquina de internet",
+              "Solo los pods del clúster",
+              "Solo etcd",
+              "El DNS de tu casa"
+            ],
+            "en": [
+              "Any machine on the internet",
+              "Only pods in the cluster",
+              "Only etcd",
+              "Your home DNS"
+            ]
+          },
+          "correct": 1,
+          "explanation": {
+            "es": "ClusterIP no se enruta fuera del clúster.",
+            "en": "ClusterIP is not routed outside the cluster."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "¿Qué comando lista las IPs actuales del Service app?",
+            "en": "Which command lists Service app's current IPs?"
+          },
+          "options": {
+            "es": [
+              "kubectl get endpointslice -n practica -l kubernetes.io/service-name=app",
+              "kubectl get nodes",
+              "kubectl get ns",
+              "kubectl version --client"
+            ],
+            "en": [
+              "kubectl get endpointslice -n practica -l kubernetes.io/service-name=app",
+              "kubectl get nodes",
+              "kubectl get ns",
+              "kubectl version --client"
+            ]
+          },
+          "correct": 0,
+          "explanation": {
+            "es": "La label kubernetes.io/service-name selecciona las slices de ese Service.",
+            "en": "The kubernetes.io/service-name label selects that Service's slices."
+          }
+        },
+        {
+          "type": "TRUE_FALSE",
+          "question": {
+            "es": "Un EndpointSlice sin direcciones indica que el selector encontró pods.",
+            "en": "An EndpointSlice with no addresses means the selector found pods."
+          },
+          "correct": false,
+          "explanation": {
+            "es": "Sin direcciones, ningún pod tiene esas labels ahora.",
+            "en": "With no addresses, no pod has those labels right now."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "En kind, un Service LoadBalancer se queda con EXTERNAL-IP pending porque…",
+            "en": "On kind, a LoadBalancer Service stays at EXTERNAL-IP pending because…"
+          },
+          "options": {
+            "es": [
+              "El selector está bien y ya hay IP pública",
+              "No hay un balanceador de nube que entregue esa IP",
+              "Falta etcd",
+              "ClusterIP no existe"
+            ],
+            "en": [
+              "The selector is fine and there is already a public IP",
+              "There is no cloud load balancer to hand out that IP",
+              "etcd is missing",
+              "ClusterIP does not exist"
+            ]
+          },
+          "correct": 1,
+          "explanation": {
+            "es": "kind no pide una IP a un proveedor. Para probar desde tu máquina se usa port-forward o un Ingress.",
+            "en": "kind does not ask a provider for an IP. To try it from your machine you use port-forward or an Ingress."
+          }
+        }
+      ],
+      "gaps": {
+        "es": "En kind o minikube un Service tipo LoadBalancer se queda en EXTERNAL-IP <pending>: no hay un balanceador de nube. Para entrar desde tu máquina usa kubectl port-forward o un Ingress. ClusterIP solo existe dentro del clúster. Desde Kubernetes 1.33, kubectl get endpoints imprime un aviso y la lista que importa es el EndpointSlice, filtrado por kubernetes.io/service-name. Un Service puede tener más de una slice.",
+        "en": "On kind or minikube a LoadBalancer Service stays at EXTERNAL-IP <pending>: there is no cloud load balancer. To get in from your machine, use kubectl port-forward or an Ingress. ClusterIP exists only inside the cluster. Since Kubernetes 1.33, kubectl get endpoints prints a warning and the list that matters is the EndpointSlice, filtered by kubernetes.io/service-name. A Service can have more than one slice."
+      },
+      "fixes": {
+        "concept": {
+          "es": "Un Service selecciona pods por labels. ClusterIP lo expone solo dentro del clúster, con un DNS tipo app.default.svc.cluster.local. NodePort lo abre en un puerto de cada nodo. LoadBalancer pide una IP externa al proveedor de nube. Si no hay pods con esa label, el EndpointSlice queda sin direcciones y las peticiones fallan. Desde Kubernetes 1.33, kubectl get endpoints avisa que está en desuso.",
+          "en": "A Service selects pods by labels. ClusterIP exposes it only inside the cluster, with DNS like app.default.svc.cluster.local. NodePort opens a port on every node. LoadBalancer asks the cloud provider for an external IP. If no pods have that label, the EndpointSlice has no addresses and requests fail. Since Kubernetes 1.33, kubectl get endpoints warns that it is deprecated."
+        },
+        "commands": {
+          "es": "kubectl get svc\nkubectl get endpointslice -l kubernetes.io/service-name=app",
+          "en": "kubectl get svc\nkubectl get endpointslice -l kubernetes.io/service-name=app"
+        },
+        "practice": {
+          "es": "1. Mira el ClusterIP y el puerto.\n2. Compara las labels del Service con las del pod.\n3. Si el EndpointSlice no tiene direcciones, la label no coincide.",
+          "en": "1. Look at the ClusterIP and the port.\n2. Compare the Service labels with the pod labels.\n3. If the EndpointSlice has no addresses, the label does not match."
+        }
+      }
+    },
+    "configmaps-secrets": {
+      "diagram": {
+        "type": "comparison",
+        "title": {
+          "es": "Dónde vive cada dato",
+          "en": "Where each piece of data lives"
+        },
+        "nodes": [
+          {
+            "icon": "🎨",
+            "label": {
+              "es": "ConfigMap",
+              "en": "ConfigMap"
+            },
+            "description": {
+              "es": "Texto que no es secreto, como un color.",
+              "en": "Text that is not a secret, such as a color."
+            }
+          },
+          {
+            "icon": "🔑",
+            "label": {
+              "es": "Secret",
+              "en": "Secret"
+            },
+            "description": {
+              "es": "Un token en etcd, solo en base64.",
+              "en": "A token in etcd, only base64."
+            }
+          },
+          {
+            "icon": "📦",
+            "label": {
+              "es": "Imagen",
+              "en": "Image"
+            },
+            "description": {
+              "es": "No lleva el nombre del entorno.",
+              "en": "It does not carry the environment name."
+            }
+          }
+        ]
+      },
+      "terminal": [
+        {
+          "command": "kubectl logs -n practica ver",
+          "output": "COLOR=azul",
+          "explanation": {
+            "es": "El proceso vio la clave COLOR del ConfigMap. El valor no estaba en la imagen.",
+            "en": "The process saw the COLOR key from the ConfigMap. The value was not in the image."
+          }
+        },
+        {
+          "command": "kubectl get secret -n practica app -o jsonpath='{.data.TOKEN}'",
+          "output": "Y2FtYmlhLWVzdG8=",
+          "explanation": {
+            "es": "Eso es cambia-esto en base64. Quien lee el objeto lo decodifica. No es un cifrado.",
+            "en": "That is cambia-esto in base64. Whoever reads the object can decode it. It is not encryption."
+          }
+        },
+        {
+          "command": "kubectl get secret -n practica app -o jsonpath='{.data.TOKEN}' | base64 -d",
+          "output": "cambia-esto",
+          "explanation": {
+            "es": "base64 -d recupera el texto. Por eso el YAML con el token no se commitea.",
+            "en": "base64 -d gets the text back. That is why YAML with the token is not committed."
+          }
+        }
+      ],
+      "practice": {
+        "title": {
+          "es": "Monta un color y decodifica un token falso",
+          "en": "Mount a color and decode a fake token"
+        },
+        "goal": {
+          "es": "Ver un ConfigMap como variable y comprobar que el Secret solo está en base64.",
+          "en": "See a ConfigMap as a variable and check that the Secret is only base64."
+        },
+        "steps": [
+          {
+            "instruction": {
+              "es": "Confirma el contexto local.",
+              "en": "Confirm the local context."
+            },
+            "command": "kubectl config current-context",
+            "expected": {
+              "es": "kind-practica o minikube.",
+              "en": "kind-practica or minikube."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Crea el ConfigMap y un pod que imprime COLOR.",
+              "en": "Create the ConfigMap and a pod that prints COLOR."
+            },
+            "command": "kubectl delete namespace practica --ignore-not-found --wait=true\ncat << 'EOF' | kubectl apply -f -\napiVersion: v1\nkind: Namespace\nmetadata:\n  name: practica\n---\napiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: app\n  namespace: practica\ndata:\n  COLOR: azul\n---\napiVersion: v1\nkind: Pod\nmetadata:\n  name: ver\n  namespace: practica\nspec:\n  restartPolicy: Never\n  containers:\n  - name: app\n    image: busybox:1.36\n    command: [\"sh\", \"-c\", \"echo COLOR=$COLOR\"]\n    env:\n    - name: COLOR\n      valueFrom:\n        configMapKeyRef:\n          name: app\n          key: COLOR\nEOF\n",
+            "expected": {
+              "es": "configmap/app created y pod/ver created.",
+              "en": "configmap/app created and pod/ver created."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Espera a que termine y lee el log.",
+              "en": "Wait until it finishes and read the log."
+            },
+            "command": "kubectl wait -n practica --for=jsonpath='{.status.phase}'=Succeeded pod/ver --timeout=120s && kubectl logs -n practica ver",
+            "expected": {
+              "es": "COLOR=azul",
+              "en": "COLOR=azul"
+            }
+          },
+          {
+            "instruction": {
+              "es": "Crea un Secret con un token falso y mira el base64.",
+              "en": "Create a Secret with a fake token and look at the base64."
+            },
+            "command": "kubectl create secret generic app -n practica --from-literal=TOKEN=cambia-esto && kubectl get secret -n practica app -o jsonpath='{.data.TOKEN}{\"\\n\"}'",
+            "expected": {
+              "es": "Y2FtYmlhLWVzdG8=",
+              "en": "Y2FtYmlhLWVzdG8="
+            }
+          },
+          {
+            "instruction": {
+              "es": "Decodifica y borra el namespace.",
+              "en": "Decode and delete the namespace."
+            },
+            "command": "kubectl get secret -n practica app -o jsonpath='{.data.TOKEN}' | base64 -d; echo; kubectl delete namespace practica --wait=false",
+            "expected": {
+              "es": "cambia-esto y luego el namespace se borra.",
+              "en": "cambia-esto and then the namespace is deleted."
+            }
+          }
+        ]
+      },
+      "quiz": [
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "kubectl logs imprime COLOR=azul. ¿De dónde salió azul?",
+            "en": "kubectl logs prints COLOR=azul. Where did azul come from?"
+          },
+          "options": {
+            "es": [
+              "De la imagen busybox",
+              "Del ConfigMap app, clave COLOR",
+              "De etcd editado a mano",
+              "Del certificado TLS"
+            ],
+            "en": [
+              "From the busybox image",
+              "From ConfigMap app, key COLOR",
+              "From etcd edited by hand",
+              "From the TLS certificate"
+            ]
+          },
+          "correct": 1,
+          "explanation": {
+            "es": "La imagen no trae el color. El pod lo lee al arrancar.",
+            "en": "The image does not carry the color. The pod reads it at start."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "La salida Y2FtYmlhLWVzdG8= es…",
+            "en": "The output Y2FtYmlhLWVzdG8= is…"
+          },
+          "options": {
+            "es": [
+              "El token cifrado con una clave del clúster",
+              "cambia-esto escrito en base64",
+              "El hash del ConfigMap",
+              "Una IP del Service"
+            ],
+            "en": [
+              "The token encrypted with a cluster key",
+              "cambia-esto written in base64",
+              "The ConfigMap hash",
+              "A Service IP"
+            ]
+          },
+          "correct": 1,
+          "explanation": {
+            "es": "base64 -d lo devuelve en claro. No es una medida de seguridad.",
+            "en": "base64 -d turns it back into clear text. It is not a security measure."
+          }
+        },
+        {
+          "type": "TRUE_FALSE",
+          "question": {
+            "es": "Cambiar el ConfigMap actualiza solo la variable de entorno del pod que ya corre.",
+            "en": "Changing the ConfigMap updates the environment variable of the pod that is already running."
+          },
+          "correct": false,
+          "explanation": {
+            "es": "La variable queda congelada. Hace falta un pod nuevo. Un archivo montado se actualiza en disco, y la app tiene que releerlo.",
+            "en": "The variable stays frozen. You need a new pod. A mounted file is updated on disk, and the app has to read it again."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "¿Qué comando crea el Secret sin dejar el token en un YAML del repo?",
+            "en": "Which command creates the Secret without leaving the token in a YAML file in the repo?"
+          },
+          "options": {
+            "es": [
+              "kubectl create secret generic app -n practica --from-literal=TOKEN=cambia-esto",
+              "git add secret.yaml",
+              "kubectl get nodes",
+              "kubectl delete namespace kube-system"
+            ],
+            "en": [
+              "kubectl create secret generic app -n practica --from-literal=TOKEN=cambia-esto",
+              "git add secret.yaml",
+              "kubectl get nodes",
+              "kubectl delete namespace kube-system"
+            ]
+          },
+          "correct": 0,
+          "explanation": {
+            "es": "El valor pasa por el comando. No lo copies a un manifiesto que se commitea. Igual queda en el historial del shell.",
+            "en": "The value goes through the command. Do not copy it into a manifest that gets committed. It still stays in the shell history."
+          }
+        }
+      ],
+      "gaps": {
+        "es": "Si montas el ConfigMap como variable de entorno, el proceso no ve el cambio hasta un pod nuevo. Si lo montas como archivo, el kubelet actualiza el archivo, a veces cerca de un minuto después, pero la app tiene que volver a leerlo. El Secret se comporta igual. Un rollout del Deployment crea pods nuevos y ahí entran los valores nuevos. El base64 del Secret no es cifrado en reposo: eso solo existe si el clúster configuró encryption at rest.",
+        "en": "If you mount the ConfigMap as an environment variable, the process does not see the change until a new pod. If you mount it as a file, the kubelet updates the file, sometimes about a minute later, but the app has to read it again. A Secret behaves the same way. A Deployment rollout creates new pods and that is when the new values come in. The Secret's base64 is not encryption at rest: that exists only if the cluster configured encryption at rest."
+      }
+    },
+    "ingress": {
+      "diagram": {
+        "type": "flowchart",
+        "title": {
+          "es": "Del nombre hasta el Service",
+          "en": "From the name to the Service"
+        },
+        "nodes": [
+          {
+            "icon": "🌍",
+            "label": {
+              "es": "Cliente",
+              "en": "Client"
+            },
+            "description": {
+              "es": "Pide http://app.ejemplo/.",
+              "en": "Asks for http://app.ejemplo/."
+            }
+          },
+          {
+            "icon": "🚦",
+            "label": {
+              "es": "Controlador",
+              "en": "Controller"
+            },
+            "description": {
+              "es": "El proxy que sí escucha. Sin él no hay tráfico.",
+              "en": "The proxy that actually listens. Without it there is no traffic."
+            }
+          },
+          {
+            "icon": "📋",
+            "label": {
+              "es": "Regla",
+              "en": "Rule"
+            },
+            "description": {
+              "es": "host y path eligen el Service.",
+              "en": "host and path choose the Service."
+            }
+          },
+          {
+            "icon": "🔒",
+            "label": {
+              "es": "Service",
+              "en": "Service"
+            },
+            "description": {
+              "es": "ClusterIP reparte a los pods.",
+              "en": "ClusterIP spreads traffic to the pods."
+            }
+          }
+        ]
+      },
+      "terminal": [
+        {
+          "command": "kubectl get ingress -n practica",
+          "output": "NAME   CLASS    HOSTS         ADDRESS   PORTS   AGE\napp    <none>   app.ejemplo             80      10s",
+          "explanation": {
+            "es": "ADDRESS vacío y CLASS <none>: el objeto existe y ningún controlador lo tomó.",
+            "en": "Empty ADDRESS and CLASS <none>: the object exists and no controller claimed it."
+          }
+        },
+        {
+          "command": "kubectl describe ingress -n practica app",
+          "output": "Rules:\n  Host         Path  Backends\n  ----         ----  --------\n  app.ejemplo  /   app:80",
+          "explanation": {
+            "es": "La regla apunta al Service app, puerto 80. No apunta a la IP efímera del pod.",
+            "en": "The rule points at Service app, port 80. It does not point at the pod's ephemeral IP."
+          }
+        }
+      ],
+      "practice": {
+        "title": {
+          "es": "Crea la regla y mira el ADDRESS vacío",
+          "en": "Create the rule and see the empty ADDRESS"
+        },
+        "goal": {
+          "es": "Comprobar que un Ingress sin controlador no recibe tráfico, aunque el YAML sea válido.",
+          "en": "Check that an Ingress without a controller receives no traffic, even if the YAML is valid."
+        },
+        "steps": [
+          {
+            "instruction": {
+              "es": "Confirma el contexto local.",
+              "en": "Confirm the local context."
+            },
+            "command": "kubectl config current-context",
+            "expected": {
+              "es": "kind-practica o minikube.",
+              "en": "kind-practica or minikube."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Aplica un Service y un Ingress con pathType Prefix.",
+              "en": "Apply a Service and an Ingress with pathType Prefix."
+            },
+            "command": "kubectl delete namespace practica --ignore-not-found --wait=true\ncat << 'EOF' | kubectl apply -f -\napiVersion: v1\nkind: Namespace\nmetadata:\n  name: practica\n---\napiVersion: v1\nkind: Service\nmetadata:\n  name: app\n  namespace: practica\nspec:\n  selector:\n    app: web\n  ports:\n  - port: 80\n    targetPort: 80\n---\napiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: app\n  namespace: practica\nspec:\n  rules:\n  - host: app.ejemplo\n    http:\n      paths:\n      - path: /\n        pathType: Prefix\n        backend:\n          service:\n            name: app\n            port:\n              number: 80\nEOF\n",
+            "expected": {
+              "es": "ingress.networking.k8s.io/app created. Si falta pathType, el API rechaza el manifiesto.",
+              "en": "ingress.networking.k8s.io/app created. If pathType is missing, the API rejects the manifest."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Lee CLASS, HOSTS y ADDRESS.",
+              "en": "Read CLASS, HOSTS, and ADDRESS."
+            },
+            "command": "kubectl get ingress -n practica",
+            "expected": {
+              "es": "HOSTS es app.ejemplo y ADDRESS está vacío.",
+              "en": "HOSTS is app.ejemplo and ADDRESS is empty."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Mira a qué Service apunta la regla.",
+              "en": "See which Service the rule points at."
+            },
+            "command": "kubectl describe ingress -n practica app",
+            "expected": {
+              "es": "El backend es app:80.",
+              "en": "The backend is app:80."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Borra el namespace. No publiques la base por aquí.",
+              "en": "Delete the namespace. Do not publish a database through here."
+            },
+            "command": "kubectl delete namespace practica --wait=false",
+            "expected": {
+              "es": "namespace \"practica\" deleted.",
+              "en": "namespace \"practica\" deleted."
+            }
+          }
+        ]
+      },
+      "quiz": [
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "kubectl get ingress muestra ADDRESS vacío y CLASS <none>. ¿Qué falta?",
+            "en": "kubectl get ingress shows an empty ADDRESS and CLASS <none>. What is missing?"
+          },
+          "options": {
+            "es": [
+              "El pathType, porque el objeto no se creó",
+              "Un controlador que lea la regla y la aplique a un proxy",
+              "Borrar el Service",
+              "Abrir etcd"
+            ],
+            "en": [
+              "pathType, because the object was not created",
+              "A controller that reads the rule and applies it to a proxy",
+              "Deleting the Service",
+              "Opening etcd"
+            ]
+          },
+          "correct": 1,
+          "explanation": {
+            "es": "El objeto ya existe. Sin controlador nadie escucha el host.",
+            "en": "The object already exists. Without a controller nobody listens for the host."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "¿Qué campo exige networking.k8s.io/v1 en cada path?",
+            "en": "Which field does networking.k8s.io/v1 require on every path?"
+          },
+          "options": {
+            "es": [
+              "pathType",
+              "replicas",
+              "clusterIP",
+              "storage"
+            ],
+            "en": [
+              "pathType",
+              "replicas",
+              "clusterIP",
+              "storage"
+            ]
+          },
+          "correct": 0,
+          "explanation": {
+            "es": "Prefix, Exact o ImplementationSpecific. Sin pathType el API rechaza el YAML.",
+            "en": "Prefix, Exact, or ImplementationSpecific. Without pathType the API rejects the YAML."
+          }
+        },
+        {
+          "type": "TRUE_FALSE",
+          "question": {
+            "es": "La regla host/path apunta a la IP del pod, no al Service.",
+            "en": "The host/path rule points at the pod IP, not at the Service."
+          },
+          "correct": false,
+          "explanation": {
+            "es": "Apunta al Service. El Service mantiene los endpoints al día.",
+            "en": "It points at the Service. The Service keeps the endpoints up to date."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "pathType: Prefix en path / significa…",
+            "en": "pathType: Prefix on path / means…"
+          },
+          "options": {
+            "es": [
+              "Solo la ruta exacta / y nada debajo",
+              "/ y lo que cuelga de /",
+              "Cualquier host del clúster",
+              "El puerto de la base"
+            ],
+            "en": [
+              "Only the exact path / and nothing under it",
+              "/ and whatever hangs under /",
+              "Any host in the cluster",
+              "The database port"
+            ]
+          },
+          "correct": 1,
+          "explanation": {
+            "es": "Exact sería solo esa ruta. Prefix incluye los subcaminos.",
+            "en": "Exact would be only that path. Prefix includes the subpaths."
+          }
+        }
+      ],
+      "gaps": {
+        "es": "En networking.k8s.io/v1 cada path necesita pathType: Prefix, Exact o ImplementationSpecific. Sin eso el API server rechaza el manifiesto. Si hay más de un controlador, spec.ingressClassName elige cuál. En kind el controlador no viene instalado: el Ingress existe, pero ADDRESS queda vacío hasta que instalas uno, por ejemplo ingress-nginx. No pongas el puerto de una base en esa regla.",
+        "en": "In networking.k8s.io/v1 every path needs pathType: Prefix, Exact, or ImplementationSpecific. Without it the API server rejects the manifest. If there is more than one controller, spec.ingressClassName chooses which. On kind the controller is not installed: the Ingress exists, but ADDRESS stays empty until you install one, for example ingress-nginx. Do not put a database port on that rule."
+      },
+      "fixes": {
+        "commands": {
+          "es": "rules:\n- host: app.ejemplo\n  http:\n    paths:\n    - path: /\n      pathType: Prefix\n      backend:\n        service:\n          name: app\n          port:\n            number: 80",
+          "en": "rules:\n- host: app.example\n  http:\n    paths:\n    - path: /\n      pathType: Prefix\n      backend:\n        service:\n          name: app\n          port:\n            number: 80"
+        }
+      }
+    },
+    "volumes": {
+      "diagram": {
+        "type": "comparison",
+        "title": {
+          "es": "Tres sitios donde puede caer un dato",
+          "en": "Three places a piece of data can land"
+        },
+        "nodes": [
+          {
+            "icon": "📦",
+            "label": {
+              "es": "Contenedor",
+              "en": "Container"
+            },
+            "description": {
+              "es": "Se pierde si el pod se reprograma.",
+              "en": "It is lost if the pod is rescheduled."
+            }
+          },
+          {
+            "icon": "🗂️",
+            "label": {
+              "es": "emptyDir",
+              "en": "emptyDir"
+            },
+            "description": {
+              "es": "Vive con el pod y muere con él.",
+              "en": "It lives with the pod and dies with it."
+            }
+          },
+          {
+            "icon": "💾",
+            "label": {
+              "es": "PVC",
+              "en": "PVC"
+            },
+            "description": {
+              "es": "Pide un disco. RWO es un nodo a la vez.",
+              "en": "It asks for a disk. RWO is one node at a time."
+            }
+          }
+        ]
+      },
+      "terminal": [
+        {
+          "command": "kubectl get pvc -n practica",
+          "output": "NAME    STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   AGE\ndatos   Bound    pvc-2f0c1a2b-7e11-4c2a-9a10-0c1b2a3d4e5f   1Gi        RWO            standard       15s",
+          "explanation": {
+            "es": "Bound quiere decir que ya hay disco. RWO es ReadWriteOnce. El nombre pvc- cambia. En kind, Pending es normal hasta que un pod lo monta.",
+            "en": "Bound means there is a disk now. RWO is ReadWriteOnce. The pvc- name changes. On kind, Pending is normal until a pod mounts it."
+          }
+        },
+        {
+          "command": "kubectl get storageclass",
+          "output": "NAME                 PROVISIONER             RECLAIMPOLICY   VOLUMEBINDINGMODE      ALLOWVOLUMEEXPANSION   AGE\nstandard (default)   rancher.io/local-path   Delete          WaitForFirstConsumer   false                  10m",
+          "explanation": {
+            "es": "WaitForFirstConsumer es la clave: el PVC no pasa a Bound hasta que un pod lo usa. (default) es la clase de un PVC sin storageClassName.",
+            "en": "WaitForFirstConsumer is the key: the PVC does not become Bound until a pod uses it. (default) is the class of a PVC with no storageClassName."
+          }
+        }
+      ],
+      "practice": {
+        "title": {
+          "es": "Pide un disco de 1Gi",
+          "en": "Request a 1Gi disk"
+        },
+        "goal": {
+          "es": "Ver un PVC pasar a Bound y leer el modo RWO.",
+          "en": "See a PVC become Bound and read the RWO mode."
+        },
+        "steps": [
+          {
+            "instruction": {
+              "es": "Confirma el contexto local.",
+              "en": "Confirm the local context."
+            },
+            "command": "kubectl config current-context",
+            "expected": {
+              "es": "kind-practica o minikube.",
+              "en": "kind-practica or minikube."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Crea el namespace, el PVC y un pod que lo monta.",
+              "en": "Create the namespace, the PVC, and a pod that mounts it."
+            },
+            "command": "kubectl delete namespace practica --ignore-not-found --wait=true\ncat << 'EOF' | kubectl apply -f -\napiVersion: v1\nkind: Namespace\nmetadata:\n  name: practica\n---\napiVersion: v1\nkind: PersistentVolumeClaim\nmetadata:\n  name: datos\n  namespace: practica\nspec:\n  accessModes:\n  - ReadWriteOnce\n  resources:\n    requests:\n      storage: 1Gi\n---\napiVersion: v1\nkind: Pod\nmetadata:\n  name: usa-disco\n  namespace: practica\nspec:\n  containers:\n  - name: app\n    image: busybox:1.36\n    command: [\"sleep\", \"3600\"]\n    volumeMounts:\n    - name: datos\n      mountPath: /datos\n  volumes:\n  - name: datos\n    persistentVolumeClaim:\n      claimName: datos\nEOF\n",
+            "expected": {
+              "es": "persistentvolumeclaim/datos created y pod/usa-disco created.",
+              "en": "persistentvolumeclaim/datos created and pod/usa-disco created."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Espera a que el pod esté Ready. Eso ata el disco.",
+              "en": "Wait until the pod is Ready. That binds the disk."
+            },
+            "command": "kubectl wait -n practica --for=condition=Ready pod/usa-disco --timeout=180s",
+            "expected": {
+              "es": "El comando termina sin error.",
+              "en": "The command finishes with no error."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Lee STATUS, ACCESS MODES y STORAGECLASS.",
+              "en": "Read STATUS, ACCESS MODES, and STORAGECLASS."
+            },
+            "command": "kubectl get pvc -n practica",
+            "expected": {
+              "es": "STATUS Bound y ACCESS MODES RWO.",
+              "en": "STATUS Bound and ACCESS MODES RWO."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Borra el namespace y, con él, el PVC de práctica.",
+              "en": "Delete the namespace and, with it, the practice PVC."
+            },
+            "command": "kubectl delete namespace practica --wait=false",
+            "expected": {
+              "es": "namespace \"practica\" deleted.",
+              "en": "namespace \"practica\" deleted."
+            }
+          }
+        ]
+      },
+      "quiz": [
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "En kind el PVC sigue Pending y no hay errores. ¿Qué está esperando?",
+            "en": "On kind the PVC stays Pending and there are no errors. What is it waiting for?"
+          },
+          "options": {
+            "es": [
+              "Un pod que lo monte: la clase es WaitForFirstConsumer",
+              "Un Ingress",
+              "Borrar etcd",
+              "Un Secret en base64"
+            ],
+            "en": [
+              "A pod that mounts it: the class is WaitForFirstConsumer",
+              "An Ingress",
+              "Deleting etcd",
+              "A base64 Secret"
+            ]
+          },
+          "correct": 0,
+          "explanation": {
+            "es": "Sin un pod, el provisioner local-path no elige nodo ni crea el disco.",
+            "en": "Without a pod, the local-path provisioner does not pick a node or create the disk."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "ACCESS MODES dice RWO. ¿Cuántos nodos pueden montar ese disco a la vez?",
+            "en": "ACCESS MODES says RWO. How many nodes can mount that disk at once?"
+          },
+          "options": {
+            "es": [
+              "Todos los del clúster",
+              "Uno",
+              "Solo los del control plane, y todos juntos",
+              "Ninguno"
+            ],
+            "en": [
+              "All of them in the cluster",
+              "One",
+              "Only control plane nodes, and all of them together",
+              "None"
+            ]
+          },
+          "correct": 1,
+          "explanation": {
+            "es": "ReadWriteOnce es un nodo a la vez, no un pod. Dos réplicas en nodos distintos no lo comparten.",
+            "en": "ReadWriteOnce is one node at a time, not one pod. Two replicas on different nodes do not share it."
+          }
+        },
+        {
+          "type": "TRUE_FALSE",
+          "question": {
+            "es": "emptyDir sigue disponible cuando el pod se reprograma en otro nodo.",
+            "en": "emptyDir is still available when the pod is rescheduled onto another node."
+          },
+          "correct": false,
+          "explanation": {
+            "es": "emptyDir muere con el pod. Sirve de caché, no de única copia.",
+            "en": "emptyDir dies with the pod. It is for cache, not for the only copy."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "¿Qué comando muestra si el PVC datos ya tiene disco?",
+            "en": "Which command shows whether PVC datos already has a disk?"
+          },
+          "options": {
+            "es": [
+              "kubectl get pvc -n practica",
+              "kubectl get ingress",
+              "kubectl get configmap",
+              "kubectl cluster-info"
+            ],
+            "en": [
+              "kubectl get pvc -n practica",
+              "kubectl get ingress",
+              "kubectl get configmap",
+              "kubectl cluster-info"
+            ]
+          },
+          "correct": 0,
+          "explanation": {
+            "es": "La columna STATUS dice Bound o Pending.",
+            "en": "The STATUS column says Bound or Pending."
+          }
+        }
+      ],
+      "gaps": {
+        "es": "El PVC es el pedido y el PV es el disco. En kind la clase standard usa WaitForFirstConsumer: el PVC se queda Pending hasta que un pod lo monta, y eso no es un error. Si sigue Pending con un pod ya creado, mira Events: a veces no hay StorageClass. emptyDir no crea un PVC: el dato vive en el nodo y desaparece con el pod. El disco de kind es local: si el nodo muere, el dato se va con él.",
+        "en": "The PVC is the request and the PV is the disk. On kind the standard class uses WaitForFirstConsumer: the PVC stays Pending until a pod mounts it, and that is not an error. If it stays Pending with a pod already created, look at Events: sometimes there is no StorageClass. emptyDir does not create a PVC: the data lives on the node and disappears with the pod. kind's disk is local: if the node dies, the data goes with it."
+      },
+      "fixes": {
+        "concept": {
+          "es": "Un volume emptyDir vive lo que vive el pod. Un PersistentVolumeClaim pide tamaño y modo de acceso. El clúster lo ata a un disco. ReadWriteOnce lo monta un solo nodo a la vez: un Deployment con réplicas en nodos distintos no puede usar ese disco para todas. Las bases suelen ser un StatefulSet o un servicio administrado, no un Deployment con un PVC casual.",
+          "en": "An emptyDir volume lives as long as the pod. A PersistentVolumeClaim asks for size and access mode. The cluster binds it to a disk. ReadWriteOnce is mounted by one node at a time: a Deployment with replicas on different nodes cannot use that disk for all of them. Databases tend to be a StatefulSet or a managed service, not a Deployment with a casual PVC."
+        }
+      }
+    },
+    "scaling-kubectl": {
+      "diagram": {
+        "type": "flowchart",
+        "title": {
+          "es": "La réplica que sobrevive al apply",
+          "en": "The replica count that survives apply"
+        },
+        "nodes": [
+          {
+            "icon": "📄",
+            "label": {
+              "es": "Manifiesto",
+              "en": "Manifest"
+            },
+            "description": {
+              "es": "El archivo dice replicas: 2.",
+              "en": "The file says replicas: 2."
+            }
+          },
+          {
+            "icon": "📈",
+            "label": {
+              "es": "scale",
+              "en": "scale"
+            },
+            "description": {
+              "es": "El clúster pasa a 3 solo en vivo.",
+              "en": "The cluster goes to 3 only live."
+            }
+          },
+          {
+            "icon": "🔁",
+            "label": {
+              "es": "apply",
+              "en": "apply"
+            },
+            "description": {
+              "es": "El archivo gana y vuelve a 2.",
+              "en": "The file wins and it returns to 2."
+            }
+          },
+          {
+            "icon": "📊",
+            "label": {
+              "es": "HPA",
+              "en": "HPA"
+            },
+            "description": {
+              "es": "Sin metrics-server, la CPU sale unknown.",
+              "en": "Without metrics-server, CPU shows unknown."
+            }
+          }
+        ]
+      },
+      "terminal": [
+        {
+          "command": "kubectl get deployment -n practica app",
+          "output": "NAME   READY   UP-TO-DATE   AVAILABLE   AGE\napp    3/3     3            3           2m",
+          "explanation": {
+            "es": "3/3 es listas/deseadas después de scale. Si el archivo sigue en 2, el próximo apply las baja.",
+            "en": "3/3 is ready/desired after scale. If the file is still at 2, the next apply brings them down."
+          }
+        },
+        {
+          "command": "kubectl get hpa -n practica",
+          "output": "NAME   REFERENCE        TARGETS              MINPODS   MAXPODS   REPLICAS   AGE\napp    Deployment/app   cpu: <unknown>/50%   1         3         2          20s",
+          "explanation": {
+            "es": "<unknown> quiere decir que no hay metrics-server. El /50% es el objetivo que pediste, no una medición.",
+            "en": "<unknown> means there is no metrics-server. The /50% is the target you asked for, not a measurement."
+          }
+        }
+      ],
+      "practice": {
+        "title": {
+          "es": "Escala y deja que el archivo gane",
+          "en": "Scale and let the file win"
+        },
+        "goal": {
+          "es": "Subir réplicas con kubectl scale y ver cómo apply las devuelve al manifiesto.",
+          "en": "Raise replicas with kubectl scale and see apply return them to the manifest."
+        },
+        "steps": [
+          {
+            "instruction": {
+              "es": "Confirma el contexto local.",
+              "en": "Confirm the local context."
+            },
+            "command": "kubectl config current-context",
+            "expected": {
+              "es": "kind-practica o minikube.",
+              "en": "kind-practica or minikube."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Borra restos, escribe el manifiesto de 2 réplicas y aplícalo.",
+              "en": "Delete leftovers, write the 2-replica manifest, and apply it."
+            },
+            "command": "kubectl delete namespace practica --ignore-not-found --wait=true\ncat > ~/practica/k8s-scale.yaml << 'EOF'\napiVersion: v1\nkind: Namespace\nmetadata:\n  name: practica\n---\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: app\n  namespace: practica\nspec:\n  replicas: 2\n  selector:\n    matchLabels:\n      app: web\n  template:\n    metadata:\n      labels:\n        app: web\n    spec:\n      containers:\n      - name: app\n        image: nginx:1.27\n        ports:\n        - containerPort: 80\n        resources:\n          requests:\n            cpu: \"50m\"\n            memory: \"64Mi\"\n          limits:\n            memory: \"128Mi\"\nEOF\nkubectl apply -f ~/practica/k8s-scale.yaml && kubectl rollout status deployment/app -n practica --timeout=180s\n",
+            "expected": {
+              "es": "successfully rolled out y el manifiesto dice replicas: 2.",
+              "en": "successfully rolled out and the manifest says replicas: 2."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Sube a 3 solo en el clúster.",
+              "en": "Raise it to 3 only on the cluster."
+            },
+            "command": "kubectl scale deployment/app -n practica --replicas=3 && kubectl get deployment -n practica app",
+            "expected": {
+              "es": "deployment.apps/app scaled y READY llega a 3/3.",
+              "en": "deployment.apps/app scaled and READY reaches 3/3."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Vuelve a aplicar el archivo.",
+              "en": "Apply the file again."
+            },
+            "command": "kubectl apply -f ~/practica/k8s-scale.yaml && kubectl rollout status deployment/app -n practica --timeout=180s && kubectl get deployment -n practica app",
+            "expected": {
+              "es": "READY vuelve a 2/2. El archivo ganó.",
+              "en": "READY returns to 2/2. The file won."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Pide un HPA y lee TARGETS.",
+              "en": "Request an HPA and read TARGETS."
+            },
+            "command": "kubectl autoscale deployment app -n practica --cpu-percent=50 --min=1 --max=3 && kubectl get hpa -n practica",
+            "expected": {
+              "es": "Una fila del HPA app. Sin metrics-server, TARGETS contiene <unknown>.",
+              "en": "An app HPA row. Without metrics-server, TARGETS contains <unknown>."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Borra el namespace de práctica.",
+              "en": "Delete the practice namespace."
+            },
+            "command": "kubectl delete namespace practica --wait=false",
+            "expected": {
+              "es": "namespace \"practica\" deleted.",
+              "en": "namespace \"practica\" deleted."
+            }
+          }
+        ]
+      },
+      "quiz": [
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "Después de scale a 3, apply del archivo con replicas: 2 deja READY en 2/2. ¿Por qué?",
+            "en": "After scaling to 3, applying the file with replicas: 2 leaves READY at 2/2. Why?"
+          },
+          "options": {
+            "es": [
+              "scale escribe el archivo",
+              "apply reconcilia el clúster con el manifiesto",
+              "El HPA borró el Deployment",
+              "etcd ignoró el comando"
+            ],
+            "en": [
+              "scale writes the file",
+              "apply reconciles the cluster with the manifest",
+              "The HPA deleted the Deployment",
+              "etcd ignored the command"
+            ]
+          },
+          "correct": 1,
+          "explanation": {
+            "es": "El número que dura es el del git, no el del scale suelto.",
+            "en": "The number that lasts is the one in git, not the loose scale."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "kubectl get hpa muestra cpu: <unknown>/50%. ¿Qué es <unknown>?",
+            "en": "kubectl get hpa shows cpu: <unknown>/50%. What is <unknown>?"
+          },
+          "options": {
+            "es": [
+              "La CPU está en 50",
+              "No hay métricas: falta metrics-server o el pod no informa CPU",
+              "El Deployment tiene 50 réplicas",
+              "El disco está lleno"
+            ],
+            "en": [
+              "CPU is at 50",
+              "There are no metrics: metrics-server is missing or the pod is not reporting CPU",
+              "The Deployment has 50 replicas",
+              "The disk is full"
+            ]
+          },
+          "correct": 1,
+          "explanation": {
+            "es": "El 50% es el objetivo. <unknown> es que nadie midió.",
+            "en": "The 50% is the target. <unknown> means nobody measured."
+          }
+        },
+        {
+          "type": "TRUE_FALSE",
+          "question": {
+            "es": "resources.limits.memory es solo un comentario. El contenedor puede pasarse sin consecuencia.",
+            "en": "resources.limits.memory is only a comment. The container can go past it with no consequence."
+          },
+          "correct": false,
+          "explanation": {
+            "es": "Si se pasa de la memoria límite, el kubelet mata el contenedor: OOMKilled.",
+            "en": "If it goes past the memory limit, the kubelet kills the container: OOMKilled."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "¿Qué comando sube las réplicas vivas sin editar el archivo?",
+            "en": "Which command raises the live replicas without editing the file?"
+          },
+          "options": {
+            "es": [
+              "kubectl scale deployment/app -n practica --replicas=3",
+              "kubectl get nodes",
+              "kubectl delete namespace practica",
+              "kubectl logs deployment/app"
+            ],
+            "en": [
+              "kubectl scale deployment/app -n practica --replicas=3",
+              "kubectl get nodes",
+              "kubectl delete namespace practica",
+              "kubectl logs deployment/app"
+            ]
+          },
+          "correct": 0,
+          "explanation": {
+            "es": "scale cambia el objeto vivo. El archivo no se entera hasta que lo editas.",
+            "en": "scale changes the live object. The file does not hear about it until you edit it."
+          }
+        }
+      ],
+      "gaps": {
+        "es": "requests es lo que el scheduler reserva. Sin requests, reserva cero y llena el nodo de pods que no caben. limits es el techo: si el contenedor pasa la memoria, el kubelet lo mata y kubectl describe muestra OOMKilled. El HPA necesita metrics-server. En kind no viene instalado, por eso TARGETS dice <unknown>. Si el manifiesto sigue en replicas: 2, el próximo kubectl apply de ese archivo baja el número aunque un scale o un HPA lo haya subido.",
+        "en": "requests is what the scheduler reserves. Without requests, it reserves zero and fills the node with pods that do not fit. limits is the ceiling: if the container goes past the memory, the kubelet kills it and kubectl describe shows OOMKilled. The HPA needs metrics-server. kind does not ship it, which is why TARGETS says <unknown>. If the manifest is still at replicas: 2, the next kubectl apply of that file lowers the number even if a scale or an HPA raised it."
+      }
+    }
+  }
+}

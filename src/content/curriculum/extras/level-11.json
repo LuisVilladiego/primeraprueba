@@ -1,0 +1,1773 @@
+{
+  "level": 11,
+  "lessons": {
+    "cloud-models": {
+      "gaps": {
+        "es": "El modelo dice quién opera qué. En EC2 tú parcheas el sistema. En RDS, AWS parchea el motor y tú sigues dueño del SQL, de los GRANT y de la contraseña.\nAWS opera el hardware y el hipervisor en todos los modelos. IAM, los security groups y los datos son tuyos también en la capa gratuita.\nS3 no es un disco: no hay partición ni mkfs. Hay un bucket y objetos.\nPasar a la nube no apaga la factura ni mueve el parche de tu app a AWS.\nCorreo tipo Gmail es SaaS: no entras al servidor. La cuenta y los datos siguen siendo responsabilidad tuya.",
+        "en": "The model says who operates what. On EC2 you patch the system. On RDS, AWS patches the engine and you still own the SQL, the GRANTs, and the password.\nAWS operates the hardware and the hypervisor in every model. IAM, security groups, and the data are yours on the free tier too.\nS3 is not a disk: there is no partition and no mkfs. There is a bucket and objects.\nMoving to the cloud does not turn off the bill or move your app's patch to AWS.\nGmail-style mail is SaaS: you do not log in to the server. The account and the data are still your responsibility."
+      },
+      "diagram": {
+        "type": "comparison",
+        "title": {
+          "es": "Quién parchea en cada modelo",
+          "en": "Who patches in each model"
+        },
+        "nodes": [
+          {
+            "icon": "🖥️",
+            "label": {
+              "es": "IaaS · EC2",
+              "en": "IaaS · EC2"
+            },
+            "description": {
+              "es": "Tú parcheas el sistema operativo.",
+              "en": "You patch the operating system."
+            }
+          },
+          {
+            "icon": "🗄️",
+            "label": {
+              "es": "PaaS · RDS",
+              "en": "PaaS · RDS"
+            },
+            "description": {
+              "es": "AWS parchea el motor. Tú cuidas el SQL.",
+              "en": "AWS patches the engine. You look after the SQL."
+            }
+          },
+          {
+            "icon": "📬",
+            "label": {
+              "es": "SaaS · correo",
+              "en": "SaaS · mail"
+            },
+            "description": {
+              "es": "El proveedor opera la aplicación entera.",
+              "en": "The provider operates the whole application."
+            }
+          }
+        ]
+      },
+      "terminal": [
+        {
+          "command": "aws sts get-caller-identity --endpoint-url http://localhost:4566",
+          "output": "{\n    \"UserId\": \"usuario-localstack-demo\",\n    \"Account\": \"000000000000\",\n    \"Arn\": \"arn:aws:iam::000000000000:user/demo\"\n}",
+          "explanation": {
+            "es": "Account 000000000000 es LocalStack, el emulador en tu máquina. No es una cuenta de AWS y no genera factura. Esas credenciales de ejemplo no sirven en AWS real. Sin --endpoint-url el mismo comando habla con la nube.",
+            "en": "Account 000000000000 is LocalStack, the emulator on your machine. It is not an AWS account and it does not generate a bill. Those sample credentials do not work on real AWS. Without --endpoint-url the same command talks to the cloud."
+          }
+        },
+        {
+          "command": "aws s3 ls --endpoint-url http://localhost:4566",
+          "output": "2026-12-16 18:05:01 practica-bucket",
+          "explanation": {
+            "es": "La salida es una lista de buckets, no de discos. No hay partición que montar. Si el comando dice Unable to locate credentials, no abras una cuenta para seguir: el JSON de la práctica alcanza.",
+            "en": "The output is a list of buckets, not disks. There is no partition to mount. If the command says Unable to locate credentials, do not open an account to continue: the practice JSON is enough."
+          }
+        }
+      ],
+      "practice": {
+        "title": {
+          "es": "Clasifica tres servicios",
+          "en": "Classify three services"
+        },
+        "goal": {
+          "es": "Anotar, en un JSON local, quién parchea EC2, RDS y un correo. No crees nada en una cuenta de AWS.",
+          "en": "Note, in a local JSON file, who patches EC2, RDS, and a mail service. Do not create anything in an AWS account."
+        },
+        "steps": [
+          {
+            "instruction": {
+              "es": "Escribe la tabla en ~/practica.",
+              "en": "Write the table in ~/practica."
+            },
+            "command": "mkdir -p ~/practica/aws-modelos\ncat > ~/practica/aws-modelos/servicios.json << 'EOF'\n[\n  {\"nombre\": \"EC2\", \"modelo\": \"IaaS\", \"parchea\": \"tu\"},\n  {\"nombre\": \"RDS\", \"modelo\": \"PaaS\", \"parchea\": \"AWS el motor\"},\n  {\"nombre\": \"correo\", \"modelo\": \"SaaS\", \"parchea\": \"el proveedor\"}\n]\nEOF",
+            "expected": {
+              "es": "El archivo queda en ~/practica/aws-modelos/servicios.json.",
+              "en": "The file is at ~/practica/aws-modelos/servicios.json."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Imprime modelo y quién parchea.",
+              "en": "Print the model and who patches."
+            },
+            "command": "python3 -c 'import json,pathlib; rows=json.loads(pathlib.Path.home().joinpath(\"practica/aws-modelos/servicios.json\").read_text());\n[print(r[\"nombre\"], r[\"modelo\"], r[\"parchea\"]) for r in rows]'",
+            "expected": {
+              "es": "Tres líneas: EC2 IaaS tu, RDS PaaS AWS el motor, correo SaaS el proveedor.",
+              "en": "Three lines: EC2 IaaS tu, RDS PaaS AWS el motor, correo SaaS el proveedor."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Confirma que no hay una orden de crear instancias.",
+              "en": "Confirm there is no command that creates instances."
+            },
+            "command": "grep -E 'run-instances|create-db' ~/practica/aws-modelos/servicios.json || echo 'sin alta'",
+            "expected": {
+              "es": "La línea sin alta. Este ejercicio no abre recursos.",
+              "en": "The line sin alta. This exercise does not open resources."
+            }
+          }
+        ]
+      },
+      "quiz": [
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "¿Quién parchea el motor de RDS?",
+            "en": "Who patches the RDS engine?"
+          },
+          "options": {
+            "es": [
+              "Tú, con apt dentro de la instancia",
+              "Nadie: el motor no se parchea",
+              "AWS",
+              "El security group"
+            ],
+            "en": [
+              "You, with apt inside the instance",
+              "Nobody: the engine is not patched",
+              "AWS",
+              "The security group"
+            ]
+          },
+          "correct": 2,
+          "explanation": {
+            "es": "RDS es el modelo administrado. Tú sigues dueño del esquema, de los GRANT y de la contraseña.",
+            "en": "RDS is the managed model. You still own the schema, the GRANTs, and the password."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "Un buzón tipo Gmail encaja en…",
+            "en": "A Gmail-style inbox fits in…"
+          },
+          "options": {
+            "es": [
+              "SaaS",
+              "IaaS",
+              "PaaS",
+              "Una VPC"
+            ],
+            "en": [
+              "SaaS",
+              "IaaS",
+              "PaaS",
+              "A VPC"
+            ]
+          },
+          "correct": 0,
+          "explanation": {
+            "es": "Usas la aplicación. No parcheas el servidor que la corre.",
+            "en": "You use the application. You do not patch the server that runs it."
+          }
+        },
+        {
+          "type": "TRUE_FALSE",
+          "question": {
+            "es": "Pasar la app a EC2 hace que AWS parchee tu código.",
+            "en": "Moving the app to EC2 makes AWS patch your code."
+          },
+          "correct": false,
+          "explanation": {
+            "es": "En EC2 el parche del sistema y el de la app siguen siendo tuyos. AWS opera el hipervisor.",
+            "en": "On EC2 the system patch and the app patch are still yours. AWS operates the hypervisor."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "sts get-caller-identity contra LocalStack muestra Account 000000000000. ¿Qué es esa cuenta?",
+            "en": "sts get-caller-identity against LocalStack shows Account 000000000000. What is that account?"
+          },
+          "options": {
+            "es": [
+              "Una cuenta de AWS que ya está facturando",
+              "El emulador local, sin factura",
+              "El ZoneId de us-east-1a",
+              "Un bucket público"
+            ],
+            "en": [
+              "An AWS account that is already billing",
+              "The local emulator, with no bill",
+              "The ZoneId of us-east-1a",
+              "A public bucket"
+            ]
+          },
+          "correct": 1,
+          "explanation": {
+            "es": "000000000000 es LocalStack. Sin --endpoint-url el mismo comando habla con AWS de verdad.",
+            "en": "000000000000 is LocalStack. Without --endpoint-url the same command talks to real AWS."
+          }
+        }
+      ]
+    },
+    "regions": {
+      "gaps": {
+        "es": "La letra de la zona no es global. us-east-1a en tu cuenta puede ser otro edificio que us-east-1a en la cuenta de un compañero.\nPara comparar entre cuentas se usa el ZoneId, por ejemplo use1-az2. La letra sola no alcanza.\nUn recurso creado en eu-west-1 no aparece si la CLI o la consola están en us-east-1. Mira la región antes de crearlo otra vez.\nCopiar datos entre regiones se cobra como transferencia. Dos zonas de la misma región no son ese cargo.\ndescribe-availability-zones y describe-regions son lecturas. No lanzan instancias. LocalStack puede dejar el ZoneId vacío: el JSON de la práctica trae el ejemplo.",
+        "en": "The zone letter is not global. us-east-1a in your account can be a different building from us-east-1a in a teammate's account.\nTo compare across accounts you use the ZoneId, for example use1-az2. The letter alone is not enough.\nA resource created in eu-west-1 does not show up if the CLI or the console is in us-east-1. Check the region before you create it again.\nCopying data between regions is billed as transfer. Two zones in the same region are not that charge.\ndescribe-availability-zones and describe-regions are reads. They do not launch instances. LocalStack may leave ZoneId empty: the practice JSON has the example."
+      },
+      "diagram": {
+        "type": "flowchart",
+        "title": {
+          "es": "De la región a la zona",
+          "en": "From the region to the zone"
+        },
+        "nodes": [
+          {
+            "icon": "🌍",
+            "label": {
+              "es": "Región",
+              "en": "Region"
+            },
+            "description": {
+              "es": "us-east-1 agrupa varias zonas.",
+              "en": "us-east-1 groups several zones."
+            }
+          },
+          {
+            "icon": "🏢",
+            "label": {
+              "es": "Zona",
+              "en": "Zone"
+            },
+            "description": {
+              "es": "us-east-1a falla aparte de us-east-1b.",
+              "en": "us-east-1a fails apart from us-east-1b."
+            }
+          },
+          {
+            "icon": "🪪",
+            "label": {
+              "es": "ZoneId",
+              "en": "ZoneId"
+            },
+            "description": {
+              "es": "use1-az2 es el id comparable entre cuentas.",
+              "en": "use1-az2 is the id you can compare across accounts."
+            }
+          },
+          {
+            "icon": "💸",
+            "label": {
+              "es": "Otra región",
+              "en": "Another region"
+            },
+            "description": {
+              "es": "Sacar datos de la región se cobra aparte.",
+              "en": "Taking data out of the region is billed separately."
+            }
+          }
+        ]
+      },
+      "terminal": [
+        {
+          "command": "aws --endpoint-url http://localhost:4566 ec2 describe-availability-zones --region us-east-1 --query 'AvailabilityZones[].ZoneName' --output text",
+          "output": "us-east-1a\tus-east-1b\tus-east-1c\tus-east-1d\tus-east-1e\tus-east-1f",
+          "explanation": {
+            "es": "Cada nombre es una zona dentro de us-east-1. El comando solo lista. Contra AWS real, quita --endpoint-url. Si no hay credenciales, no crees una cuenta para esta lección.",
+            "en": "Each name is a zone inside us-east-1. The command only lists. Against real AWS, drop --endpoint-url. If you have no credentials, do not create an account for this lesson."
+          }
+        },
+        {
+          "command": "aws ec2 describe-availability-zones --region us-east-1 --query 'AvailabilityZones[].[ZoneName,ZoneId]' --output text",
+          "output": "us-east-1a\tuse1-az2\nus-east-1b\tuse1-az4",
+          "explanation": {
+            "es": "La letra y el ZoneId van en columnas distintas. use1-az2 es el id estable. En otra cuenta, us-east-1a puede mostrar otro ZoneId. Es una lectura: no crea recursos.",
+            "en": "The letter and the ZoneId are different columns. use1-az2 is the stable id. In another account, us-east-1a can show a different ZoneId. It is a read: it creates no resources."
+          }
+        }
+      ],
+      "practice": {
+        "title": {
+          "es": "Compara la letra con el ZoneId",
+          "en": "Compare the letter with the ZoneId"
+        },
+        "goal": {
+          "es": "Ver que us-east-1a no es el mismo ZoneId en dos cuentas de ejemplo. Sin crear recursos.",
+          "en": "See that us-east-1a is not the same ZoneId in two sample accounts. Without creating resources."
+        },
+        "steps": [
+          {
+            "instruction": {
+              "es": "Guarda el mapa de dos cuentas.",
+              "en": "Save the map of two accounts."
+            },
+            "command": "mkdir -p ~/practica/aws-regiones\ncat > ~/practica/aws-regiones/zonas.json << 'EOF'\n{\n  \"cuentaA\": {\"us-east-1a\": \"use1-az2\", \"us-east-1b\": \"use1-az4\"},\n  \"cuentaB\": {\"us-east-1a\": \"use1-az6\", \"us-east-1b\": \"use1-az1\"}\n}\nEOF",
+            "expected": {
+              "es": "El archivo queda en ~/practica/aws-regiones/zonas.json.",
+              "en": "The file is at ~/practica/aws-regiones/zonas.json."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Compara el ZoneId de la letra 1a.",
+              "en": "Compare the ZoneId of the letter 1a."
+            },
+            "command": "python3 -c 'import json,pathlib; z=json.loads(pathlib.Path.home().joinpath(\"practica/aws-regiones/zonas.json\").read_text()); a=z[\"cuentaA\"][\"us-east-1a\"]; b=z[\"cuentaB\"][\"us-east-1a\"]; print(a); print(b); print(\"igual\" if a==b else \"distinto\")'",
+            "expected": {
+              "es": "Tres líneas: use1-az2, use1-az6 y distinto.",
+              "en": "Three lines: use1-az2, use1-az6, and distinto."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Lista las zonas de la cuenta A.",
+              "en": "List account A's zones."
+            },
+            "command": "python3 -c 'import json,pathlib; z=json.loads(pathlib.Path.home().joinpath(\"practica/aws-regiones/zonas.json\").read_text()); print(\" \".join(z[\"cuentaA\"]))'",
+            "expected": {
+              "es": "us-east-1a us-east-1b. Son la misma región y fallan por separado.",
+              "en": "us-east-1a us-east-1b. They are the same region and they fail separately."
+            }
+          }
+        ]
+      },
+      "quiz": [
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "us-east-1a y us-east-1b en la misma cuenta…",
+            "en": "us-east-1a and us-east-1b in the same account…"
+          },
+          "options": {
+            "es": [
+              "Fallan por separado",
+              "Son el mismo centro de datos",
+              "Viven en regiones distintas",
+              "Comparten la factura de transferencia entre regiones"
+            ],
+            "en": [
+              "Fail separately",
+              "Are the same data center",
+              "Live in different regions",
+              "Share the cross-region transfer bill"
+            ]
+          },
+          "correct": 0,
+          "explanation": {
+            "es": "La zona es el aislamiento dentro de la región. La transferencia entre regiones es otro cargo.",
+            "en": "The zone is the isolation inside the region. Cross-region transfer is a different charge."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "¿Qué comando lista las zonas de us-east-1 sin crear recursos?",
+            "en": "Which command lists the zones of us-east-1 without creating resources?"
+          },
+          "options": {
+            "es": [
+              "aws ec2 run-instances",
+              "aws ec2 describe-availability-zones --region us-east-1",
+              "aws s3 mb s3://zona",
+              "aws iam create-user"
+            ],
+            "en": [
+              "aws ec2 run-instances",
+              "aws ec2 describe-availability-zones --region us-east-1",
+              "aws s3 mb s3://zona",
+              "aws iam create-user"
+            ]
+          },
+          "correct": 1,
+          "explanation": {
+            "es": "describe-availability-zones es una lectura. run-instances lanzaría una máquina y eso sí puede cobrarse.",
+            "en": "describe-availability-zones is a read. run-instances would launch a machine, and that can be billed."
+          }
+        },
+        {
+          "type": "TRUE_FALSE",
+          "question": {
+            "es": "us-east-1a es el mismo edificio en todas las cuentas de AWS.",
+            "en": "us-east-1a is the same building in every AWS account."
+          },
+          "correct": false,
+          "explanation": {
+            "es": "La letra se asigna por cuenta. El ZoneId, como use1-az2, es el que se compara entre cuentas.",
+            "en": "The letter is assigned per account. The ZoneId, such as use1-az2, is what you compare across accounts."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "La salida trae us-east-1a y use1-az2 en la misma fila. ¿Qué es use1-az2?",
+            "en": "The output has us-east-1a and use1-az2 on the same row. What is use1-az2?"
+          },
+          "options": {
+            "es": [
+              "El nombre del bucket",
+              "La política IAM",
+              "El ZoneId, comparable entre cuentas",
+              "El precio por hora"
+            ],
+            "en": [
+              "The bucket name",
+              "The IAM policy",
+              "The ZoneId, comparable across accounts",
+              "The hourly price"
+            ]
+          },
+          "correct": 2,
+          "explanation": {
+            "es": "ZoneName es la letra. ZoneId es el identificador físico que no depende de tu cuenta.",
+            "en": "ZoneName is the letter. ZoneId is the physical identifier that does not depend on your account."
+          }
+        }
+      ]
+    },
+    "iam": {
+      "gaps": {
+        "es": "Si una acción no tiene Allow, el resultado es un deny implícito. Si además hay un Deny explícito, ese gana aunque exista un Allow.\nLa raíz no es un usuario IAM. No le crees access keys. El día a día va con un usuario o, mejor, con un rol.\nUn rol en EC2 se cuelga con un instance profile. La instancia pide credenciales temporales al servicio de metadatos. Caducan. Una access key en un archivo no caduca sola.\nEsas credenciales no van en el repositorio ni en la AMI ni en user data.\nMFA va en la raíz y en las personas. No reemplaza a la política: se suma.",
+        "en": "If an action has no Allow, the result is an implicit deny. If there is also an explicit Deny, that wins even when an Allow exists.\nRoot is not an IAM user. Do not create access keys for it. Daily work uses a user or, better, a role.\nA role on EC2 is attached with an instance profile. The instance asks the metadata service for temporary credentials. They expire. An access key in a file does not expire on its own.\nThose credentials do not go in the repository, the AMI, or user data.\nMFA goes on root and on people. It does not replace the policy: it is added."
+      },
+      "diagram": {
+        "type": "flowchart",
+        "title": {
+          "es": "Cómo se decide un permiso",
+          "en": "How a permission is decided"
+        },
+        "nodes": [
+          {
+            "icon": "🪪",
+            "label": {
+              "es": "Identidad",
+              "en": "Identity"
+            },
+            "description": {
+              "es": "Usuario, grupo o rol. La raíz no es el día a día.",
+              "en": "User, group, or role. Root is not for daily work."
+            }
+          },
+          {
+            "icon": "📜",
+            "label": {
+              "es": "Statement",
+              "en": "Statement"
+            },
+            "description": {
+              "es": "Effect, Action y Resource van juntos.",
+              "en": "Effect, Action, and Resource go together."
+            }
+          },
+          {
+            "icon": "✅",
+            "label": {
+              "es": "Allow",
+              "en": "Allow"
+            },
+            "description": {
+              "es": "Sin un Allow, la acción queda denegada.",
+              "en": "Without an Allow, the action stays denied."
+            }
+          },
+          {
+            "icon": "🚫",
+            "label": {
+              "es": "Deny",
+              "en": "Deny"
+            },
+            "description": {
+              "es": "Un Deny explícito le gana al Allow.",
+              "en": "An explicit Deny beats an Allow."
+            }
+          }
+        ]
+      },
+      "terminal": [
+        {
+          "command": "python3 -m json.tool ~/practica/aws-iam/politica.json",
+          "output": "{\n    \"Version\": \"2012-10-17\",\n    \"Statement\": [\n        {\n            \"Effect\": \"Allow\",\n            \"Action\": \"s3:GetObject\",\n            \"Resource\": \"arn:aws:s3:::practica-bucket/*\"\n        }\n    ]\n}",
+          "explanation": {
+            "es": "Version tiene que ser 2012-10-17. Effect, Action y Resource son los tres campos que separas. El ARN termina en /* : son los objetos, no el bucket a secas.",
+            "en": "Version has to be 2012-10-17. Effect, Action, and Resource are the three fields you separate. The ARN ends in /* : that is the objects, not the bucket alone."
+          }
+        },
+        {
+          "command": "aws iam list-users --endpoint-url http://localhost:4566",
+          "output": "{\n    \"Users\": []\n}",
+          "explanation": {
+            "es": "Lista identidades de LocalStack. Users vacío significa que no hay usuarios IAM en el emulador, no que la raíz sea la herramienta de trabajo. No crees un usuario en una cuenta real para completar la lección.",
+            "en": "Lists LocalStack identities. An empty Users list means there are no IAM users in the emulator, not that root is the working tool. Do not create a user in a real account to finish the lesson."
+          }
+        }
+      ],
+      "practice": {
+        "title": {
+          "es": "Lee Allow y Deny en un JSON",
+          "en": "Read Allow and Deny in a JSON file"
+        },
+        "goal": {
+          "es": "Decidir si dos claves de objeto quedarían permitidas. El archivo es local. No llama a AWS.",
+          "en": "Decide whether two object keys would be allowed. The file is local. It does not call AWS."
+        },
+        "steps": [
+          {
+            "instruction": {
+              "es": "Escribe una política con Allow y Deny.",
+              "en": "Write a policy with Allow and Deny."
+            },
+            "command": "mkdir -p ~/practica/aws-iam\ncat > ~/practica/aws-iam/politica.json << 'EOF'\n{\n  \"Version\": \"2012-10-17\",\n  \"Statement\": [\n    {\"Effect\": \"Allow\", \"Action\": \"s3:GetObject\", \"Resource\": \"arn:aws:s3:::practica-bucket/*\"},\n    {\"Effect\": \"Deny\", \"Action\": \"s3:GetObject\", \"Resource\": \"arn:aws:s3:::practica-bucket/secretos/*\"}\n  ]\n}\nEOF",
+            "expected": {
+              "es": "El JSON queda en ~/practica/aws-iam/politica.json.",
+              "en": "The JSON is at ~/practica/aws-iam/politica.json."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Separa Effect, Action y Resource del primer statement.",
+              "en": "Separate Effect, Action, and Resource of the first statement."
+            },
+            "command": "python3 -c 'import json,pathlib; s=json.loads(pathlib.Path.home().joinpath(\"practica/aws-iam/politica.json\").read_text())[\"Statement\"][0]; print(s[\"Effect\"]); print(s[\"Action\"]); print(s[\"Resource\"])'",
+            "expected": {
+              "es": "Tres líneas: Allow, s3:GetObject y arn:aws:s3:::practica-bucket/*.",
+              "en": "Three lines: Allow, s3:GetObject, and arn:aws:s3:::practica-bucket/*."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Aplica Deny gana sobre Allow.",
+              "en": "Apply Deny beats Allow."
+            },
+            "command": "python3 -c 'import json,pathlib; p=json.loads(pathlib.Path.home().joinpath(\"practica/aws-iam/politica.json\").read_text())\ndef efecto(key):\n  allow=False\n  for s in p[\"Statement\"]:\n    base=s[\"Resource\"].split(\":::\")[-1]\n    base=base[:-2] if base.endswith(\"/*\") else base\n    if (\"practica-bucket/\"+key).startswith(base):\n      if s[\"Effect\"]==\"Deny\":\n        return \"Deny\"\n      if s[\"Effect\"]==\"Allow\":\n        allow=True\n  return \"Allow\" if allow else \"implicitDeny\"\nprint(efecto(\"backups/2026.dump\")); print(efecto(\"secretos/clave.txt\"))'",
+            "expected": {
+              "es": "Dos líneas: Allow y luego Deny.",
+              "en": "Two lines: Allow and then Deny."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Confirma que la raíz no aparece como herramienta de trabajo.",
+              "en": "Confirm root does not appear as the working tool."
+            },
+            "command": "grep -c 'root' ~/practica/aws-iam/politica.json || echo 'sin root'",
+            "expected": {
+              "es": "0 o la línea sin root. La política no otorga poder de raíz.",
+              "en": "0 or the line sin root. The policy does not grant root power."
+            }
+          }
+        ]
+      },
+      "quiz": [
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "Esta salida de una política: Effect Allow, Action s3:GetObject, Resource arn:aws:s3:::practica-bucket/*. ¿Qué deja hacer?",
+            "en": "This policy output: Effect Allow, Action s3:GetObject, Resource arn:aws:s3:::practica-bucket/*. What does it allow?"
+          },
+          "options": {
+            "es": [
+              "Leer objetos de ese bucket",
+              "Borrar el bucket",
+              "Crear usuarios IAM",
+              "Abrir el puerto 22"
+            ],
+            "en": [
+              "Read objects in that bucket",
+              "Delete the bucket",
+              "Create IAM users",
+              "Open port 22"
+            ]
+          },
+          "correct": 0,
+          "explanation": {
+            "es": "GetObject es lectura del objeto. /* son las claves dentro del bucket, no la cuenta entera.",
+            "en": "GetObject is an object read. /* is the keys inside the bucket, not the whole account."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "Hay un Allow y un Deny para la misma acción y el mismo objeto. ¿Qué gana?",
+            "en": "There is an Allow and a Deny for the same action and the same object. What wins?"
+          },
+          "options": {
+            "es": [
+              "El Allow",
+              "El que está más arriba",
+              "El Deny explícito",
+              "La región"
+            ],
+            "en": [
+              "The Allow",
+              "Whichever is higher up",
+              "The explicit Deny",
+              "The region"
+            ]
+          },
+          "correct": 2,
+          "explanation": {
+            "es": "Deny explícito gana siempre. Sin ningún Allow, el resultado también es denegar, de forma implícita.",
+            "en": "An explicit Deny always wins. With no Allow at all, the result is also deny, implicitly."
+          }
+        },
+        {
+          "type": "TRUE_FALSE",
+          "question": {
+            "es": "Las access keys de la cuenta raíz son la credencial recomendada para el día a día.",
+            "en": "Root account access keys are the recommended credential for daily work."
+          },
+          "correct": false,
+          "explanation": {
+            "es": "La raíz se reserva y lleva MFA. El trabajo usa un rol o un usuario con una política corta.",
+            "en": "Root is reserved and has MFA. Work uses a role or a user with a short policy."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "¿Qué es arn:aws:s3:::practica-bucket/* ?",
+            "en": "What is arn:aws:s3:::practica-bucket/* ?"
+          },
+          "options": {
+            "es": [
+              "El nombre de la región",
+              "Un usuario IAM",
+              "La zona de disponibilidad",
+              "Los objetos de ese bucket"
+            ],
+            "en": [
+              "The region name",
+              "An IAM user",
+              "The availability zone",
+              "The objects in that bucket"
+            ]
+          },
+          "correct": 3,
+          "explanation": {
+            "es": "El ARN sin /* sería el bucket. Con /* son las claves de objeto.",
+            "en": "The ARN without /* would be the bucket. With /* it is the object keys."
+          }
+        }
+      ]
+    },
+    "vpc": {
+      "gaps": {
+        "es": "Una subred es pública cuando su tabla manda 0.0.0.0/0 a un Internet Gateway. El nombre de la subred no decide nada.\nLa instancia además necesita una IP pública para que la alcancen desde fuera. La ruta sola no la publica.\nLa subred privada no tiene esa ruta. Si sale a Internet, lo hace por un NAT Gateway, y eso se cobra por hora y por GB. No está en la capa gratuita.\nEl security group es el filtro de la interfaz y es con estado: la respuesta de una conexión que la instancia abrió vuelve sola.\nNo abras 0.0.0.0/0 hacia la base por haber puesto la subred como pública.",
+        "en": "A subnet is public when its table sends 0.0.0.0/0 to an Internet Gateway. The subnet's name decides nothing.\nThe instance also needs a public IP for outsiders to reach it. The route alone does not publish it.\nThe private subnet does not have that route. If it leaves to the Internet, it does so through a NAT Gateway, and that is billed per hour and per GB. It is not in the free tier.\nThe security group is the interface filter and it is stateful: the reply to a connection the instance opened comes back on its own.\nDo not open 0.0.0.0/0 to the database just because you marked the subnet public."
+      },
+      "diagram": {
+        "type": "flowchart",
+        "title": {
+          "es": "De la VPC a la ruta",
+          "en": "From the VPC to the route"
+        },
+        "nodes": [
+          {
+            "icon": "🌐",
+            "label": {
+              "es": "VPC 10.0.0.0/16",
+              "en": "VPC 10.0.0.0/16"
+            },
+            "description": {
+              "es": "El rango privado de esta red.",
+              "en": "The private range of this network."
+            }
+          },
+          {
+            "icon": "🛣️",
+            "label": {
+              "es": "Subredes",
+              "en": "Subnets"
+            },
+            "description": {
+              "es": "10.0.1.0/24 y 10.0.2.0/24 parten el rango.",
+              "en": "10.0.1.0/24 and 10.0.2.0/24 split the range."
+            }
+          },
+          {
+            "icon": "🚪",
+            "label": {
+              "es": "Ruta por defecto",
+              "en": "Default route"
+            },
+            "description": {
+              "es": "igw- la hace pública. nat- la deja privada con salida.",
+              "en": "igw- makes it public. nat- keeps it private with a way out."
+            }
+          },
+          {
+            "icon": "🛡️",
+            "label": {
+              "es": "Security group",
+              "en": "Security group"
+            },
+            "description": {
+              "es": "Filtra la instancia y recuerda lo que ella abrió.",
+              "en": "Filters the instance and remembers what it opened."
+            }
+          }
+        ]
+      },
+      "terminal": [
+        {
+          "command": "aws ec2 describe-route-tables --region us-east-1 --query 'RouteTables[].Routes[].{dest:DestinationCidrBlock,gw:GatewayId,nat:NatGatewayId}' --output text",
+          "output": "10.0.0.0/16\tlocal\tNone\n0.0.0.0/0\tigw-0abc\tNone\n0.0.0.0/0\tNone\tnat-0def",
+          "explanation": {
+            "es": "local es el tráfico dentro de la VPC. igw- en 0.0.0.0/0 marca la subred pública. nat- marca salida de una subred privada. El comando solo lee. NAT Gateway se cobra: no lo crees para probar.",
+            "en": "local is traffic inside the VPC. igw- on 0.0.0.0/0 marks the public subnet. nat- marks outbound from a private subnet. The command only reads. A NAT Gateway is billed: do not create one to try this."
+          }
+        },
+        {
+          "command": "aws ec2 describe-security-groups --region us-east-1 --group-ids sg-0123 --query 'SecurityGroups[].IpPermissions[].{port:FromPort,cidr:IpRanges[].CidrIp}' --output text",
+          "output": "22\t203.0.113.10/32",
+          "explanation": {
+            "es": "El 22 permitido solo desde 203.0.113.10/32 es un origen concreto. 0.0.0.0/0 en esa columna sería SSH abierto a Internet. Es una lectura.",
+            "en": "Port 22 allowed only from 203.0.113.10/32 is one source. 0.0.0.0/0 in that column would be SSH open to the Internet. It is a read."
+          }
+        }
+      ],
+      "practice": {
+        "title": {
+          "es": "Marca la subred pública",
+          "en": "Mark the public subnet"
+        },
+        "goal": {
+          "es": "Decidir cuál subred apunta al Internet Gateway y recordar que el NAT se cobra. No crees una VPC en AWS.",
+          "en": "Decide which subnet points at the Internet Gateway and remember that NAT is billed. Do not create a VPC in AWS."
+        },
+        "steps": [
+          {
+            "instruction": {
+              "es": "Guarda dos rutas de ejemplo.",
+              "en": "Save two sample routes."
+            },
+            "command": "mkdir -p ~/practica/aws-vpc\ncat > ~/practica/aws-vpc/rutas.json << 'EOF'\n{\n  \"publica\": {\"cidr\": \"10.0.1.0/24\", \"destino\": \"igw-0abc\"},\n  \"privada\": {\"cidr\": \"10.0.2.0/24\", \"destino\": \"nat-0def\"}\n}\nEOF",
+            "expected": {
+              "es": "El archivo queda en ~/practica/aws-vpc/rutas.json.",
+              "en": "The file is at ~/practica/aws-vpc/rutas.json."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Di cuál es pública y cuál sale por NAT.",
+              "en": "Say which one is public and which one leaves through NAT."
+            },
+            "command": "python3 -c 'import json,pathlib; r=json.loads(pathlib.Path.home().joinpath(\"practica/aws-vpc/rutas.json\").read_text())\nfor nombre, dato in r.items():\n  clase=\"publica\" if dato[\"destino\"].startswith(\"igw-\") else \"privada-con-nat\"\n  print(nombre, dato[\"cidr\"], clase)'",
+            "expected": {
+              "es": "publica 10.0.1.0/24 publica, y privada 10.0.2.0/24 privada-con-nat.",
+              "en": "publica 10.0.1.0/24 publica, and privada 10.0.2.0/24 privada-con-nat."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Deja la advertencia de costo del NAT.",
+              "en": "Leave the NAT cost warning."
+            },
+            "command": "printf '%s\\n' 'NAT Gateway se cobra por hora y no está en la capa gratuita'",
+            "expected": {
+              "es": "Esa frase. No lances un NAT en una cuenta real para esta lección.",
+              "en": "That sentence. Do not launch a NAT in a real account for this lesson."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Pon la base en la subred privada, en el papel.",
+              "en": "Put the database in the private subnet, on paper."
+            },
+            "command": "python3 -c 'print(\"app\", \"10.0.1.0/24\"); print(\"base\", \"10.0.2.0/24\")'",
+            "expected": {
+              "es": "app en 10.0.1.0/24 y base en 10.0.2.0/24.",
+              "en": "app on 10.0.1.0/24 and base on 10.0.2.0/24."
+            }
+          }
+        ]
+      },
+      "quiz": [
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "La ruta 0.0.0.0/0 apunta a igw-0abc. Esa subred es…",
+            "en": "The route 0.0.0.0/0 points at igw-0abc. That subnet is…"
+          },
+          "options": {
+            "es": [
+              "Privada",
+              "Pública",
+              "Una zona de otra región",
+              "Un bucket"
+            ],
+            "en": [
+              "Private",
+              "Public",
+              "A zone in another region",
+              "A bucket"
+            ]
+          },
+          "correct": 1,
+          "explanation": {
+            "es": "El Internet Gateway en la ruta por defecto es lo que la hace pública. El nombre de la subred no.",
+            "en": "The Internet Gateway on the default route is what makes it public. The subnet name does not."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "¿Qué destino indica salida de una subred privada, con costo por hora?",
+            "en": "Which target means outbound from a private subnet, with an hourly charge?"
+          },
+          "options": {
+            "es": [
+              "igw-",
+              "local",
+              "nat-",
+              "un security group"
+            ],
+            "en": [
+              "igw-",
+              "local",
+              "nat-",
+              "a security group"
+            ]
+          },
+          "correct": 2,
+          "explanation": {
+            "es": "nat- es el NAT Gateway. No está en la capa gratuita. igw- es la subred pública.",
+            "en": "nat- is the NAT Gateway. It is not in the free tier. igw- is the public subnet."
+          }
+        },
+        {
+          "type": "TRUE_FALSE",
+          "question": {
+            "es": "La subred es pública porque su nombre contiene public.",
+            "en": "The subnet is public because its name contains public."
+          },
+          "correct": false,
+          "explanation": {
+            "es": "La tabla de rutas decide. Sin ruta a un Internet Gateway, el nombre no la publica.",
+            "en": "The route table decides. Without a route to an Internet Gateway, the name does not publish it."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "El security group de la instancia permitió una salida. La respuesta de ese destino…",
+            "en": "The instance security group allowed an outbound connection. The reply from that destination…"
+          },
+          "options": {
+            "es": [
+              "Vuelve sola: el grupo es con estado",
+              "Hay que abrirla en otra regla de entrada",
+              "La bloquea siempre",
+              "Pasa por el NAT aunque la subred sea pública"
+            ],
+            "en": [
+              "Comes back on its own: the group is stateful",
+              "Must be opened in another inbound rule",
+              "Is always blocked",
+              "Goes through NAT even when the subnet is public"
+            ]
+          },
+          "correct": 0,
+          "explanation": {
+            "es": "El security group recuerda la conexión que la instancia inició. No hace falta una regla de entrada para esa respuesta.",
+            "en": "The security group remembers the connection the instance started. No inbound rule is needed for that reply."
+          }
+        }
+      ]
+    },
+    "ec2": {
+      "gaps": {
+        "es": "Stop apaga el cómputo y suelta la IP pública normal. El disco EBS se sigue cobrando. Terminate borra la instancia.\nEn el volumen raíz, DeleteOnTermination viene en true: al terminar, ese disco se va. Hay que pedirle que se quede si lo quieres conservar.\nUser data se lee en la consola y en el metadato de la instancia. No es un lugar para una contraseña.\nLa capa gratuita de cuentas nuevas, 12 meses, cubre un tipo chico tipo t2.micro o t3.micro unas 750 horas al mes. Un tipo más grande se cobra desde la primera hora.\nSi alguna vez prendes una instancia de práctica, apágala el mismo día. Esta lección no te pide lanzarla.",
+        "en": "Stop turns off compute and releases the normal public IP. The EBS disk keeps being billed. Terminate deletes the instance.\nOn the root volume, DeleteOnTermination comes as true: when you terminate, that disk goes away. You have to ask for it to stay if you want to keep it.\nUser data is readable in the console and in the instance metadata. It is not a place for a password.\nThe free tier of new accounts, for 12 months, covers a small type such as t2.micro or t3.micro for about 750 hours a month. A bigger type is billed from the first hour.\nIf you ever start a practice instance, stop it the same day. This lesson does not ask you to launch one."
+      },
+      "diagram": {
+        "type": "flowchart",
+        "title": {
+          "es": "Piezas de una instancia",
+          "en": "Pieces of an instance"
+        },
+        "nodes": [
+          {
+            "icon": "💿",
+            "label": {
+              "es": "AMI",
+              "en": "AMI"
+            },
+            "description": {
+              "es": "La imagen de disco con la que arranca.",
+              "en": "The disk image it boots from."
+            }
+          },
+          {
+            "icon": "📏",
+            "label": {
+              "es": "Tipo",
+              "en": "Type"
+            },
+            "description": {
+              "es": "Fija CPU y memoria. El tamaño cambia el precio.",
+              "en": "Sets CPU and memory. The size changes the price."
+            }
+          },
+          {
+            "icon": "🛡️",
+            "label": {
+              "es": "Security group",
+              "en": "Security group"
+            },
+            "description": {
+              "es": "El 22 solo desde tu IP, no desde 0.0.0.0/0.",
+              "en": "Port 22 only from your IP, not from 0.0.0.0/0."
+            }
+          },
+          {
+            "icon": "⏸️",
+            "label": {
+              "es": "Stop",
+              "en": "Stop"
+            },
+            "description": {
+              "es": "Corta el cómputo. El disco EBS sigue en la factura.",
+              "en": "Cuts compute. The EBS disk stays on the bill."
+            }
+          }
+        ]
+      },
+      "terminal": [
+        {
+          "command": "aws ec2 describe-instances --region us-east-1 --query 'Reservations[].Instances[].{id:InstanceId,tipo:InstanceType,estado:State.Name,ami:ImageId}' --output text",
+          "output": "i-0abc123\tt3.micro\trunning\tami-0fedcba\ni-0def456\tt3.large\tstopped\tami-0fedcba",
+          "explanation": {
+            "es": "tipo es el tamaño, ami es la imagen, estado dice si el cómputo está encendido. stopped ya no cobra CPU y sí puede cobrar el disco. Reservations vacío significa que en esa región no hay instancias. El comando no lanza ninguna.",
+            "en": "tipo is the size, ami is the image, estado says whether compute is on. stopped no longer bills CPU and can still bill the disk. An empty Reservations list means there are no instances in that region. The command launches nothing."
+          }
+        },
+        {
+          "command": "aws ec2 describe-instance-attribute --region us-east-1 --instance-id i-0abc123 --attribute userData --query 'UserData.Value' --output text",
+          "output": "IyEvYmluL2Jhc2gKZWNobyBob2xh",
+          "explanation": {
+            "es": "Eso es user data en base64. Cualquiera con permiso de lectura en la API lo decodifica. No pongas una contraseña ahí. Es una lectura de una instancia que ya existe.",
+            "en": "That is user data in base64. Anyone with read permission on the API can decode it. Do not put a password there. It is a read of an instance that already exists."
+          }
+        }
+      ],
+      "practice": {
+        "title": {
+          "es": "Revisa una instancia de papel",
+          "en": "Review a paper instance"
+        },
+        "goal": {
+          "es": "Detectar SSH abierto a Internet y un tipo fuera de lo chico, sin lanzar nada. La capa gratuita no cubre un t3.large.",
+          "en": "Detect SSH open to the Internet and a type that is not a small one, without launching anything. The free tier does not cover a t3.large."
+        },
+        "steps": [
+          {
+            "instruction": {
+              "es": "Guarda la ficha de ejemplo.",
+              "en": "Save the sample record."
+            },
+            "command": "mkdir -p ~/practica/aws-ec2\ncat > ~/practica/aws-ec2/instancia.json << 'EOF'\n{\n  \"InstanceType\": \"t3.large\",\n  \"ImageId\": \"ami-0fedcba\",\n  \"State\": \"running\",\n  \"SshCidr\": \"0.0.0.0/0\",\n  \"DeleteOnTermination\": true\n}\nEOF",
+            "expected": {
+              "es": "El archivo queda en ~/practica/aws-ec2/instancia.json.",
+              "en": "The file is at ~/practica/aws-ec2/instancia.json."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Lee tipo, AMI y el CIDR del puerto 22.",
+              "en": "Read the type, the AMI, and the port 22 CIDR."
+            },
+            "command": "python3 -c 'import json,pathlib; i=json.loads(pathlib.Path.home().joinpath(\"practica/aws-ec2/instancia.json\").read_text()); print(i[\"InstanceType\"]); print(i[\"ImageId\"]); print(i[\"SshCidr\"]); print(\"ssh-abierto\" if i[\"SshCidr\"]==\"0.0.0.0/0\" else \"ssh-acotado\")'",
+            "expected": {
+              "es": "t3.large, ami-0fedcba, 0.0.0.0/0 y ssh-abierto.",
+              "en": "t3.large, ami-0fedcba, 0.0.0.0/0, and ssh-abierto."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Di si el tipo cabe en la capa gratuita típica.",
+              "en": "Say whether the type fits the typical free tier."
+            },
+            "command": "python3 -c 'import json,pathlib; t=json.loads(pathlib.Path.home().joinpath(\"practica/aws-ec2/instancia.json\").read_text())[\"InstanceType\"]; print(\"cabe\" if t in {\"t2.micro\",\"t3.micro\"} else \"se cobra\")'",
+            "expected": {
+              "es": "La línea se cobra. t3.large no es el tipo chico de la capa gratuita.",
+              "en": "The line se cobra. t3.large is not the small free-tier type."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Anota qué haría terminate con el disco raíz.",
+              "en": "Note what terminate would do with the root disk."
+            },
+            "command": "python3 -c 'import json,pathlib; d=json.loads(pathlib.Path.home().joinpath(\"practica/aws-ec2/instancia.json\").read_text())[\"DeleteOnTermination\"]; print(\"se borra\" if d else \"se queda\")'",
+            "expected": {
+              "es": "La línea se borra. Es el valor por defecto del volumen raíz.",
+              "en": "The line se borra. It is the root volume's default."
+            }
+          }
+        ]
+      },
+      "quiz": [
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "describe-instances muestra t3.large y State running. ¿Qué miras en el tipo?",
+            "en": "describe-instances shows t3.large and State running. What are you looking at in the type?"
+          },
+          "options": {
+            "es": [
+              "La imagen de disco",
+              "Un tamaño que se cobra fuera del micro de la capa gratuita",
+              "El ZoneId",
+              "La política de S3"
+            ],
+            "en": [
+              "The disk image",
+              "A size billed outside the free-tier micro",
+              "The ZoneId",
+              "The S3 policy"
+            ]
+          },
+          "correct": 1,
+          "explanation": {
+            "es": "InstanceType es CPU y memoria. t3.large no entra en las 750 horas del micro.",
+            "en": "InstanceType is CPU and memory. t3.large does not fit in the micro's 750 hours."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "UserData.Value llega en base64. ¿Dónde no va una contraseña?",
+            "en": "UserData.Value arrives in base64. Where does a password not belong?"
+          },
+          "options": {
+            "es": [
+              "En user data",
+              "En un secreto",
+              "En la memoria del proceso",
+              "En un archivo 600"
+            ],
+            "en": [
+              "In user data",
+              "In a secret",
+              "In the process memory",
+              "In a mode 600 file"
+            ]
+          },
+          "correct": 0,
+          "explanation": {
+            "es": "User data queda visible para quien pueda leer el atributo. Base64 no es cifrado.",
+            "en": "User data stays visible to whoever can read the attribute. Base64 is not encryption."
+          }
+        },
+        {
+          "type": "TRUE_FALSE",
+          "question": {
+            "es": "Stop y terminate hacen lo mismo con el disco raíz.",
+            "en": "Stop and terminate do the same thing to the root disk."
+          },
+          "correct": false,
+          "explanation": {
+            "es": "Stop apaga el cómputo y deja el disco, que se sigue cobrando. Terminate puede borrar el raíz si DeleteOnTermination es true.",
+            "en": "Stop turns off compute and leaves the disk, which is still billed. Terminate can delete the root disk if DeleteOnTermination is true."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "El 22 de la instancia permite 0.0.0.0/0. ¿Qué significa ese CIDR?",
+            "en": "The instance's port 22 allows 0.0.0.0/0. What does that CIDR mean?"
+          },
+          "options": {
+            "es": [
+              "SSH solo desde tu IP",
+              "La instancia está stopped",
+              "MFA activo",
+              "SSH abierto a toda Internet"
+            ],
+            "en": [
+              "SSH only from your IP",
+              "The instance is stopped",
+              "MFA is on",
+              "SSH open to the whole Internet"
+            ]
+          },
+          "correct": 3,
+          "explanation": {
+            "es": "0.0.0.0/0 es cualquier IPv4. Un /32 de tu IP es el límite que buscas.",
+            "en": "0.0.0.0/0 is any IPv4. A /32 of your IP is the limit you want."
+          }
+        }
+      ]
+    },
+    "s3": {
+      "gaps": {
+        "es": "backups/2026.dump es una clave, un string. El prefijo backups/ imita una carpeta. No hay directorio que listar con ls dentro del bucket.\nBlock Public Access son cuatro interruptores. Con los cuatro en true, una política con Principal * no llega a publicar el objeto.\nUna URL prefirmada da acceso temporal a un objeto privado. No hace falta apagar el bloqueo ni abrir el bucket.\nEl cifrado SSE-S3 viene por defecto en objetos nuevos. No impide una lectura anónima si la política es pública.\nEl nombre del bucket es global. La práctica usa un JSON local: no crees un bucket en una cuenta real.",
+        "en": "backups/2026.dump is a key, a string. The backups/ prefix imitates a folder. There is no directory to ls inside the bucket.\nBlock Public Access is four switches. With all four true, a policy with Principal * does not get to publish the object.\nA presigned URL gives temporary access to a private object. You do not have to turn the block off or open the bucket.\nSSE-S3 encryption is the default on new objects. It does not stop an anonymous read if the policy is public.\nThe bucket name is global. The practice uses a local JSON file: do not create a bucket in a real account."
+      },
+      "diagram": {
+        "type": "flowchart",
+        "title": {
+          "es": "Un objeto que sigue privado",
+          "en": "An object that stays private"
+        },
+        "nodes": [
+          {
+            "icon": "🪣",
+            "label": {
+              "es": "Bucket",
+              "en": "Bucket"
+            },
+            "description": {
+              "es": "Nombre global y una región.",
+              "en": "A global name and a region."
+            }
+          },
+          {
+            "icon": "🔑",
+            "label": {
+              "es": "Clave",
+              "en": "Key"
+            },
+            "description": {
+              "es": "backups/2026.dump es el nombre del objeto.",
+              "en": "backups/2026.dump is the object's name."
+            }
+          },
+          {
+            "icon": "🚫",
+            "label": {
+              "es": "Block Public Access",
+              "en": "Block Public Access"
+            },
+            "description": {
+              "es": "Los cuatro en true frenan Principal *.",
+              "en": "All four true stop Principal *."
+            }
+          },
+          {
+            "icon": "⏱️",
+            "label": {
+              "es": "URL prefirmada",
+              "en": "Presigned URL"
+            },
+            "description": {
+              "es": "Acceso temporal sin abrir el bucket.",
+              "en": "Temporary access without opening the bucket."
+            }
+          }
+        ]
+      },
+      "terminal": [
+        {
+          "command": "aws s3api get-public-access-block --bucket practica-bucket",
+          "output": "{\n    \"PublicAccessBlockConfiguration\": {\n        \"BlockPublicAcls\": true,\n        \"IgnorePublicAcls\": true,\n        \"BlockPublicPolicy\": true,\n        \"RestrictPublicBuckets\": true\n    }\n}",
+          "explanation": {
+            "es": "Los cuatro en true es el estado que quieres. Si la API dice NoSuchPublicAccessBlockConfiguration, el bloqueo no está puesto. Es una lectura. No crea el bucket.",
+            "en": "All four true is the state you want. If the API says NoSuchPublicAccessBlockConfiguration, the block is not set. It is a read. It does not create the bucket."
+          }
+        },
+        {
+          "command": "aws s3api list-objects-v2 --bucket practica-bucket --query 'Contents[].Key' --output text",
+          "output": "backups/2026.dump",
+          "explanation": {
+            "es": "La columna es la clave completa. backups/ no es una carpeta del disco. Si Contents es null, el bucket no tiene objetos. No subas un dump a un bucket que no tenga el bloqueo público.",
+            "en": "The column is the full key. backups/ is not a folder on disk. If Contents is null, the bucket has no objects. Do not upload a dump to a bucket that does not have the public block."
+          }
+        }
+      ],
+      "practice": {
+        "title": {
+          "es": "Frena una política pública",
+          "en": "Stop a public policy"
+        },
+        "goal": {
+          "es": "Ver que Block Public Access con los cuatro interruptores deja sin efecto un Principal *. Sin crear bucket.",
+          "en": "See that Block Public Access with all four switches cancels a Principal *. Without creating a bucket."
+        },
+        "steps": [
+          {
+            "instruction": {
+              "es": "Guarda bloqueo y política de ejemplo.",
+              "en": "Save a sample block and policy."
+            },
+            "command": "mkdir -p ~/practica/aws-s3\ncat > ~/practica/aws-s3/bucket.json << 'EOF'\n{\n  \"Block\": {\n    \"BlockPublicAcls\": true,\n    \"IgnorePublicAcls\": true,\n    \"BlockPublicPolicy\": true,\n    \"RestrictPublicBuckets\": true\n  },\n  \"Principal\": \"*\",\n  \"Key\": \"backups/2026.dump\"\n}\nEOF",
+            "expected": {
+              "es": "El archivo queda en ~/practica/aws-s3/bucket.json.",
+              "en": "The file is at ~/practica/aws-s3/bucket.json."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Di si el objeto quedaría público.",
+              "en": "Say whether the object would end up public."
+            },
+            "command": "python3 -c 'import json,pathlib; b=json.loads(pathlib.Path.home().joinpath(\"practica/aws-s3/bucket.json\").read_text()); bloqueado=all(b[\"Block\"].values()); print(\"bloqueado\" if bloqueado and b[\"Principal\"]==\"*\" else \"publico\")'",
+            "expected": {
+              "es": "La línea bloqueado.",
+              "en": "The line bloqueado."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Separa prefijo y nombre dentro de la clave.",
+              "en": "Split the prefix and the name inside the key."
+            },
+            "command": "python3 -c 'import json,pathlib; k=json.loads(pathlib.Path.home().joinpath(\"practica/aws-s3/bucket.json\").read_text())[\"Key\"]; print(k.split(\"/\",1)[0]); print(k.split(\"/\",1)[1])'",
+            "expected": {
+              "es": "Dos líneas: backups y 2026.dump. No son carpetas reales.",
+              "en": "Two lines: backups and 2026.dump. They are not real folders."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Anota que la URL prefirmada no abre el bucket.",
+              "en": "Note that a presigned URL does not open the bucket."
+            },
+            "command": "printf '%s\\n' 'prefirmada: acceso temporal, bucket sigue privado'",
+            "expected": {
+              "es": "Esa frase.",
+              "en": "That sentence."
+            }
+          }
+        ]
+      },
+      "quiz": [
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "La clave del objeto es backups/2026.dump. ¿Qué es backups/?",
+            "en": "The object key is backups/2026.dump. What is backups/?"
+          },
+          "options": {
+            "es": [
+              "Un disco montado",
+              "Una VPC",
+              "Un usuario IAM",
+              "Un prefijo, no una carpeta"
+            ],
+            "en": [
+              "A mounted disk",
+              "A VPC",
+              "An IAM user",
+              "A prefix, not a folder"
+            ]
+          },
+          "correct": 3,
+          "explanation": {
+            "es": "S3 guarda la clave entera como string. El slash solo ordena la lista.",
+            "en": "S3 stores the whole key as a string. The slash only sorts the list."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "get-public-access-block muestra los cuatro campos en true y la política dice Principal *. ¿Qué pasa?",
+            "en": "get-public-access-block shows all four fields true and the policy says Principal *. What happens?"
+          },
+          "options": {
+            "es": [
+              "El objeto queda público",
+              "El bloqueo impide esa publicación",
+              "Se borra el bucket",
+              "Se apaga la factura"
+            ],
+            "en": [
+              "The object becomes public",
+              "The block stops that publication",
+              "The bucket is deleted",
+              "The bill turns off"
+            ]
+          },
+          "correct": 1,
+          "explanation": {
+            "es": "Block Public Access frena la política pública. Principal * solo publica si ese bloqueo está apagado.",
+            "en": "Block Public Access stops the public policy. Principal * only publishes if that block is off."
+          }
+        },
+        {
+          "type": "TRUE_FALSE",
+          "question": {
+            "es": "Una URL prefirmada exige que el bucket sea público.",
+            "en": "A presigned URL requires the bucket to be public."
+          },
+          "correct": false,
+          "explanation": {
+            "es": "La URL lleva una firma y una caducidad. El bucket puede seguir privado.",
+            "en": "The URL carries a signature and an expiry. The bucket can stay private."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "¿Qué comando lee el bloqueo público sin crear el bucket?",
+            "en": "Which command reads the public block without creating the bucket?"
+          },
+          "options": {
+            "es": [
+              "aws s3api get-public-access-block --bucket practica-bucket",
+              "aws s3 mb s3://practica-bucket",
+              "aws ec2 run-instances",
+              "aws s3 rm s3://practica-bucket --recursive"
+            ],
+            "en": [
+              "aws s3api get-public-access-block --bucket practica-bucket",
+              "aws s3 mb s3://practica-bucket",
+              "aws ec2 run-instances",
+              "aws s3 rm s3://practica-bucket --recursive"
+            ]
+          },
+          "correct": 0,
+          "explanation": {
+            "es": "get-public-access-block es una lectura. mb crea el bucket. rm lo vacía.",
+            "en": "get-public-access-block is a read. mb creates the bucket. rm empties it."
+          }
+        }
+      ]
+    },
+    "rds": {
+      "fixes": {
+        "concept": {
+          "es": "Eliges motor y versión, clase de instancia, almacenamiento y la VPC. El security group de la base acepta 5432 solo desde el security group de la app. Multi-AZ crea un standby síncrono en otra zona para el fallo: no acepta consultas. Las lecturas extra van a una read replica, que es otra instancia. Los backups automáticos tienen una ventana y no sustituyen al standby. La app toma la contraseña de un secreto, no del código. Tú sigues siendo dueño del esquema y de los GRANT.",
+          "en": "You pick engine and version, instance class, storage, and the VPC. The database security group accepts 5432 only from the app security group. Multi-AZ creates a synchronous standby in another zone for a failure: it does not accept queries. Extra reads go to a read replica, which is a different instance. Automatic backups have a window and do not replace the standby. The app takes the password from a secret, not from code. You still own the schema and the GRANTs."
+        }
+      },
+      "gaps": {
+        "es": "El standby de Multi-AZ es síncrono y no abre conexiones de lectura. Querer SELECT ahí es el error típico. La read replica sí lee, y va atrasada porque la réplica es asíncrona.\nMulti-AZ no está en la capa gratuita. Esta lección se hace con un JSON. No crees una instancia RDS para practicar.\nEl 5432 debe citar el security group de la app, no 0.0.0.0/0. PubliclyAccessible true en una subred pública la expone.\nRDS no escribe tus GRANT ni arregla una consulta mala. La contraseña maestra va en un secreto, fuera de git.\nEl backup automático es una ventana de copia. No es el standby y no te salva de un DROP que se replicó.",
+        "en": "The Multi-AZ standby is synchronous and does not open read connections. Wanting SELECT there is the usual mistake. A read replica does serve reads, and it lags because replication is asynchronous.\nMulti-AZ is not in the free tier. This lesson is done with a JSON file. Do not create an RDS instance to practice.\nPort 5432 should name the app security group, not 0.0.0.0/0. PubliclyAccessible true in a public subnet exposes it.\nRDS does not write your GRANTs or fix a bad query. The master password goes in a secret, outside git.\nThe automatic backup is a copy window. It is not the standby and it does not save you from a DROP that replicated."
+      },
+      "diagram": {
+        "type": "comparison",
+        "title": {
+          "es": "Standby, réplica y backup",
+          "en": "Standby, replica, and backup"
+        },
+        "nodes": [
+          {
+            "icon": "🛟",
+            "label": {
+              "es": "Multi-AZ",
+              "en": "Multi-AZ"
+            },
+            "description": {
+              "es": "Standby síncrono. No acepta SELECT.",
+              "en": "Synchronous standby. It does not accept SELECT."
+            }
+          },
+          {
+            "icon": "📖",
+            "label": {
+              "es": "Read replica",
+              "en": "Read replica"
+            },
+            "description": {
+              "es": "Otra instancia, asíncrona, para lecturas.",
+              "en": "Another instance, asynchronous, for reads."
+            }
+          },
+          {
+            "icon": "🗂️",
+            "label": {
+              "es": "Backup",
+              "en": "Backup"
+            },
+            "description": {
+              "es": "Copia en una ventana. No es el standby.",
+              "en": "A copy in a window. It is not the standby."
+            }
+          }
+        ]
+      },
+      "terminal": [
+        {
+          "command": "aws rds describe-db-instances --region us-east-1 --query 'DBInstances[].{id:DBInstanceIdentifier,motor:Engine,multi:MultiAZ,publico:PubliclyAccessible}' --output text",
+          "output": "app-db\tpostgres\tTrue\tFalse",
+          "explanation": {
+            "es": "motor postgres, MultiAZ True y PubliclyAccessible False es la combinación que buscas. True en público, con una subred con Internet Gateway, deja la base alcanzable. El comando solo describe. Crear un RDS se cobra y Multi-AZ no entra en la capa gratuita.",
+            "en": "engine postgres, MultiAZ True, and PubliclyAccessible False is the combination you want. True on public, with a subnet that has an Internet Gateway, leaves the database reachable. The command only describes. Creating an RDS is billed, and Multi-AZ is not in the free tier."
+          }
+        },
+        {
+          "command": "aws ec2 describe-security-groups --group-ids sg-db --query 'SecurityGroups[].IpPermissions[?FromPort==`5432`].UserIdGroupPairs[].GroupId' --output text",
+          "output": "sg-app",
+          "explanation": {
+            "es": "El origen del 5432 es sg-app, el grupo de la aplicación, no un CIDR 0.0.0.0/0. Si la columna trajera un CIDR amplio, la base acepta a cualquiera en ese rango.",
+            "en": "The source of 5432 is sg-app, the application group, not a 0.0.0.0/0 CIDR. If the column showed a wide CIDR, the database would accept anyone in that range."
+          }
+        }
+      ],
+      "practice": {
+        "title": {
+          "es": "Lee un RDS que no vas a crear",
+          "en": "Read an RDS you are not going to create"
+        },
+        "goal": {
+          "es": "Comprobar standby, puerto y origen del security group en un JSON. Multi-AZ se cobra: no lo lances.",
+          "en": "Check the standby, the port, and the security group source in a JSON file. Multi-AZ is billed: do not launch it."
+        },
+        "steps": [
+          {
+            "instruction": {
+              "es": "Guarda la ficha.",
+              "en": "Save the record."
+            },
+            "command": "mkdir -p ~/practica/aws-rds\ncat > ~/practica/aws-rds/base.json << 'EOF'\n{\n  \"Engine\": \"postgres\",\n  \"Port\": 5432,\n  \"MultiAZ\": true,\n  \"StandbyAcceptsReads\": false,\n  \"PubliclyAccessible\": false,\n  \"IngressSource\": \"sg-app\"\n}\nEOF",
+            "expected": {
+              "es": "El archivo queda en ~/practica/aws-rds/base.json.",
+              "en": "The file is at ~/practica/aws-rds/base.json."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Di si el standby acepta lecturas.",
+              "en": "Say whether the standby accepts reads."
+            },
+            "command": "python3 -c 'import json,pathlib; b=json.loads(pathlib.Path.home().joinpath(\"practica/aws-rds/base.json\").read_text()); print(\"multi-az\" if b[\"MultiAZ\"] else \"una zona\"); print(\"sin-select\" if not b[\"StandbyAcceptsReads\"] else \"lee\")'",
+            "expected": {
+              "es": "Dos líneas: multi-az y sin-select.",
+              "en": "Two lines: multi-az and sin-select."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Revisa puerto y origen.",
+              "en": "Check the port and the source."
+            },
+            "command": "python3 -c 'import json,pathlib; b=json.loads(pathlib.Path.home().joinpath(\"practica/aws-rds/base.json\").read_text()); print(b[\"Port\"]); print(\"ok\" if b[\"IngressSource\"]==\"sg-app\" else \"abierto\")'",
+            "expected": {
+              "es": "5432 y ok. El origen es el grupo de la app.",
+              "en": "5432 and ok. The source is the app group."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Deja la contraseña fuera del archivo.",
+              "en": "Leave the password out of the file."
+            },
+            "command": "grep -E 'password|master' ~/practica/aws-rds/base.json || echo 'sin secreto'",
+            "expected": {
+              "es": "La línea sin secreto.",
+              "en": "The line sin secreto."
+            }
+          }
+        ]
+      },
+      "quiz": [
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "Multi-AZ está activo. ¿Dónde corres un SELECT de la app?",
+            "en": "Multi-AZ is on. Where do you run an application SELECT?"
+          },
+          "options": {
+            "es": [
+              "En el standby",
+              "En la principal, o en una read replica si la creaste",
+              "En el backup de la ventana",
+              "En el Internet Gateway"
+            ],
+            "en": [
+              "On the standby",
+              "On the primary, or on a read replica if you created one",
+              "On the window backup",
+              "On the Internet Gateway"
+            ]
+          },
+          "correct": 1,
+          "explanation": {
+            "es": "El standby no acepta conexiones de lectura. La read replica es otra instancia.",
+            "en": "The standby does not accept read connections. A read replica is a different instance."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "¿Qué puerto revisas en un RDS Postgres?",
+            "en": "Which port do you check on an RDS Postgres?"
+          },
+          "options": {
+            "es": [
+              "22",
+              "80",
+              "443",
+              "5432"
+            ],
+            "en": [
+              "22",
+              "80",
+              "443",
+              "5432"
+            ]
+          },
+          "correct": 3,
+          "explanation": {
+            "es": "5432 es Postgres. 3306 sería MySQL. 22 no es el puerto de la base.",
+            "en": "5432 is Postgres. 3306 would be MySQL. 22 is not the database port."
+          }
+        },
+        {
+          "type": "TRUE_FALSE",
+          "question": {
+            "es": "RDS escribe los GRANT y corrige el SQL de la app.",
+            "en": "RDS writes the GRANTs and fixes the app's SQL."
+          },
+          "correct": false,
+          "explanation": {
+            "es": "RDS opera el motor, el disco y el standby. El esquema y los permisos siguen siendo tuyos.",
+            "en": "RDS operates the engine, the disk, and the standby. The schema and the permissions are still yours."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "describe-db-instances muestra PubliclyAccessible False y el 5432 viene de sg-app. ¿Qué miras?",
+            "en": "describe-db-instances shows PubliclyAccessible False and 5432 comes from sg-app. What are you looking at?"
+          },
+          "options": {
+            "es": [
+              "La base solo acepta al grupo de la app y no se publica",
+              "La base acepta a toda Internet",
+              "El standby ya sirve lecturas",
+              "La contraseña está en el repositorio"
+            ],
+            "en": [
+              "The database only accepts the app group and is not published",
+              "The database accepts the whole Internet",
+              "The standby already serves reads",
+              "The password is in the repository"
+            ]
+          },
+          "correct": 0,
+          "explanation": {
+            "es": "PubliclyAccessible False no le pone IP pública de llegada. sg-app es el origen, no 0.0.0.0/0.",
+            "en": "PubliclyAccessible False does not give it a public arrival IP. sg-app is the source, not 0.0.0.0/0."
+          }
+        }
+      ]
+    },
+    "cloudwatch-costs": {
+      "fixes": {
+        "concept": {
+          "es": "CloudWatch guarda CPU, el estado de los checks y las métricas que publiques. Una alarma avisa si un umbral se pasa. No apaga la instancia salvo que tú le hayas puesto una acción. Cost Explorer separa el gasto por servicio. Un budget avisa cerca del tope y no corta recursos, salvo que configures una budget action. Desde 2024 la IPv4 pública se cobra por hora también cuando está en uso, no solo la elástica suelta. NAT Gateway, un EBS huérfano y un balanceador de práctica salen en la factura. La transferencia entre regiones también.",
+          "en": "CloudWatch stores CPU, check status, and metrics you publish. An alarm warns if a threshold is crossed. It does not stop the instance unless you attached an action. Cost Explorer splits spend by service. A budget warns near the cap and does not stop resources, unless you configure a budget action. Since 2024 a public IPv4 is billed per hour even while it is in use, not only a loose elastic IP. A NAT Gateway, an orphan EBS volume, and a practice load balancer show up on the bill. Cross-region transfer does too."
+        }
+      },
+      "gaps": {
+        "es": "Desde febrero de 2024 cada IPv4 pública cuesta unos 0,005 USD por hora, esté en uso o suelta. La capa gratuita de EC2 incluye unas 750 horas de esa IP al mes, 12 meses, y solo mientras va con EC2.\nUna IP en un balanceador, en RDS o pasados esos 12 meses se cobra igual. Liberar la elástica que no está asociada sigue siendo necesario.\nNAT Gateway no entra en la capa gratuita: se paga la hora y los GB. Es el cargo sorpresa de una VPC de práctica.\nUn budget manda un aviso. No detiene instancias salvo una budget action, que hay que crear aparte.\nLa alarma de CloudWatch mira una métrica. No borra el disco ni arregla la app.\nEsta lección se hace con un JSON. No abras Cost Explorer ni crees un NAT para ver el número.",
+        "en": "Since February 2024 each public IPv4 costs about 0.005 USD per hour, in use or idle. The EC2 free tier includes about 750 hours of that IP per month, for 12 months, and only while it is attached to EC2.\nAn IP on a load balancer, on RDS, or after those 12 months is billed the same way. Releasing an elastic IP that is not associated is still necessary.\nNAT Gateway is not in the free tier: you pay for the hour and the GB. It is the surprise charge of a practice VPC.\nA budget sends a notice. It does not stop instances unless there is a budget action, which you create separately.\nA CloudWatch alarm watches a metric. It does not delete the disk or fix the app.\nThis lesson is done with a JSON file. Do not open Cost Explorer or create a NAT just to see the number."
+      },
+      "diagram": {
+        "type": "flowchart",
+        "title": {
+          "es": "Del recurso a la factura",
+          "en": "From the resource to the bill"
+        },
+        "nodes": [
+          {
+            "icon": "📊",
+            "label": {
+              "es": "Métrica",
+              "en": "Metric"
+            },
+            "description": {
+              "es": "CPU o disco en CloudWatch.",
+              "en": "CPU or disk in CloudWatch."
+            }
+          },
+          {
+            "icon": "🔔",
+            "label": {
+              "es": "Alarma",
+              "en": "Alarm"
+            },
+            "description": {
+              "es": "Avisa al pasar el umbral. No apaga sola.",
+              "en": "Warns when the threshold is crossed. It does not stop anything by itself."
+            }
+          },
+          {
+            "icon": "🧾",
+            "label": {
+              "es": "Costo",
+              "en": "Cost"
+            },
+            "description": {
+              "es": "Cost Explorer parte el gasto por servicio.",
+              "en": "Cost Explorer splits spend by service."
+            }
+          },
+          {
+            "icon": "💸",
+            "label": {
+              "es": "Budget",
+              "en": "Budget"
+            },
+            "description": {
+              "es": "Un aviso de dinero. El corte es otra acción.",
+              "en": "A money notice. The cutoff is a separate action."
+            }
+          }
+        ]
+      },
+      "terminal": [
+        {
+          "command": "aws ce get-cost-and-usage --time-period Start=2026-12-01,End=2026-12-16 --granularity MONTHLY --metrics UnblendedCost --group-by Type=DIMENSION,Key=SERVICE --query 'ResultsByTime[].Groups[].{servicio:Keys[0],usd:Metrics.UnblendedCost.Amount}' --output text",
+          "output": "Amazon Elastic Compute Cloud - Compute\t4.10\nAmazon Virtual Private Cloud\t32.85\nAmazon Simple Storage Service\t0.40",
+          "explanation": {
+            "es": "La cifra grande bajo Virtual Private Cloud suele ser un NAT Gateway o direcciones, no la app. Es una lectura de una cuenta que ya tiene uso. Sin cuenta, no la abras: el JSON de la práctica trae el mismo desglose.",
+            "en": "The large figure under Virtual Private Cloud is usually a NAT Gateway or addresses, not the app. It is a read of an account that already has usage. Without an account, do not open one: the practice JSON has the same breakdown."
+          }
+        },
+        {
+          "command": "aws cloudwatch describe-alarms --region us-east-1 --query 'MetricAlarms[].{nombre:AlarmName,estado:StateValue,metrica:MetricName}' --output text",
+          "output": "disco-raiz\tALARM\tDiskSpaceUtilization",
+          "explanation": {
+            "es": "ALARM significa que la métrica pasó el umbral. No significa que la instancia se haya apagado. StateValue OK es el otro estado. El comando no borra recursos.",
+            "en": "ALARM means the metric crossed the threshold. It does not mean the instance was stopped. StateValue OK is the other state. The command does not delete resources."
+          }
+        }
+      ],
+      "practice": {
+        "title": {
+          "es": "Encuentra el cargo grande",
+          "en": "Find the large charge"
+        },
+        "goal": {
+          "es": "Leer un desglose de ejemplo y marcar NAT e IPv4. No crees recursos ni un budget en una cuenta real.",
+          "en": "Read a sample breakdown and mark NAT and IPv4. Do not create resources or a budget in a real account."
+        },
+        "steps": [
+          {
+            "instruction": {
+              "es": "Guarda el desglose.",
+              "en": "Save the breakdown."
+            },
+            "command": "mkdir -p ~/practica/aws-costos\ncat > ~/practica/aws-costos/mes.json << 'EOF'\n{\n  \"lineas\": [\n    {\"servicio\": \"EC2\", \"usd\": 4.1},\n    {\"servicio\": \"NAT Gateway\", \"usd\": 32.85},\n    {\"servicio\": \"IPv4 publica\", \"usd\": 3.6},\n    {\"servicio\": \"S3\", \"usd\": 0.4}\n  ]\n}\nEOF",
+            "expected": {
+              "es": "El archivo queda en ~/practica/aws-costos/mes.json.",
+              "en": "The file is at ~/practica/aws-costos/mes.json."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Imprime el servicio más caro.",
+              "en": "Print the most expensive service."
+            },
+            "command": "python3 -c 'import json,pathlib; rows=json.loads(pathlib.Path.home().joinpath(\"practica/aws-costos/mes.json\").read_text())[\"lineas\"]; top=max(rows, key=lambda r: r[\"usd\"]); print(top[\"servicio\"]); print(top[\"usd\"])'",
+            "expected": {
+              "es": "NAT Gateway y 32.85.",
+              "en": "NAT Gateway and 32.85."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Suma lo que no es la app.",
+              "en": "Add up what is not the app."
+            },
+            "command": "python3 -c 'import json,pathlib; rows=json.loads(pathlib.Path.home().joinpath(\"practica/aws-costos/mes.json\").read_text())[\"lineas\"]; extra=[r for r in rows if r[\"servicio\"] in {\"NAT Gateway\",\"IPv4 publica\"}]; print(round(sum(r[\"usd\"] for r in extra), 2))'",
+            "expected": {
+              "es": "36.45. Es NAT más IPv4, no el cómputo de EC2.",
+              "en": "36.45. It is NAT plus IPv4, not the EC2 compute."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Escribe el límite del budget de ejemplo.",
+              "en": "Write the sample budget limit."
+            },
+            "command": "printf '%s\\n' 'budget: aviso, no corta solo'",
+            "expected": {
+              "es": "Esa frase. Un budget sin budget action solo manda el aviso.",
+              "en": "That sentence. A budget without a budget action only sends the notice."
+            }
+          }
+        ]
+      },
+      "quiz": [
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "El desglose muestra NAT Gateway en 32.85 y EC2 en 4.10. ¿Qué miras?",
+            "en": "The breakdown shows NAT Gateway at 32.85 and EC2 at 4.10. What are you looking at?"
+          },
+          "options": {
+            "es": [
+              "El cargo grande es la red, no la instancia",
+              "EC2 es siempre lo más caro",
+              "S3 está público",
+              "La alarma apagó la instancia"
+            ],
+            "en": [
+              "The large charge is the network, not the instance",
+              "EC2 is always the most expensive",
+              "S3 is public",
+              "The alarm stopped the instance"
+            ]
+          },
+          "correct": 0,
+          "explanation": {
+            "es": "Un NAT de práctica se cobra por hora aunque la app casi no haga nada.",
+            "en": "A practice NAT is billed per hour even when the app does almost nothing."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "describe-alarms muestra StateValue ALARM y MetricName DiskSpaceUtilization. ¿Qué pasó?",
+            "en": "describe-alarms shows StateValue ALARM and MetricName DiskSpaceUtilization. What happened?"
+          },
+          "options": {
+            "es": [
+              "La instancia se borró",
+              "El disco pasó el umbral que definiste",
+              "Se liberó la IP elástica",
+              "El budget cortó la cuenta"
+            ],
+            "en": [
+              "The instance was deleted",
+              "Disk crossed the threshold you set",
+              "The elastic IP was released",
+              "The budget cut the account off"
+            ]
+          },
+          "correct": 1,
+          "explanation": {
+            "es": "ALARM es el estado de la métrica. Sin una acción aparte, la instancia sigue como estaba.",
+            "en": "ALARM is the metric's state. Without a separate action, the instance stays as it was."
+          }
+        },
+        {
+          "type": "TRUE_FALSE",
+          "question": {
+            "es": "La capa gratuita cubre un NAT Gateway.",
+            "en": "The free tier covers a NAT Gateway."
+          },
+          "correct": false,
+          "explanation": {
+            "es": "El NAT se cobra por hora y por GB. No está en las 750 horas de EC2.",
+            "en": "NAT is billed per hour and per GB. It is not part of the 750 EC2 hours."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "Desde 2024, una IPv4 pública asociada a una instancia…",
+            "en": "Since 2024, a public IPv4 associated with an instance…"
+          },
+          "options": {
+            "es": [
+              "Es gratis mientras la instancia esté encendida",
+              "Solo se cobra si es elástica y está suelta",
+              "Se cobra por hora, con un cupo en la capa gratuita de EC2",
+              "Reemplaza al budget"
+            ],
+            "en": [
+              "Is free while the instance is running",
+              "Is billed only if it is elastic and idle",
+              "Is billed per hour, with an allowance in the EC2 free tier",
+              "Replaces the budget"
+            ]
+          },
+          "correct": 2,
+          "explanation": {
+            "es": "El cargo es por hora, en uso o suelta. La capa gratuita de EC2 trae unas 750 horas de esa IP, no un permiso ilimitado.",
+            "en": "The charge is per hour, in use or idle. The EC2 free tier includes about 750 hours of that IP, not an unlimited allowance."
+          }
+        }
+      ]
+    }
+  }
+}

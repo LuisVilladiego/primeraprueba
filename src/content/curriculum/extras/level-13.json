@@ -1,0 +1,1395 @@
+{
+  "level": 13,
+  "lessons": {
+    "devops-culture": {
+      "diagram": {
+        "type": "flowchart",
+        "title": {
+          "es": "El camino de un cambio pequeño",
+          "en": "The path of a small change"
+        },
+        "nodes": [
+          {
+            "icon": "📝",
+            "label": {
+              "es": "Commit",
+              "en": "Commit"
+            },
+            "description": {
+              "es": "El cambio queda en git, con autor.",
+              "en": "The change lands in git, with an author."
+            }
+          },
+          {
+            "icon": "🔄",
+            "label": {
+              "es": "Pipeline",
+              "en": "Pipeline"
+            },
+            "description": {
+              "es": "Prueba el mismo commit en cada corrida.",
+              "en": "It tests the same commit on every run."
+            }
+          },
+          {
+            "icon": "📊",
+            "label": {
+              "es": "Medida",
+              "en": "Measurement"
+            },
+            "description": {
+              "es": "Después del despliegue miras un número.",
+              "en": "After deploy you look at a number."
+            }
+          },
+          {
+            "icon": "⏪",
+            "label": {
+              "es": "Reversa",
+              "en": "Rollback"
+            },
+            "description": {
+              "es": "Vuelves al commit o artefacto anterior.",
+              "en": "You return to the previous commit or artifact."
+            }
+          }
+        ]
+      },
+      "terminal": [
+        {
+          "command": "git -C ~/practica/cultura log --oneline -1",
+          "output": "09e3d9a primer cambio",
+          "explanation": {
+            "es": "Los siete caracteres cambian en cada commit. El mensaje es lo que identifica el cambio.",
+            "en": "The seven characters change on every commit. The message is what identifies the change."
+          }
+        },
+        {
+          "command": "git -C ~/practica/cultura status",
+          "output": "On branch main\nnothing to commit, working tree clean",
+          "explanation": {
+            "es": "working tree clean significa que no hay edits fuera de git. Lo que no está commiteado se pierde con la sesión.",
+            "en": "working tree clean means there are no edits outside git. What is not committed disappears with the session."
+          }
+        },
+        {
+          "command": "git -C ~/practica/cultura diff",
+          "output": "",
+          "explanation": {
+            "es": "Una salida vacía es un diff vacío: el directorio coincide con el último commit.",
+            "en": "Empty output is an empty diff: the directory matches the last commit."
+          }
+        }
+      ],
+      "practice": {
+        "title": {
+          "es": "Deja un cambio en git",
+          "en": "Leave a change in git"
+        },
+        "goal": {
+          "es": "Comprobar que un cambio de práctica queda en un commit, no solo en la terminal.",
+          "en": "Check that a practice change lands in a commit, not only in the terminal."
+        },
+        "steps": [
+          {
+            "instruction": {
+              "es": "Crea el directorio y un repositorio con rama main.",
+              "en": "Create the directory and a repository with branch main."
+            },
+            "command": "mkdir -p ~/practica/cultura && git init -b main ~/practica/cultura && git -C ~/practica/cultura config user.email alumno@ejemplo.com && git -C ~/practica/cultura config user.name Alumno",
+            "expected": {
+              "es": "Initialized empty Git repository y la config local no imprime nada.",
+              "en": "Initialized empty Git repository, and the local config prints nothing."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Escribe un archivo de una línea.",
+              "en": "Write a one-line file."
+            },
+            "command": "printf 'hola\\n' > ~/practica/cultura/app.txt",
+            "expected": {
+              "es": "El archivo app.txt existe dentro de ~/practica/cultura.",
+              "en": "The file app.txt exists inside ~/practica/cultura."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Haz el primer commit.",
+              "en": "Make the first commit."
+            },
+            "command": "git -C ~/practica/cultura add app.txt && git -C ~/practica/cultura commit -m \"primer cambio\"",
+            "expected": {
+              "es": "Una línea con 1 file changed y el mensaje primer cambio.",
+              "en": "A line with 1 file changed and the message primer cambio."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Mira el último commit y el estado.",
+              "en": "Look at the last commit and the status."
+            },
+            "command": "git -C ~/practica/cultura log --oneline -1 && git -C ~/practica/cultura status",
+            "expected": {
+              "es": "El log termina en primer cambio y el status dice working tree clean.",
+              "en": "The log ends in primer cambio and the status says working tree clean."
+            }
+          }
+        ]
+      },
+      "quiz": [
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "git status dice working tree clean. ¿Qué significa?",
+            "en": "git status says working tree clean. What does it mean?"
+          },
+          "options": {
+            "es": [
+              "Falta git init",
+              "Hay archivos modificados sin commit",
+              "El directorio coincide con el último commit",
+              "El remoto rechazó el push"
+            ],
+            "en": [
+              "git init is missing",
+              "There are modified files with no commit",
+              "The directory matches the last commit",
+              "The remote rejected the push"
+            ]
+          },
+          "correct": 2,
+          "explanation": {
+            "es": "Clean quiere decir que no queda nada fuera del commit.",
+            "en": "Clean means nothing is left outside the commit."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "¿Qué comando muestra el mensaje del último commit en una línea?",
+            "en": "Which command shows the last commit message on one line?"
+          },
+          "options": {
+            "es": [
+              "git status --short",
+              "git log --oneline -1",
+              "git diff HEAD~10",
+              "git remote -v"
+            ],
+            "en": [
+              "git status --short",
+              "git log --oneline -1",
+              "git diff HEAD~10",
+              "git remote -v"
+            ]
+          },
+          "correct": 1,
+          "explanation": {
+            "es": "--oneline -1 deja un hash corto y el mensaje.",
+            "en": "--oneline -1 leaves a short hash and the message."
+          }
+        },
+        {
+          "type": "TRUE_FALSE",
+          "question": {
+            "es": "Un cambio que solo existe en la sesión SSH se puede repetir mañana con git pull.",
+            "en": "A change that exists only in an SSH session can be repeated tomorrow with git pull."
+          },
+          "correct": false,
+          "explanation": {
+            "es": "Si no hubo commit, el remoto nunca recibió ese cambio.",
+            "en": "If there was no commit, the remote never received that change."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "¿Para qué sirve la reversa en el circuito DevOps?",
+            "en": "What is the rollback for in the DevOps loop?"
+          },
+          "options": {
+            "es": [
+              "Borrar el historial de git",
+              "Volver al cambio anterior si la medida empeora",
+              "Apagar las pruebas del pipeline",
+              "Publicar el repositorio sin rama"
+            ],
+            "en": [
+              "Deleting git history",
+              "Returning to the previous change if the measurement gets worse",
+              "Turning off the pipeline tests",
+              "Publishing the repository with no branch"
+            ]
+          },
+          "correct": 1,
+          "explanation": {
+            "es": "Sin forma de volver, el pipeline solo acelera el fallo.",
+            "en": "Without a way back, the pipeline only speeds up the failure."
+          }
+        }
+      ]
+    },
+    "infrastructure-as-code": {
+      "diagram": {
+        "type": "flowchart",
+        "title": {
+          "es": "Del archivo al cambio real",
+          "en": "From the file to the real change"
+        },
+        "nodes": [
+          {
+            "icon": "📄",
+            "label": {
+              "es": "Código",
+              "en": "Code"
+            },
+            "description": {
+              "es": "El estado deseado vive en un archivo.",
+              "en": "The desired state lives in a file."
+            }
+          },
+          {
+            "icon": "🔍",
+            "label": {
+              "es": "Plan",
+              "en": "Plan"
+            },
+            "description": {
+              "es": "El diff se lee antes de tocar nada.",
+              "en": "You read the diff before touching anything."
+            }
+          },
+          {
+            "icon": "👀",
+            "label": {
+              "es": "Revisión",
+              "en": "Review"
+            },
+            "description": {
+              "es": "Otra persona ve el destroy antes del apply.",
+              "en": "Someone else sees the destroy before apply."
+            }
+          },
+          {
+            "icon": "✅",
+            "label": {
+              "es": "Apply",
+              "en": "Apply"
+            },
+            "description": {
+              "es": "Solo entonces el mundo cambia.",
+              "en": "Only then does the world change."
+            }
+          }
+        ]
+      },
+      "terminal": [
+        {
+          "command": "diff -u ~/practica/iac/antes.txt ~/practica/iac/despues.txt",
+          "output": "--- antes.txt\n+++ despues.txt\n@@ -1 +1 @@\n-replicas: 1\n+replicas: 2",
+          "explanation": {
+            "es": "El signo menos es lo que había. El más es lo que quedaría. Es el mismo papel que un plan.",
+            "en": "The minus is what was there. The plus is what would remain. It plays the same role as a plan."
+          }
+        },
+        {
+          "command": "git -C ~/practica/iac diff -- servicio.txt",
+          "output": "diff --git a/servicio.txt b/servicio.txt\n--- a/servicio.txt\n+++ b/servicio.txt\n@@ -1 +1 @@\n-replicas: 1\n+replicas: 2",
+          "explanation": {
+            "es": "El diff de git es el que entra al pull request. Ahí se revisa el cambio, no en la consola.",
+            "en": "The git diff is what enters the pull request. The change is reviewed there, not in the console."
+          }
+        }
+      ],
+      "practice": {
+        "title": {
+          "es": "Lee el diff antes de aplicar",
+          "en": "Read the diff before applying"
+        },
+        "goal": {
+          "es": "Ver un cambio de réplicas como diff, y dejarlo en un commit.",
+          "en": "See a replica change as a diff, and leave it in a commit."
+        },
+        "steps": [
+          {
+            "instruction": {
+              "es": "Prepara un repo con el estado deseado en 1 réplica.",
+              "en": "Prepare a repo with the desired state at 1 replica."
+            },
+            "command": "mkdir -p ~/practica/iac && git init -b main ~/practica/iac && git -C ~/practica/iac config user.email alumno@ejemplo.com && git -C ~/practica/iac config user.name Alumno && printf 'replicas: 1\\n' > ~/practica/iac/servicio.txt && git -C ~/practica/iac add servicio.txt && git -C ~/practica/iac commit -m \"estado inicial\"",
+            "expected": {
+              "es": "El commit dice estado inicial y 1 file changed.",
+              "en": "The commit says estado inicial and 1 file changed."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Guarda una copia y sube las réplicas a 2.",
+              "en": "Save a copy and raise replicas to 2."
+            },
+            "command": "cp ~/practica/iac/servicio.txt ~/practica/iac/antes.txt && printf 'replicas: 2\\n' > ~/practica/iac/servicio.txt",
+            "expected": {
+              "es": "servicio.txt dice replicas: 2. antes.txt sigue en 1.",
+              "en": "servicio.txt says replicas: 2. antes.txt is still at 1."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Lee el diff unificado.",
+              "en": "Read the unified diff."
+            },
+            "command": "diff -u ~/practica/iac/antes.txt ~/practica/iac/servicio.txt || true",
+            "expected": {
+              "es": "Una línea con -replicas: 1 y otra con +replicas: 2.",
+              "en": "One line with -replicas: 1 and another with +replicas: 2."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Mira el mismo cambio como lo vería un pull request.",
+              "en": "Look at the same change the way a pull request would."
+            },
+            "command": "git -C ~/practica/iac diff -- servicio.txt",
+            "expected": {
+              "es": "El diff de git muestra el mismo menos y el mismo más.",
+              "en": "The git diff shows the same minus and the same plus."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Commitea solo si el diff era el que querías.",
+              "en": "Commit only if the diff was the one you wanted."
+            },
+            "command": "git -C ~/practica/iac add servicio.txt && git -C ~/practica/iac commit -m \"sube a 2 replicas\"",
+            "expected": {
+              "es": "Un commit nuevo. git status dice working tree clean.",
+              "en": "A new commit. git status says working tree clean."
+            }
+          }
+        ]
+      },
+      "quiz": [
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "El diff muestra -replicas: 1 y +replicas: 2. ¿Qué todavía no pasó?",
+            "en": "The diff shows -replicas: 1 and +replicas: 2. What has not happened yet?"
+          },
+          "options": {
+            "es": [
+              "El archivo deseado ya dice 2, pero el mundo real no cambió por leer el diff",
+              "Se borró el repositorio",
+              "Se aplicó el cambio en producción",
+              "Se perdió el commit anterior"
+            ],
+            "en": [
+              "The desired file already says 2, but reading the diff did not change the real world",
+              "The repository was deleted",
+              "The change was applied in production",
+              "The previous commit was lost"
+            ]
+          },
+          "correct": 0,
+          "explanation": {
+            "es": "Leer el diff no aplica. Apply es otro paso.",
+            "en": "Reading the diff does not apply. Apply is a separate step."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "¿Qué comando ves en un pull request para saber qué líneas cambian?",
+            "en": "Which command do you see in a pull request to know which lines changed?"
+          },
+          "options": {
+            "es": [
+              "git status --ignored",
+              "git diff",
+              "git branch -d",
+              "git gc"
+            ],
+            "en": [
+              "git status --ignored",
+              "git diff",
+              "git branch -d",
+              "git gc"
+            ]
+          },
+          "correct": 1,
+          "explanation": {
+            "es": "git diff es el plan del archivo: menos y más, sin aplicar otra cosa.",
+            "en": "git diff is the file's plan: minus and plus, without applying anything else."
+          }
+        },
+        {
+          "type": "TRUE_FALSE",
+          "question": {
+            "es": "Un clic en la consola actualiza solo el archivo del repositorio.",
+            "en": "A click in the console updates the repository file by itself."
+          },
+          "correct": false,
+          "explanation": {
+            "es": "El clic deja drift: el mundo y el archivo dejan de coincidir.",
+            "en": "The click leaves drift: the world and the file no longer match."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "¿Cómo se llama cuando el mundo real ya no coincide con el archivo?",
+            "en": "What do you call it when the real world no longer matches the file?"
+          },
+          "options": {
+            "es": [
+              "Fmt",
+              "Lock",
+              "Drift",
+              "Digest"
+            ],
+            "en": [
+              "Fmt",
+              "Lock",
+              "Drift",
+              "Digest"
+            ]
+          },
+          "correct": 2,
+          "explanation": {
+            "es": "El siguiente plan muestra ese drift antes de tocarlo.",
+            "en": "The next plan shows that drift before you touch it."
+          }
+        }
+      ],
+      "gaps": {
+        "es": "Drift es el nombre de ese desvío: alguien cambió la consola y el archivo no se enteró. El siguiente plan lo enseña, con un destroy o un cambio que no pediste. Hasta que el código y el mundo coincidan, el apply se pelea con ese clic. La consola sirve para mirar, no para el cambio que debe sobrevivir al turno.",
+        "en": "Drift is the name of that gap: someone changed the console and the file never heard about it. The next plan shows it, as a destroy or a change you did not ask for. Until the code and the world match, apply fights that click. The console is for looking, not for the change that has to outlive the shift."
+      }
+    },
+    "monitoring": {
+      "diagram": {
+        "type": "comparison",
+        "title": {
+          "es": "Tres señales, tres preguntas",
+          "en": "Three signals, three questions"
+        },
+        "nodes": [
+          {
+            "icon": "📊",
+            "label": {
+              "es": "Métrica",
+              "en": "Metric"
+            },
+            "description": {
+              "es": "Cuántos errores por minuto.",
+              "en": "How many errors per minute."
+            }
+          },
+          {
+            "icon": "📜",
+            "label": {
+              "es": "Log",
+              "en": "Log"
+            },
+            "description": {
+              "es": "Qué pasó en una petición.",
+              "en": "What happened on one request."
+            }
+          },
+          {
+            "icon": "🚨",
+            "label": {
+              "es": "Alerta",
+              "en": "Alert"
+            },
+            "description": {
+              "es": "Avisa aunque nadie mire el panel.",
+              "en": "It notifies even if nobody watches the dashboard."
+            }
+          }
+        ]
+      },
+      "terminal": [
+        {
+          "command": "df -h /",
+          "output": "Filesystem      Size  Used Avail Use% Mounted on\n/dev/vda1        40G   18G   22G  45% /",
+          "explanation": {
+            "es": "Mira Use%. El tamaño exacto cambia de máquina en máquina. 45% todavía no es una alerta.",
+            "en": "Look at Use%. The exact size changes from machine to machine. 45% is not an alert yet."
+          }
+        },
+        {
+          "command": "grep -c '^500$' ~/practica/obs/codigos.txt",
+          "output": "1",
+          "explanation": {
+            "es": "El 1 es un conteo: de cuatro códigos, uno es 500. Esa cuenta es una métrica, no el log de la petición.",
+            "en": "The 1 is a count: of four codes, one is 500. That count is a metric, not the request's log."
+          }
+        },
+        {
+          "command": "grep '^500$' ~/practica/obs/codigos.txt",
+          "output": "500",
+          "explanation": {
+            "es": "Esta salida es el suceso, no la tasa. Sin el conteo no sabes si fue uno o mil.",
+            "en": "This output is the event, not the rate. Without the count you do not know whether it was one or a thousand."
+          }
+        }
+      ],
+      "practice": {
+        "title": {
+          "es": "Separa el conteo del suceso",
+          "en": "Separate the count from the event"
+        },
+        "goal": {
+          "es": "Tener un número de errores y una línea que representa un caso.",
+          "en": "Have an error count and a line that stands for one case."
+        },
+        "steps": [
+          {
+            "instruction": {
+              "es": "Crea cuatro códigos de respuesta de práctica.",
+              "en": "Create four practice response codes."
+            },
+            "command": "mkdir -p ~/practica/obs && printf '200\\n200\\n500\\n200\\n' > ~/practica/obs/codigos.txt",
+            "expected": {
+              "es": "El archivo tiene cuatro líneas.",
+              "en": "The file has four lines."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Cuenta cuántos 500 hay.",
+              "en": "Count how many 500s there are."
+            },
+            "command": "grep -c '^500$' ~/practica/obs/codigos.txt",
+            "expected": {
+              "es": "Imprime 1.",
+              "en": "It prints 1."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Mira la línea del error, no el conteo.",
+              "en": "Look at the error line, not the count."
+            },
+            "command": "grep -n '^500$' ~/practica/obs/codigos.txt",
+            "expected": {
+              "es": "3:500. El 3 es la línea del suceso.",
+              "en": "3:500. The 3 is the line of the event."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Lee el porcentaje de uso del disco raíz.",
+              "en": "Read the root disk usage percentage."
+            },
+            "command": "df -h /",
+            "expected": {
+              "es": "Una fila con Use% para el filesystem montado en /.",
+              "en": "One row with Use% for the filesystem mounted on /."
+            }
+          }
+        ]
+      },
+      "quiz": [
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "grep -c '^500$' imprime 1. ¿Qué es ese 1?",
+            "en": "grep -c '^500$' prints 1. What is that 1?"
+          },
+          "options": {
+            "es": [
+              "El request id",
+              "Un conteo, no el detalle de la petición",
+              "El porcentaje de disco",
+              "El código de salida de df"
+            ],
+            "en": [
+              "The request id",
+              "A count, not the request detail",
+              "The disk percentage",
+              "The exit code of df"
+            ]
+          },
+          "correct": 1,
+          "explanation": {
+            "es": "grep -c cuenta líneas. El caso concreto es la línea, no el número.",
+            "en": "grep -c counts lines. The concrete case is the line, not the number."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "En df -h /, ¿qué columna dice si el disco se está llenando?",
+            "en": "In df -h /, which column says whether the disk is filling up?"
+          },
+          "options": {
+            "es": [
+              "Filesystem",
+              "Mounted on",
+              "Avail solamente",
+              "Use%"
+            ],
+            "en": [
+              "Filesystem",
+              "Mounted on",
+              "Avail only",
+              "Use%"
+            ]
+          },
+          "correct": 3,
+          "explanation": {
+            "es": "Use% es la proporción. El tamaño en G cambia según el disco.",
+            "en": "Use% is the share. The size in G changes with the disk."
+          }
+        },
+        {
+          "type": "TRUE_FALSE",
+          "question": {
+            "es": "Un panel abierto sustituye a la alerta.",
+            "en": "An open dashboard replaces the alert."
+          },
+          "correct": false,
+          "explanation": {
+            "es": "El panel espera a que alguien mire. La alerta tiene que salir sola.",
+            "en": "The dashboard waits for someone to look. The alert has to go out on its own."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "¿Qué falta si solo guardas la línea 500 y no el conteo?",
+            "en": "What is missing if you only keep the 500 line and not the count?"
+          },
+          "options": {
+            "es": [
+              "Saber si el fallo es uno o muchos por minuto",
+              "El nombre del archivo",
+              "El hash del commit",
+              "El puerto 22"
+            ],
+            "en": [
+              "Knowing whether the failure is one or many per minute",
+              "The file name",
+              "The commit hash",
+              "Port 22"
+            ]
+          },
+          "correct": 0,
+          "explanation": {
+            "es": "La línea es el log. La tasa es la métrica.",
+            "en": "The line is the log. The rate is the metric."
+          }
+        }
+      ],
+      "gaps": {
+        "es": "Métrica y log no alcanzan cuando la petición cruza varios servicios. La traza sigue ese camino y comparte un id con el log. La métrica no lleva ese id: si lo hiciera, habría una serie por petición. Con solo logs no sabes si el fallo es uno o mil por minuto.",
+        "en": "A metric and a log are not enough when the request crosses several services. A trace follows that path and shares an id with the log. The metric does not carry that id: if it did, there would be one series per request. With only logs you do not know whether the failure is one or a thousand per minute."
+      }
+    },
+    "incidents": {
+      "diagram": {
+        "type": "flowchart",
+        "title": {
+          "es": "Durante la caída y después",
+          "en": "During the outage and after"
+        },
+        "nodes": [
+          {
+            "icon": "👀",
+            "label": {
+              "es": "Detectar",
+              "en": "Detect"
+            },
+            "description": {
+              "es": "La alerta o un usuario avisan del impacto.",
+              "en": "An alert or a user reports the impact."
+            }
+          },
+          {
+            "icon": "⏪",
+            "label": {
+              "es": "Mitigar",
+              "en": "Mitigate"
+            },
+            "description": {
+              "es": "Vuelves atrás o subes réplicas.",
+              "en": "You roll back or add replicas."
+            }
+          },
+          {
+            "icon": "📣",
+            "label": {
+              "es": "Avisar",
+              "en": "Tell people"
+            },
+            "description": {
+              "es": "Una frase dice qué está roto y qué sigue.",
+              "en": "One sentence says what is broken and what still works."
+            }
+          },
+          {
+            "icon": "📝",
+            "label": {
+              "es": "Escribir",
+              "en": "Write it up"
+            },
+            "description": {
+              "es": "Causa, detección y un cambio con dueño.",
+              "en": "Cause, detection, and a change with an owner."
+            }
+          }
+        ]
+      },
+      "terminal": [
+        {
+          "command": "git -C ~/practica/incidente log --oneline -3",
+          "output": "5dc2c37 Revert \"cambio malo\"\n46d000a cambio malo\nafac985 primer cambio",
+          "explanation": {
+            "es": "El revert es un commit nuevo encima. No borra la historia: la deshace.",
+            "en": "The revert is a new commit on top. It does not erase history: it undoes it."
+          }
+        },
+        {
+          "command": "git -C ~/practica/incidente show --stat HEAD",
+          "output": "commit 5dc2c374897aa0b79c4cce8725d8baa4e503e895\nAuthor: Alumno <alumno@ejemplo.com>\n\n    Revert \"cambio malo\"\n\n app.txt | 1 -\n 1 file changed, 1 deletion(-)",
+          "explanation": {
+            "es": "1 deletion(-) es la mitigación: se fue la línea bug. El hash y la fecha cambian; el mensaje Revert no.",
+            "en": "1 deletion(-) is the mitigation: the bug line is gone. The hash and the date change; the Revert message does not."
+          }
+        }
+      ],
+      "practice": {
+        "title": {
+          "es": "Revierte un commit malo",
+          "en": "Revert a bad commit"
+        },
+        "goal": {
+          "es": "Mitigar un cambio de práctica con git revert y dejar la historia visible.",
+          "en": "Mitigate a practice change with git revert and leave the history visible."
+        },
+        "steps": [
+          {
+            "instruction": {
+              "es": "Crea un repo con un archivo sano.",
+              "en": "Create a repo with a healthy file."
+            },
+            "command": "mkdir -p ~/practica/incidente && git init -b main ~/practica/incidente && git -C ~/practica/incidente config user.email alumno@ejemplo.com && git -C ~/practica/incidente config user.name Alumno && printf 'hola\\n' > ~/practica/incidente/app.txt && git -C ~/practica/incidente add app.txt && git -C ~/practica/incidente commit -m \"primer cambio\"",
+            "expected": {
+              "es": "El log muestra primer cambio.",
+              "en": "The log shows primer cambio."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Introduce una línea mala y commitéala.",
+              "en": "Introduce a bad line and commit it."
+            },
+            "command": "printf 'bug\\n' >> ~/practica/incidente/app.txt && git -C ~/practica/incidente add app.txt && git -C ~/practica/incidente commit -m \"cambio malo\"",
+            "expected": {
+              "es": "app.txt termina en bug y hay un commit cambio malo.",
+              "en": "app.txt ends in bug and there is a cambio malo commit."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Mitiga con revert, sin reescribir la historia.",
+              "en": "Mitigate with revert, without rewriting history."
+            },
+            "command": "git -C ~/practica/incidente revert --no-edit HEAD",
+            "expected": {
+              "es": "Un commit cuyo mensaje empieza por Revert \"cambio malo\".",
+              "en": "A commit whose message starts with Revert \"cambio malo\"."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Comprueba que la línea bug ya no está y que los tres commits siguen.",
+              "en": "Check that the bug line is gone and that the three commits remain."
+            },
+            "command": "grep bug ~/practica/incidente/app.txt || echo 'sin bug'; git -C ~/practica/incidente log --oneline -3",
+            "expected": {
+              "es": "Imprime sin bug y tres commits: Revert, cambio malo y primer cambio.",
+              "en": "It prints sin bug and three commits: Revert, cambio malo, and primer cambio."
+            }
+          }
+        ]
+      },
+      "quiz": [
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "git log muestra Revert \"cambio malo\" encima de cambio malo. ¿Qué pasó?",
+            "en": "git log shows Revert \"cambio malo\" on top of cambio malo. What happened?"
+          },
+          "options": {
+            "es": [
+              "Se borró el repositorio",
+              "Se reescribió la historia con push --force",
+              "Un commit nuevo deshizo el cambio y dejó el malo visible",
+              "git status limpió el disco"
+            ],
+            "en": [
+              "The repository was deleted",
+              "History was rewritten with push --force",
+              "A new commit undid the change and left the bad one visible",
+              "git status cleaned the disk"
+            ]
+          },
+          "correct": 2,
+          "explanation": {
+            "es": "Revert suma un commit. El incidente queda en la línea de tiempo.",
+            "en": "Revert adds a commit. The incident stays on the timeline."
+          }
+        },
+        {
+          "type": "TRUE_FALSE",
+          "question": {
+            "es": "Durante la caída, lo primero es el informe de quién se equivocó.",
+            "en": "During the outage, the first thing is the report of who made the mistake."
+          },
+          "correct": false,
+          "explanation": {
+            "es": "Primero se baja el impacto. La causa se escribe cuando el servicio volvió.",
+            "en": "First you reduce the impact. The cause is written once the service is back."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "¿Qué comando deshace el último commit con un commit nuevo?",
+            "en": "Which command undoes the last commit with a new commit?"
+          },
+          "options": {
+            "es": [
+              "git revert HEAD",
+              "git reset --hard en el remoto de otra persona",
+              "git clean -fd",
+              "git blame app.txt"
+            ],
+            "en": [
+              "git revert HEAD",
+              "git reset --hard on someone else's remote",
+              "git clean -fd",
+              "git blame app.txt"
+            ]
+          },
+          "correct": 0,
+          "explanation": {
+            "es": "git revert HEAD crea el commit inverso. No borra el anterior.",
+            "en": "git revert HEAD creates the inverse commit. It does not delete the previous one."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "Mitigar y resolver se diferencian en que…",
+            "en": "Mitigating and resolving differ in that…"
+          },
+          "options": {
+            "es": [
+              "Son el mismo paso",
+              "Mitigar baja el impacto ya; resolver es el arreglo de fondo",
+              "Resolver se hace antes de avisar",
+              "Mitigar borra los logs"
+            ],
+            "en": [
+              "They are the same step",
+              "Mitigating reduces the impact now; resolving is the lasting fix",
+              "Resolving happens before you tell anyone",
+              "Mitigating deletes the logs"
+            ]
+          },
+          "correct": 1,
+          "explanation": {
+            "es": "El revert de hoy mitiga. El test que evita la repetición resuelve.",
+            "en": "Today's revert mitigates. The test that prevents a repeat resolves."
+          }
+        }
+      ],
+      "gaps": {
+        "es": "Mitigar no cierra el incidente. Mitigar baja el impacto ahora: revertir, subir réplicas o cortar tráfico. Resolver es el cambio de fondo y va después, con el escrito. Una frase de impacto (qué falla y qué sigue funcionando) evita que cada persona cuente una historia distinta. En el texto original, «escalar» en español se lee como llamar a otra persona; en inglés la lección dice scale, o sea subir réplicas.",
+        "en": "Mitigating does not close the incident. Mitigating reduces the impact now: revert, add replicas, or cut traffic. Resolving is the lasting change and comes afterwards, with the write-up. One impact sentence (what fails and what still works) stops everyone from telling a different story. In the original text, Spanish «escalar» reads as paging another person; the English lesson says scale, meaning add replicas."
+      },
+      "fixes": {
+        "concept": {
+          "es": "Un incidente tiene un responsable de la coordinación, una línea de tiempo y una acción de mitigación (revertir, subir réplicas o cortar tráfico). Se comunica el impacto en lenguaje claro. Después, un escrito breve: qué pasó, qué lo detectó, qué se cambió para que no se repita. Sin lista de culpables.",
+          "en": "An incident has someone coordinating, a timeline, and a mitigation (revert, add replicas, or cut traffic). Impact is communicated in plain language. Afterwards, a short write-up: what happened, what detected it, what changed so it does not repeat. No list of culprits."
+        }
+      }
+    },
+    "continuous-improvement": {
+      "diagram": {
+        "type": "flowchart",
+        "title": {
+          "es": "De la tarea repetida al número",
+          "en": "From a repeated task to a number"
+        },
+        "nodes": [
+          {
+            "icon": "🔁",
+            "label": {
+              "es": "Repetición",
+              "en": "Repetition"
+            },
+            "description": {
+              "es": "La misma tarea a mano, otra vez.",
+              "en": "The same task by hand, again."
+            }
+          },
+          {
+            "icon": "📜",
+            "label": {
+              "es": "Script",
+              "en": "Script"
+            },
+            "description": {
+              "es": "El paso queda en el repo y se puede correr.",
+              "en": "The step lives in the repo and can be run."
+            }
+          },
+          {
+            "icon": "📊",
+            "label": {
+              "es": "Número",
+              "en": "Number"
+            },
+            "description": {
+              "es": "Mides entrega y recuperación.",
+              "en": "You measure delivery and recovery."
+            }
+          },
+          {
+            "icon": "👤",
+            "label": {
+              "es": "Dueño",
+              "en": "Owner"
+            },
+            "description": {
+              "es": "La acción del incidente tiene una persona.",
+              "en": "The incident action has a person."
+            }
+          }
+        ]
+      },
+      "terminal": [
+        {
+          "command": "~/practica/mejora/saludo.sh",
+          "output": "hola",
+          "explanation": {
+            "es": "El script imprime lo mismo cada vez. Esa es la tarea que ya no depende de la memoria.",
+            "en": "The script prints the same thing every time. That is the task that no longer depends on memory."
+          }
+        },
+        {
+          "command": "git -C ~/practica/mejora log --oneline",
+          "output": "09e91fa automatiza el saludo\n5864d41 primer cambio",
+          "explanation": {
+            "es": "Los hashes cambian en tu máquina. Los mensajes no: arriba queda la automatización.",
+            "en": "The hashes change on your machine. The messages do not: the automation stays on top."
+          }
+        }
+      ],
+      "practice": {
+        "title": {
+          "es": "Convierte un paso en un script",
+          "en": "Turn a step into a script"
+        },
+        "goal": {
+          "es": "Dejar un saludo repetible en el repo y verlo en el log.",
+          "en": "Leave a repeatable greeting in the repo and see it in the log."
+        },
+        "steps": [
+          {
+            "instruction": {
+              "es": "Crea un repo de práctica.",
+              "en": "Create a practice repo."
+            },
+            "command": "mkdir -p ~/practica/mejora && git init -b main ~/practica/mejora && git -C ~/practica/mejora config user.email alumno@ejemplo.com && git -C ~/practica/mejora config user.name Alumno && printf 'nota\\n' > ~/practica/mejora/nota.txt && git -C ~/practica/mejora add nota.txt && git -C ~/practica/mejora commit -m \"primer cambio\"",
+            "expected": {
+              "es": "Hay un commit primer cambio.",
+              "en": "There is a primer cambio commit."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Escribe el script y dale permiso de ejecución.",
+              "en": "Write the script and make it executable."
+            },
+            "command": "printf '#!/bin/sh\\necho hola\\n' > ~/practica/mejora/saludo.sh && chmod +x ~/practica/mejora/saludo.sh",
+            "expected": {
+              "es": "ls -l muestra x en saludo.sh.",
+              "en": "ls -l shows x on saludo.sh."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Corre el script.",
+              "en": "Run the script."
+            },
+            "command": "~/practica/mejora/saludo.sh",
+            "expected": {
+              "es": "Imprime hola.",
+              "en": "It prints hola."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Commitea el script y mira el log.",
+              "en": "Commit the script and look at the log."
+            },
+            "command": "git -C ~/practica/mejora add saludo.sh && git -C ~/practica/mejora commit -m \"automatiza el saludo\" && git -C ~/practica/mejora log --oneline",
+            "expected": {
+              "es": "Dos commits. El de arriba es automatiza el saludo.",
+              "en": "Two commits. The top one is automatiza el saludo."
+            }
+          }
+        ]
+      },
+      "quiz": [
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "Correr ~/practica/mejora/saludo.sh imprime hola. ¿Qué ganaste?",
+            "en": "Running ~/practica/mejora/saludo.sh prints hola. What did you gain?"
+          },
+          "options": {
+            "es": [
+              "Un paso que sale igual cada vez, guardado en el repo",
+              "Un panel de métricas",
+              "Permiso de root",
+              "El borrado del historial"
+            ],
+            "en": [
+              "A step that comes out the same every time, stored in the repo",
+              "A metrics dashboard",
+              "Root permission",
+              "History deleted"
+            ]
+          },
+          "correct": 0,
+          "explanation": {
+            "es": "El script es la tarea repetida hecha explícita.",
+            "en": "The script is the repeated task made explicit."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "¿Qué comando deja el script en la historia del repo?",
+            "en": "Which command leaves the script in the repo history?"
+          },
+          "options": {
+            "es": [
+              "chmod +x saludo.sh",
+              "git commit, después de git add",
+              "echo hola",
+              "git status"
+            ],
+            "en": [
+              "chmod +x saludo.sh",
+              "git commit, after git add",
+              "echo hola",
+              "git status"
+            ]
+          },
+          "correct": 1,
+          "explanation": {
+            "es": "chmod solo cambia el permiso local. El commit es el que se puede repetir en otra máquina.",
+            "en": "chmod only changes the local permission. The commit is what can be repeated on another machine."
+          }
+        },
+        {
+          "type": "TRUE_FALSE",
+          "question": {
+            "es": "Una acción posterior al incidente puede quedarse solo en el chat.",
+            "en": "An action after an incident can stay only in chat."
+          },
+          "correct": false,
+          "explanation": {
+            "es": "Sin dueño y sin un cambio en el repo, no ocurre.",
+            "en": "Without an owner and a change in the repo, it does not happen."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "¿Cuál de estos números no está en las cuatro medidas DORA?",
+            "en": "Which of these numbers is not one of the four DORA measures?"
+          },
+          "options": {
+            "es": [
+              "Cada cuánto se despliega",
+              "Tiempo desde el commit hasta el usuario",
+              "Cuántos servidores físicos hay en el rack",
+              "Tiempo hasta recuperar y porcentaje de cambios que fallan"
+            ],
+            "en": [
+              "How often you deploy",
+              "Time from commit to user",
+              "How many physical servers are in the rack",
+              "Time to recover and the share of changes that fail"
+            ]
+          },
+          "correct": 2,
+          "explanation": {
+            "es": "DORA mira entrega y fallo, no el inventario del rack.",
+            "en": "DORA looks at delivery and failure, not the rack inventory."
+          }
+        }
+      ],
+      "gaps": {
+        "es": "Para saber si la mejora es real se usan cuatro números, las medidas DORA: cada cuánto se despliega, cuánto tarda un commit en llegar al usuario, qué porcentaje de cambios falla y cuánto se tarda en recuperar. La lección nombra el tiempo de entregar y el de recuperar. Sin la frecuencia y sin la tasa de fallo, se celebra la velocidad y se esconde el incidente.",
+        "en": "To know whether the improvement is real you use four numbers, the DORA measures: how often you deploy, how long a commit takes to reach the user, what share of changes fail, and how long recovery takes. The lesson names time to deliver and time to recover. Without frequency and the failure rate, you celebrate speed and hide the incident."
+      }
+    },
+    "putting-it-together": {
+      "diagram": {
+        "type": "flowchart",
+        "title": {
+          "es": "El circuito mínimo",
+          "en": "The minimum loop"
+        },
+        "nodes": [
+          {
+            "icon": "📝",
+            "label": {
+              "es": "PR",
+              "en": "PR"
+            },
+            "description": {
+              "es": "El cambio entra con revisión.",
+              "en": "The change enters with review."
+            }
+          },
+          {
+            "icon": "✅",
+            "label": {
+              "es": "Prueba",
+              "en": "Test"
+            },
+            "description": {
+              "es": "CI corre lo mismo cada vez.",
+              "en": "CI runs the same thing every time."
+            }
+          },
+          {
+            "icon": "📦",
+            "label": {
+              "es": "Digest",
+              "en": "Digest"
+            },
+            "description": {
+              "es": "La imagen queda identificada por su hash.",
+              "en": "The image is identified by its hash."
+            }
+          },
+          {
+            "icon": "🌐",
+            "label": {
+              "es": "Proxy",
+              "en": "Proxy"
+            },
+            "description": {
+              "es": "Nginx manda tráfico a esa versión.",
+              "en": "Nginx sends traffic to that version."
+            }
+          },
+          {
+            "icon": "📊",
+            "label": {
+              "es": "Métrica",
+              "en": "Metric"
+            },
+            "description": {
+              "es": "La tasa de error vigila el cambio.",
+              "en": "The error rate watches the change."
+            }
+          },
+          {
+            "icon": "⏪",
+            "label": {
+              "es": "Vuelta",
+              "en": "Way back"
+            },
+            "description": {
+              "es": "Si empeora, vuelves al digest anterior.",
+              "en": "If it gets worse, you return to the previous digest."
+            }
+          }
+        ]
+      },
+      "terminal": [
+        {
+          "command": "git -C ~/practica/circuito hash-object app.txt",
+          "output": "5c1b14949828006ed75a3e8858957f86a2f7e2eb",
+          "explanation": {
+            "es": "Ese id sale del contenido hola seguido de un salto de línea. Si cambia un byte, cambia el id. Un digest de imagen hace lo mismo con la imagen.",
+            "en": "That id comes from the content hola followed by a newline. If one byte changes, the id changes. An image digest does the same for the image."
+          }
+        },
+        {
+          "command": "git -C ~/practica/circuito hash-object app.txt",
+          "output": "3882275233f9fdd4517c9018335ec092b4966abd",
+          "explanation": {
+            "es": "Esta segunda salida es de hola, un salto de línea y bug. No reutilices el id anterior: ya no es el mismo artefacto.",
+            "en": "This second output is from hola, a newline, and bug. Do not reuse the previous id: it is no longer the same artifact."
+          }
+        }
+      ],
+      "practice": {
+        "title": {
+          "es": "Identifica el artefacto",
+          "en": "Identify the artifact"
+        },
+        "goal": {
+          "es": "Ver que el id del archivo cambia cuando cambia el contenido, igual que un digest.",
+          "en": "See that the file id changes when the content changes, the same way a digest does."
+        },
+        "steps": [
+          {
+            "instruction": {
+              "es": "Crea el repo y el archivo hola.",
+              "en": "Create the repo and the hola file."
+            },
+            "command": "mkdir -p ~/practica/circuito && git init -b main ~/practica/circuito && git -C ~/practica/circuito config user.email alumno@ejemplo.com && git -C ~/practica/circuito config user.name Alumno && printf 'hola\\n' > ~/practica/circuito/app.txt && git -C ~/practica/circuito add app.txt && git -C ~/practica/circuito commit -m \"artefacto\"",
+            "expected": {
+              "es": "Hay un commit artefacto.",
+              "en": "There is an artefacto commit."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Calcula el id del archivo sano.",
+              "en": "Compute the id of the healthy file."
+            },
+            "command": "git -C ~/practica/circuito hash-object app.txt",
+            "expected": {
+              "es": "5c1b14949828006ed75a3e8858957f86a2f7e2eb",
+              "en": "5c1b14949828006ed75a3e8858957f86a2f7e2eb"
+            }
+          },
+          {
+            "instruction": {
+              "es": "Agrega una línea y vuelve a calcular el id.",
+              "en": "Add a line and compute the id again."
+            },
+            "command": "printf 'bug\\n' >> ~/practica/circuito/app.txt && git -C ~/practica/circuito hash-object app.txt",
+            "expected": {
+              "es": "Un id distinto de 5c1b14949828006ed75a3e8858957f86a2f7e2eb.",
+              "en": "An id different from 5c1b14949828006ed75a3e8858957f86a2f7e2eb."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Vuelve al contenido anterior y comprueba que el id regresa.",
+              "en": "Return to the previous content and check that the id comes back."
+            },
+            "command": "git -C ~/practica/circuito checkout -- app.txt && git -C ~/practica/circuito hash-object app.txt",
+            "expected": {
+              "es": "Otra vez 5c1b14949828006ed75a3e8858957f86a2f7e2eb.",
+              "en": "5c1b14949828006ed75a3e8858957f86a2f7e2eb again."
+            }
+          }
+        ]
+      },
+      "quiz": [
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "git hash-object devuelve otro id después de agregar bug. ¿Qué significa?",
+            "en": "git hash-object returns another id after adding bug. What does it mean?"
+          },
+          "options": {
+            "es": [
+              "El archivo es otro artefacto. El id viejo ya no lo nombra.",
+              "Git borró el commit",
+              "El id latest sigue siendo válido",
+              "El disco se llenó"
+            ],
+            "en": [
+              "The file is a different artifact. The old id no longer names it.",
+              "Git deleted the commit",
+              "The id latest is still valid",
+              "The disk filled up"
+            ]
+          },
+          "correct": 0,
+          "explanation": {
+            "es": "El id sigue al contenido. Por eso el despliegue guarda el digest, no una etiqueta móvil.",
+            "en": "The id follows the content. That is why the deploy stores the digest, not a moving tag."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "¿Qué comando calcula el id del contenido de app.txt?",
+            "en": "Which command computes the content id of app.txt?"
+          },
+          "options": {
+            "es": [
+              "git status",
+              "git hash-object app.txt",
+              "git remote -v",
+              "git branch"
+            ],
+            "en": [
+              "git status",
+              "git hash-object app.txt",
+              "git remote -v",
+              "git branch"
+            ]
+          },
+          "correct": 1,
+          "explanation": {
+            "es": "hash-object imprime el id del archivo, sin crear un commit.",
+            "en": "hash-object prints the file id, without creating a commit."
+          }
+        },
+        {
+          "type": "TRUE_FALSE",
+          "question": {
+            "es": "Volver al digest de la imagen deshace también una migración de la base.",
+            "en": "Returning to the image digest also undoes a database migration."
+          },
+          "correct": false,
+          "explanation": {
+            "es": "El digest nombra la app. El esquema de la base es otro cambio.",
+            "en": "The digest names the app. The database schema is a different change."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "En el circuito, el secreto…",
+            "en": "In the loop, the secret…"
+          },
+          "options": {
+            "es": [
+              "Va en el mensaje del commit",
+              "Va en la etiqueta latest",
+              "No entra a git",
+              "Se imprime en el access_log"
+            ],
+            "en": [
+              "Goes in the commit message",
+              "Goes in the latest tag",
+              "Does not enter git",
+              "Is printed in the access_log"
+            ]
+          },
+          "correct": 2,
+          "explanation": {
+            "es": "El artefacto se identifica. El secreto se entrega al arrancar, fuera del repo.",
+            "en": "The artifact is identified. The secret is delivered at start, outside the repo."
+          }
+        }
+      ],
+      "gaps": {
+        "es": "Volver al digest anterior deshace la aplicación, no la base. Si el cambio migró una tabla, el código viejo puede no arrancar contra el esquema nuevo. El circuito mínimo necesita una migración que el código anterior todavía entienda, o un backup que ya hayas restaurado una vez. latest no sirve como nombre de vuelta: esa etiqueta se mueve.",
+        "en": "Returning to the previous digest undoes the application, not the database. If the change migrated a table, the old code may not start against the new schema. The minimum loop needs a migration the previous code still understands, or a backup you have already restored once. latest does not work as the name you return to: that tag moves."
+      }
+    }
+  }
+}

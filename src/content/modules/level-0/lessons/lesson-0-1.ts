@@ -138,7 +138,7 @@ Hardware without software is like a musical instrument without a musician: it ha
         text: `La **CPU** (Central Processing Unit o Unidad Central de Procesamiento) es el "cerebro" del computador. Ejecuta todas las instrucciones de los programas.
 
 **Características importantes:**
-- **Velocidad (GHz)**: Cuántas operaciones puede realizar por segundo
+- **Velocidad (GHz)**: Cuántos miles de millones de ciclos de reloj hace por segundo. Un ciclo no equivale siempre a una instrucción
 - **Núcleos**: Múltiples "cerebros" trabajando en paralelo
 - **Arquitectura**: x86_64 (Intel/AMD) o ARM (móviles, Apple Silicon)
 
@@ -149,7 +149,7 @@ Cuando abres un programa, la CPU lee sus instrucciones y las ejecuta una por una
         text: `The **CPU** (Central Processing Unit) is the "brain" of the computer. It executes all program instructions.
 
 **Important characteristics:**
-- **Speed (GHz)**: How many operations it can perform per second
+- **Speed (GHz)**: How many billions of clock cycles it performs per second. One cycle is not always one instruction
 - **Cores**: Multiple "brains" working in parallel
 - **Architecture**: x86_64 (Intel/AMD) or ARM (mobile, Apple Silicon)
 
@@ -201,7 +201,7 @@ When you open a program, it loads from the disk into RAM so the CPU can quickly 
 |------|-------------|-----------|-------------|
 | **HDD** | Discos magnéticos giratorios | Lento | Media |
 | **SSD** | Memoria flash, sin partes móviles | Rápido | Alta |
-| **NVMe** | SSD conectado directamente al CPU | Muy rápido | Alta |
+| **NVMe** | SSD que va por PCIe, no por SATA | Muy rápido | Alta |
 
 El sistema operativo, tus programas y archivos se guardan aquí.`,
       },
@@ -215,7 +215,7 @@ El sistema operativo, tus programas y archivos se guardan aquí.`,
 |------|-------------|-------|------------|
 | **HDD** | Spinning magnetic disks | Slow | Medium |
 | **SSD** | Flash memory, no moving parts | Fast | High |
-| **NVMe** | SSD connected directly to CPU | Very fast | High |
+| **NVMe** | SSD that uses PCIe, not SATA | Very fast | High |
 
 The operating system, your programs and files are stored here.`,
       },
@@ -389,8 +389,8 @@ export const lesson01Quiz: Quiz = {
       },
       correctAnswer: "1",
       explanation: {
-        es: "Cuando la RAM se llena, el sistema usa el disco como memoria virtual, lo cual es mucho más lento.",
-        en: "When RAM fills up, the system uses the disk as virtual memory, which is much slower.",
+        es: "Cuando la RAM se llena, el kernel mueve páginas poco usadas al swap, en el disco. Ese disco es mucho más lento que la RAM.",
+        en: "When RAM fills up, the kernel moves rarely used pages to swap, on disk. That disk is much slower than RAM.",
       },
       points: 5,
     },

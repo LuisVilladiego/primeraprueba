@@ -13,7 +13,7 @@ export const lesson03Content: ContentBlock[] = [
 En esta lección aprenderás:
 - Qué es un proceso y cómo se crea
 - Cómo el sistema operativo gestiona la memoria
-- La diferencia entre RAM y memoria virtual
+- La diferencia entre memoria virtual y swap
 - Por qué un sistema puede volverse lento`,
       },
       en: {
@@ -23,7 +23,7 @@ En esta lección aprenderás:
 In this lesson you will learn:
 - What a process is and how it's created
 - How the operating system manages memory
-- The difference between RAM and virtual memory
+- The difference between virtual memory and swap
 - Why a system can become slow`,
       },
     },
@@ -38,8 +38,8 @@ In this lesson you will learn:
         text: `Un **proceso** es un programa en ejecución. Cuando haces doble clic en un programa, el sistema:
 
 1. Lee el programa del disco
-2. Lo carga en la memoria RAM
-3. Crea un proceso con un identificador único (PID)
+2. Crea un espacio de memoria virtual y trae a la RAM las partes que va a ejecutar
+3. Le asigna un identificador único (PID)
 4. Comienza a ejecutar las instrucciones
 
 Un programa puede generar múltiples procesos, y un proceso puede tener múltiples hilos (threads).`,
@@ -49,8 +49,8 @@ Un programa puede generar múltiples procesos, y un proceso puede tener múltipl
         text: `A **process** is a running program. When you double-click a program, the system:
 
 1. Reads the program from disk
-2. Loads it into RAM memory
-3. Creates a process with a unique identifier (PID)
+2. Creates a virtual memory space and brings into RAM the parts it will run
+3. Assigns a unique identifier (PID)
 4. Starts executing instructions
 
 A program can generate multiple processes, and a process can have multiple threads.`,
@@ -111,25 +111,27 @@ A program can generate multiple processes, and a process can have multiple threa
     content: {
       es: {
         title: "El Scheduler (Planificador)",
-        text: `La CPU solo puede ejecutar un proceso a la vez (por núcleo). El **scheduler** es la parte del kernel que decide qué proceso se ejecuta en cada momento.
+        text: `Cada CPU lógico ejecuta un hilo a la vez. El **scheduler** es la parte del kernel que decide cuál.
 
 **Cómo funciona:**
-- Divide el tiempo de CPU en pequeños fragmentos (time slices)
-- Alterna entre procesos tan rápido que parece que todos se ejecutan simultáneamente
-- Prioriza procesos según su importancia
+- Reparte el tiempo en turnos muy cortos (time slices)
+- Alterna tan rápido que parece que todo corre junto
+- Si el chip tiene varios núcleos, varios hilos corren de verdad al mismo tiempo
+- Prioriza según la importancia del proceso
 
-Esto se llama **multitarea** y es lo que permite tener múltiples programas abiertos al mismo tiempo.`,
+Esto se llama **multitarea** y es lo que permite tener varios programas abiertos.`,
       },
       en: {
         title: "The Scheduler",
-        text: `The CPU can only execute one process at a time (per core). The **scheduler** is the part of the kernel that decides which process runs at any given moment.
+        text: `Each logical CPU runs one thread at a time. The **scheduler** is the part of the kernel that decides which one.
 
 **How it works:**
-- Divides CPU time into small fragments (time slices)
-- Alternates between processes so fast it seems they all run simultaneously
-- Prioritizes processes according to their importance
+- It splits time into very short turns (time slices)
+- It switches so fast that everything seems to run together
+- If the chip has several cores, several threads really run at the same time
+- It prioritizes according to the process's importance
 
-This is called **multitasking** and is what allows having multiple programs open at the same time.`,
+This is called **multitasking** and is what allows several programs to stay open.`,
       },
     },
   },
@@ -167,31 +169,31 @@ The operating system assigns memory to each process and **isolates them** so the
     content: {
       es: {
         title: "Memoria Virtual",
-        text: `¿Qué pasa si necesitas más RAM de la que tienes físicamente? El sistema usa **memoria virtual**.
+        text: `**Memoria virtual** y **swap** no son lo mismo.
 
-**Cómo funciona:**
-1. El sistema reserva espacio en el disco (swap)
-2. Cuando la RAM se llena, mueve datos poco usados al disco
-3. Cuando se necesitan, los trae de vuelta a la RAM
+Cada proceso ve su propia memoria virtual: direcciones que el kernel traduce a RAM real. Por eso un proceso no lee la memoria de otro. Esto existe aunque sobre RAM.
 
-**Consecuencias:**
-- Permite ejecutar más programas de los que cabrían en RAM
-- Pero el disco es MUCHO más lento que la RAM
-- Por eso un sistema con poca RAM se vuelve lento`,
+El **swap** es espacio en disco por si la RAM se llena:
+
+1. El sistema reserva ese espacio (una partición o un archivo)
+2. Mueve al disco páginas poco usadas
+3. Si hacen falta, las trae de vuelta a la RAM
+
+El disco es mucho más lento que la RAM. Si el equipo pasa el tiempo en ese ir y venir (thrashing), se siente trabado.`,
       },
       en: {
         title: "Virtual Memory",
-        text: `What happens if you need more RAM than you physically have? The system uses **virtual memory**.
+        text: `**Virtual memory** and **swap** are not the same thing.
 
-**How it works:**
-1. The system reserves space on disk (swap)
-2. When RAM fills up, it moves rarely used data to disk
-3. When needed, it brings them back to RAM
+Each process sees its own virtual memory: addresses the kernel translates to real RAM. That is why one process cannot read another's memory. This exists even when there is plenty of RAM.
 
-**Consequences:**
-- Allows running more programs than would fit in RAM
-- But disk is MUCH slower than RAM
-- That's why a system with low RAM becomes slow`,
+**Swap** is disk space for when RAM fills up:
+
+1. The system reserves that space (a partition or a file)
+2. It moves rarely used pages to disk
+3. If they are needed, it brings them back to RAM
+
+Disk is much slower than RAM. If the machine spends its time going back and forth (thrashing), it feels stuck.`,
       },
     },
   },
@@ -212,7 +214,7 @@ The operating system assigns memory to each process and **isolates them** so the
 - Un proceso tiene una fuga de memoria (memory leak)
 - Demasiados procesos ejecutándose
 
-En Linux, puedes usar comandos como \`free\`, \`top\` o \`htop\` para monitorear la memoria.`,
+En Linux, \`free -h\` muestra la RAM y el swap. \`top\` muestra qué proceso gasta más.`,
       },
       en: {
         title: "Memory Warning",
@@ -226,7 +228,7 @@ En Linux, puedes usar comandos como \`free\`, \`top\` o \`htop\` para monitorear
 - A process has a memory leak
 - Too many processes running
 
-In Linux, you can use commands like \`free\`, \`top\` or \`htop\` to monitor memory.`,
+On Linux, \`free -h\` shows RAM and swap. \`top\` shows which process uses the most.`,
       },
     },
   },
@@ -245,7 +247,7 @@ In Linux, you can use commands like \`free\`, \`top\` or \`htop\` to monitor mem
 
 ✅ Cada proceso pasa por estados: nuevo, listo, ejecutando, esperando, terminado
 
-✅ La **memoria virtual** usa el disco cuando la RAM no es suficiente
+✅ La **memoria virtual** aísla a cada proceso. El **swap** usa el disco solo cuando falta RAM
 
 ✅ Un sistema lento puede indicar problemas de memoria`,
       },
@@ -259,7 +261,7 @@ In Linux, you can use commands like \`free\`, \`top\` or \`htop\` to monitor mem
 
 ✅ Each process goes through states: new, ready, running, waiting, terminated
 
-✅ **Virtual memory** uses disk when RAM is not enough
+✅ **Virtual memory** isolates each process. **Swap** uses disk only when RAM runs out
 
 ✅ A slow system may indicate memory problems`,
       },
@@ -328,8 +330,8 @@ export const lesson03Exercises: Exercise[] = [
     slug: "virtual-memory",
     type: "MULTIPLE_CHOICE",
     question: {
-      es: "¿Por qué un computador se vuelve lento cuando usa mucha memoria virtual?",
-      en: "Why does a computer become slow when using a lot of virtual memory?",
+      es: "¿Por qué un computador se vuelve lento cuando usa mucho swap?",
+      en: "Why does a computer become slow when it uses a lot of swap?",
     },
     options: {
       es: [
@@ -347,8 +349,8 @@ export const lesson03Exercises: Exercise[] = [
     },
     correctAnswer: "1",
     explanation: {
-      es: "La memoria virtual usa el disco duro, que es miles de veces más lento que la RAM.",
-      en: "Virtual memory uses the hard drive, which is thousands of times slower than RAM.",
+      es: "El swap está en el disco, y el disco es mucho más lento que la RAM.",
+      en: "Swap lives on disk, and disk is much slower than RAM.",
     },
     hints: {
       es: ["Compara la velocidad de un SSD con la RAM"],

@@ -1,0 +1,1928 @@
+{
+  "level": 4,
+  "lessons": {
+    "ssh-intro": {
+      "fixes": {
+        "concept": {
+          "es": "El cliente es ssh. El servidor es sshd y escucha en 22/tcp. La primera vez, ssh muestra la huella SHA256 de la clave pública del servidor. known_hosts guarda esa clave pública, no solo la huella. Compara la huella con una fuente de confianza (el panel del proveedor o la consola). Si la clave cambia después, ssh se detiene: puede ser otro equipo o alguien en el medio.",
+          "en": "The client is ssh. The server is sshd and it listens on 22/tcp. The first time, ssh shows the SHA256 fingerprint of the server's public key. known_hosts stores that public key, not only the fingerprint. Compare the fingerprint with a source you trust (the provider panel or the console). If the key changes later, ssh stops: it may be another machine or someone in the middle."
+        }
+      },
+      "gaps": {
+        "es": "Si reinstalas el servidor, la clave del host cambia y ssh muestra REMOTE HOST IDENTIFICATION HAS CHANGED.\nBorra solo esa entrada con ssh-keygen -R nombre-o-ip y vuelve a comprobar la huella nueva.\nNo uses StrictHostKeyChecking=no para silenciar el aviso: así aceptas cualquier máquina.\nLa primera conexión también puede estar interceptada. Verificar la huella no es solo para cuando cambia.",
+        "en": "If you reinstall the server, the host key changes and ssh shows REMOTE HOST IDENTIFICATION HAS CHANGED.\nRemove only that entry with ssh-keygen -R name-or-ip and check the new fingerprint again.\nDo not use StrictHostKeyChecking=no to silence the warning: that accepts any machine.\nThe first connection can be intercepted too. Checking the fingerprint is not only for later changes."
+      },
+      "diagram": {
+        "type": "flowchart",
+        "title": {
+          "es": "Qué pasa al entrar por SSH",
+          "en": "What happens when you log in with SSH"
+        },
+        "nodes": [
+          {
+            "icon": "💻",
+            "label": {
+              "es": "Cliente ssh",
+              "en": "ssh client"
+            },
+            "description": {
+              "es": "Arranca en tu equipo",
+              "en": "Starts on your machine"
+            }
+          },
+          {
+            "icon": "🔌",
+            "label": {
+              "es": "Puerto 22/tcp",
+              "en": "Port 22/tcp"
+            },
+            "description": {
+              "es": "sshd tiene que estar escuchando",
+              "en": "sshd must be listening"
+            }
+          },
+          {
+            "icon": "🪪",
+            "label": {
+              "es": "Clave del host",
+              "en": "Host key"
+            },
+            "description": {
+              "es": "La comparas con known_hosts",
+              "en": "You compare it with known_hosts"
+            }
+          },
+          {
+            "icon": "🔐",
+            "label": {
+              "es": "Sesión cifrada",
+              "en": "Encrypted session"
+            },
+            "description": {
+              "es": "Después viene tu usuario y tu clave",
+              "en": "Then comes your user and your key"
+            }
+          }
+        ]
+      },
+      "terminal": [
+        {
+          "command": "ssh -V",
+          "output": "OpenSSH_9.6p1 Ubuntu-3ubuntu13.20, OpenSSL 3.0.13 30 Jan 2024",
+          "explanation": {
+            "es": "Esta línea sale por stderr. El número 9.6p1 es el cliente OpenSSH de Ubuntu 24.04.",
+            "en": "This line goes to stderr. 9.6p1 is the OpenSSH client on Ubuntu 24.04."
+          }
+        },
+        {
+          "command": "ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub",
+          "output": "256 SHA256:wDh0PT1SepuWT7GeT3WMAAsnnFfVlXQ6EOyiwk/p88U root@cursor (ED25519)",
+          "explanation": {
+            "es": "256 y ED25519 son el tipo. SHA256: es la huella que comparas. La tuya será distinta. El archivo .pub se puede leer; la clave privada del host no.",
+            "en": "256 and ED25519 are the type. SHA256: is the fingerprint you compare. Yours will differ. The .pub file is readable; the host private key is not."
+          }
+        },
+        {
+          "command": "ssh -p 1 -o BatchMode=yes -o ConnectTimeout=3 localhost true",
+          "output": "ssh: connect to host localhost port 1: Connection refused",
+          "explanation": {
+            "es": "Nadie acepta TCP en ese puerto. La contraseña todavía no entra en juego.",
+            "en": "Nothing is accepting TCP on that port. The password is not involved yet."
+          }
+        }
+      ],
+      "practice": {
+        "title": {
+          "es": "Mira el cliente y un puerto cerrado",
+          "en": "Look at the client and a closed port"
+        },
+        "goal": {
+          "es": "Leer la versión de OpenSSH, la huella local del servidor y un Connection refused, sin abrir una sesión.",
+          "en": "Read the OpenSSH version, the server's local fingerprint, and a Connection refused, without opening a session."
+        },
+        "steps": [
+          {
+            "instruction": {
+              "es": "Crea la carpeta de práctica.",
+              "en": "Create the practice directory."
+            },
+            "command": "mkdir -p ~/practica/ssh",
+            "expected": {
+              "es": "La carpeta queda creada. No imprime nada.",
+              "en": "The directory is created. It prints nothing."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Mira la versión del cliente.",
+              "en": "See the client version."
+            },
+            "command": "ssh -V",
+            "expected": {
+              "es": "Una línea OpenSSH_ y OpenSSL. En Ubuntu 24.04 empieza por OpenSSH_9.6p1.",
+              "en": "One OpenSSH_ and OpenSSL line. On Ubuntu 24.04 it starts with OpenSSH_9.6p1."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Lee la huella pública del host local, si el paquete del servidor está instalado.",
+              "en": "Read the local host public fingerprint, if the server package is installed."
+            },
+            "command": "ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub",
+            "expected": {
+              "es": "256 SHA256:... (ED25519). Si el archivo no existe, falta openssh-server.",
+              "en": "256 SHA256:... (ED25519). If the file is missing, openssh-server is not installed."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Prueba un puerto donde no hay servicio.",
+              "en": "Try a port with no service."
+            },
+            "command": "ssh -p 1 -o BatchMode=yes -o ConnectTimeout=3 localhost true",
+            "expected": {
+              "es": "Connection refused y un código distinto de 0.",
+              "en": "Connection refused and a non-zero status."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Lista tu carpeta SSH, si ya existe.",
+              "en": "List your SSH directory, if it already exists."
+            },
+            "command": "ls -ld ~/.ssh && ls -l ~/.ssh",
+            "expected": {
+              "es": "El directorio en 700. known_hosts, si existe, guarda claves de host ya vistas.",
+              "en": "The directory is mode 700. known_hosts, if present, stores host keys you have already seen."
+            }
+          }
+        ]
+      },
+      "quiz": [
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "¿Qué guarda known_hosts?",
+            "en": "What does known_hosts store?"
+          },
+          "options": {
+            "es": [
+              "La contraseña del usuario",
+              "Solo el número de puerto",
+              "La clave pública del servidor",
+              "Tu clave privada"
+            ],
+            "en": [
+              "The user's password",
+              "Only the port number",
+              "The server's public key",
+              "Your private key"
+            ]
+          },
+          "correct": 2,
+          "explanation": {
+            "es": "La huella SHA256 se calcula de esa clave para que puedas compararla.",
+            "en": "The SHA256 fingerprint is computed from that key so you can compare it."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "Ves REMOTE HOST IDENTIFICATION HAS CHANGED. ¿Qué haces?",
+            "en": "You see REMOTE HOST IDENTIFICATION HAS CHANGED. What do you do?"
+          },
+          "options": {
+            "es": [
+              "Entras igual con -o StrictHostKeyChecking=no",
+              "Borras toda la carpeta ~/.ssh",
+              "Cambias el puerto a 80",
+              "Paras y compruebas la huella nueva por otro canal"
+            ],
+            "en": [
+              "You log in anyway with -o StrictHostKeyChecking=no",
+              "You delete the whole ~/.ssh directory",
+              "You change the port to 80",
+              "You stop and check the new fingerprint on another channel"
+            ]
+          },
+          "correct": 3,
+          "explanation": {
+            "es": "La clave guardada ya no coincide. Puede ser una reinstalación o un equipo distinto.",
+            "en": "The stored key no longer matches. It may be a reinstall or a different machine."
+          }
+        },
+        {
+          "type": "TRUE_FALSE",
+          "question": {
+            "es": "La huella SHA256 sirve para que el servidor te reconozca a ti.",
+            "en": "The SHA256 fingerprint is how the server recognizes you."
+          },
+          "correct": false,
+          "explanation": {
+            "es": "La huella te sirve a ti para reconocer al servidor. Tu identidad va después, con clave o contraseña.",
+            "en": "The fingerprint lets you recognize the server. Your identity comes later, with a key or a password."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "¿Qué comando muestra la huella de una clave .pub?",
+            "en": "Which command shows the fingerprint of a .pub key?"
+          },
+          "options": {
+            "es": [
+              "ssh-keygen -lf archivo.pub",
+              "ssh -p 22",
+              "chmod 777 archivo.pub",
+              "sshd -t"
+            ],
+            "en": [
+              "ssh-keygen -lf file.pub",
+              "ssh -p 22",
+              "chmod 777 file.pub",
+              "sshd -t"
+            ]
+          },
+          "correct": 0,
+          "explanation": {
+            "es": "-lf imprime tamaño, SHA256 y tipo. No revela la clave privada.",
+            "en": "-lf prints the size, SHA256, and type. It does not reveal the private key."
+          }
+        }
+      ]
+    },
+    "ssh-connect": {
+      "fixes": {
+        "concept": {
+          "es": "ssh ana@192.0.2.10 abre una shell. El puerto no va solo: ssh -p 2222 ana@192.0.2.10. ssh ana@192.0.2.10 hostname ejecuta ese comando y vuelve, sin dejarte dentro. ssh -v muestra el intercambio (nombre, TCP, clave del host y autenticación) y sirve para ver en qué paso se corta.",
+          "en": "ssh ana@192.0.2.10 opens a shell. The port is not by itself: ssh -p 2222 ana@192.0.2.10. ssh ana@192.0.2.10 hostname runs that command and returns, without leaving you inside. ssh -v shows the exchange (name, TCP, host key, and authentication) and helps you see where it stops."
+        },
+        "commands": {
+          "es": "ssh ana@192.0.2.10\nssh -p 2222 ana@192.0.2.10\nssh ana@192.0.2.10 hostname\nssh -v ana@192.0.2.10",
+          "en": "ssh ana@192.0.2.10\nssh -p 2222 ana@192.0.2.10\nssh ana@192.0.2.10 hostname\nssh -v ana@192.0.2.10"
+        }
+      },
+      "diagram": {
+        "type": "flowchart",
+        "title": {
+          "es": "Dónde se corta la conexión",
+          "en": "Where the connection stops"
+        },
+        "nodes": [
+          {
+            "icon": "🔤",
+            "label": {
+              "es": "Nombre",
+              "en": "Name"
+            },
+            "description": {
+              "es": "Si no resuelve, es un fallo de DNS",
+              "en": "If it does not resolve, it is a DNS failure"
+            }
+          },
+          {
+            "icon": "🔌",
+            "label": {
+              "es": "TCP",
+              "en": "TCP"
+            },
+            "description": {
+              "es": "Connection refused: nadie escucha",
+              "en": "Connection refused: nothing is listening"
+            }
+          },
+          {
+            "icon": "🪪",
+            "label": {
+              "es": "Clave del host",
+              "en": "Host key"
+            },
+            "description": {
+              "es": "Se compara con known_hosts",
+              "en": "It is compared with known_hosts"
+            }
+          },
+          {
+            "icon": "👤",
+            "label": {
+              "es": "Usuario y clave",
+              "en": "User and key"
+            },
+            "description": {
+              "es": "Permission denied ya es autenticación",
+              "en": "Permission denied is already authentication"
+            }
+          },
+          {
+            "icon": "🖥️",
+            "label": {
+              "es": "Shell o un comando",
+              "en": "Shell or one command"
+            },
+            "description": {
+              "es": "hostname remoto imprime y cierra",
+              "en": "A remote hostname prints and closes"
+            }
+          }
+        ]
+      },
+      "terminal": [
+        {
+          "command": "ssh -o BatchMode=yes -o ConnectTimeout=3 nosuchhost.invalid true",
+          "output": "ssh: Could not resolve hostname nosuchhost.invalid: Name or service not known",
+          "explanation": {
+            "es": "El nombre no existe. No llegaste al puerto ni a la contraseña.",
+            "en": "The name does not exist. You never reached the port or the password."
+          }
+        },
+        {
+          "command": "ssh -p 1 -o BatchMode=yes -o ConnectTimeout=3 localhost true",
+          "output": "ssh: connect to host localhost port 1: Connection refused",
+          "explanation": {
+            "es": "El nombre sí resolvió. El TCP al puerto 1 fue rechazado.",
+            "en": "The name did resolve. TCP to port 1 was refused."
+          }
+        },
+        {
+          "command": "ssh -G localhost | grep -E '^(user|hostname|port) '",
+          "output": "user ubuntu\nhostname localhost\nport 22",
+          "explanation": {
+            "es": "ssh -G no abre sesión: imprime la configuración que usaría. El usuario sale de tu cuenta si no lo escribes.",
+            "en": "ssh -G does not open a session: it prints the configuration it would use. The user comes from your account if you do not type one."
+          }
+        }
+      ],
+      "practice": {
+        "title": {
+          "es": "Separa DNS, puerto y configuración",
+          "en": "Tell DNS, port, and config apart"
+        },
+        "goal": {
+          "es": "Provocar un fallo de nombre, un Connection refused y leer el puerto que usaría ssh contra localhost.",
+          "en": "Trigger a name failure, a Connection refused, and read the port ssh would use against localhost."
+        },
+        "steps": [
+          {
+            "instruction": {
+              "es": "Consulta un nombre que no existe.",
+              "en": "Look up a name that does not exist."
+            },
+            "command": "ssh -o BatchMode=yes -o ConnectTimeout=3 nosuchhost.invalid true",
+            "expected": {
+              "es": "Could not resolve hostname y Name or service not known.",
+              "en": "Could not resolve hostname and Name or service not known."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Habla con localhost en un puerto cerrado.",
+              "en": "Talk to localhost on a closed port."
+            },
+            "command": "ssh -p 1 -o BatchMode=yes -o ConnectTimeout=3 localhost true",
+            "expected": {
+              "es": "Connection refused. El texto ya no habla de DNS.",
+              "en": "Connection refused. The text no longer mentions DNS."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Mira usuario, nombre y puerto que ssh armaría para localhost.",
+              "en": "See the user, name, and port ssh would build for localhost."
+            },
+            "command": "ssh -G localhost | grep -E '^(user|hostname|port) '",
+            "expected": {
+              "es": "hostname localhost y port 22. user es tu cuenta.",
+              "en": "hostname localhost and port 22. user is your account."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Escribe el comando de un comando remoto, sin entrar a una shell.",
+              "en": "Write the command for a remote command, without entering a shell."
+            },
+            "command": "ssh -G -o Hostname=127.0.0.1 -o User=ubuntu -o Port=22 localhost | grep -E '^(user|hostname|port) '",
+            "expected": {
+              "es": "user ubuntu, hostname 127.0.0.1 y port 22. Así se ve una sesión armada con -o, todavía sin conectar.",
+              "en": "user ubuntu, hostname 127.0.0.1, and port 22. That is a session built with -o, still without connecting."
+            }
+          }
+        ]
+      },
+      "quiz": [
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "Lees: Could not resolve hostname app.ejemplo. ¿Qué falló?",
+            "en": "You read: Could not resolve hostname app.example. What failed?"
+          },
+          "options": {
+            "es": [
+              "La contraseña",
+              "El nombre, antes de abrir TCP",
+              "La clave privada",
+              "El disco del servidor"
+            ],
+            "en": [
+              "The password",
+              "The name, before TCP opens",
+              "The private key",
+              "The server disk"
+            ]
+          },
+          "correct": 1,
+          "explanation": {
+            "es": "Sin dirección IP no hay puerto al que llamar.",
+            "en": "Without an IP address there is no port to call."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "¿Qué comando ejecuta hostname en el servidor y vuelve?",
+            "en": "Which command runs hostname on the server and returns?"
+          },
+          "options": {
+            "es": [
+              "ssh -p hostname ana@host",
+              "hostname ssh ana@host",
+              "ssh ana@host",
+              "ssh ana@host hostname"
+            ],
+            "en": [
+              "ssh -p hostname ana@host",
+              "hostname ssh ana@host",
+              "ssh ana@host",
+              "ssh ana@host hostname"
+            ]
+          },
+          "correct": 3,
+          "explanation": {
+            "es": "Lo que va después del destino es el comando remoto. Sin eso, ssh abre una shell.",
+            "en": "What follows the destination is the remote command. Without it, ssh opens a shell."
+          }
+        },
+        {
+          "type": "TRUE_FALSE",
+          "question": {
+            "es": "ssh -G localhost abre una shell en el servidor.",
+            "en": "ssh -G localhost opens a shell on the server."
+          },
+          "correct": false,
+          "explanation": {
+            "es": "-G solo imprime la configuración efectiva. No conecta.",
+            "en": "-G only prints the effective configuration. It does not connect."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "En ssh -v, Connection established significa…",
+            "en": "In ssh -v, Connection established means…"
+          },
+          "options": {
+            "es": [
+              "El TCP ya se abrió; la clave todavía puede fallar",
+              "La contraseña era correcta",
+              "known_hosts fue borrado",
+              "El comando remoto terminó"
+            ],
+            "en": [
+              "TCP is already open; the key can still fail",
+              "The password was correct",
+              "known_hosts was deleted",
+              "The remote command finished"
+            ]
+          },
+          "correct": 0,
+          "explanation": {
+            "es": "Después de esa línea vienen la clave del host y la autenticación.",
+            "en": "The host key and authentication come after that line."
+          }
+        }
+      ]
+    },
+    "ssh-keys": {
+      "gaps": {
+        "es": "La passphrase cifra la clave privada en tu disco. No es la contraseña de la cuenta del servidor.\nssh-add -l muestra lo que el agente tiene cargado. The agent has no identities significa que todavía no agregaste ninguna.\nssh-copy-id copia la pública a authorized_keys. Cada línea de ese archivo es una clave, sin cortes.\nEl comentario del final (ana@laptop) no autentica: es una etiqueta para ti.",
+        "en": "The passphrase encrypts the private key on your disk. It is not the server account password.\nssh-add -l shows what the agent has loaded. The agent has no identities means you have not added one yet.\nssh-copy-id copies the public key into authorized_keys. Each line of that file is one key, with no line breaks.\nThe trailing comment (ana@laptop) does not authenticate: it is a label for you."
+      },
+      "diagram": {
+        "type": "flowchart",
+        "title": {
+          "es": "Cómo entra una clave",
+          "en": "How a key logs in"
+        },
+        "nodes": [
+          {
+            "icon": "🔑",
+            "label": {
+              "es": "Par ed25519",
+              "en": "ed25519 pair"
+            },
+            "description": {
+              "es": "ssh-keygen crea privada y .pub",
+              "en": "ssh-keygen creates private and .pub"
+            }
+          },
+          {
+            "icon": "📤",
+            "label": {
+              "es": "Solo la .pub",
+              "en": "Only the .pub"
+            },
+            "description": {
+              "es": "Va a authorized_keys del servidor",
+              "en": "It goes into the server's authorized_keys"
+            }
+          },
+          {
+            "icon": "❓",
+            "label": {
+              "es": "Reto",
+              "en": "Challenge"
+            },
+            "description": {
+              "es": "El servidor pide una firma",
+              "en": "The server asks for a signature"
+            }
+          },
+          {
+            "icon": "🖊️",
+            "label": {
+              "es": "Firma local",
+              "en": "Local signature"
+            },
+            "description": {
+              "es": "La privada no viaja por la red",
+              "en": "The private key does not travel the network"
+            }
+          }
+        ]
+      },
+      "terminal": [
+        {
+          "command": "ssh-keygen -t ed25519 -f ~/practica/ssh/id_ed25519 -N '' -C ana@ejemplo",
+          "output": "Generating public/private ed25519 key pair.\nYour identification has been saved in /home/ana/practica/ssh/id_ed25519\nYour public key has been saved in /home/ana/practica/ssh/id_ed25519.pub\nThe key fingerprint is:\nSHA256:3DtElh0Ykob8axWtjL71guqD2Vi51tK2DjXpfTZAHXQ ana@ejemplo\nThe key's randomart image is:\n+--[ED25519 256]--+\n|     . ....=+ E  |\n|      o o.o+.+   |\n|       o o=oo    |\n|       .o*+      |\n|       oSo+      |\n|      oo++.o     |\n|     *.=.++.+    |\n|    + *.* .+..   |\n|     oo*o. .     |\n+----[SHA256]-----+",
+          "explanation": {
+            "es": "Mira la ruta sin .pub (privada) y la .pub. La huella identifica el par. El dibujo es un resumen visual, no la clave.",
+            "en": "Look at the path without .pub (private) and the .pub. The fingerprint identifies the pair. The picture is a visual summary, not the key."
+          }
+        },
+        {
+          "command": "ls -l ~/practica/ssh/id_ed25519 ~/practica/ssh/id_ed25519.pub",
+          "output": "-rw------- 1 ana ana 411 Dec 16 18:04 /home/ana/practica/ssh/id_ed25519\n-rw-r--r-- 1 ana ana  96 Dec 16 18:04 /home/ana/practica/ssh/id_ed25519.pub",
+          "explanation": {
+            "es": "La privada queda en 600. La pública puede ser 644: está hecha para copiarse.",
+            "en": "The private key stays mode 600. The public key may be 644: it is meant to be copied."
+          }
+        },
+        {
+          "command": "ssh-keygen -y -f ~/practica/ssh/id_ed25519.loose",
+          "output": "@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@\n@         WARNING: UNPROTECTED PRIVATE KEY FILE!          @\n@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@\nPermissions 0644 for '/home/ana/practica/ssh/id_ed25519.loose' are too open.\nIt is required that your private key files are NOT accessible by others.\nThis private key will be ignored.\nLoad key \"/home/ana/practica/ssh/id_ed25519.loose\": bad permissions",
+          "explanation": {
+            "es": "0644 es legible por otros. OpenSSH no firma con esa privada. chmod 600 la recupera.",
+            "en": "0644 is readable by others. OpenSSH will not sign with that private key. chmod 600 brings it back."
+          }
+        }
+      ],
+      "practice": {
+        "title": {
+          "es": "Entra a localhost con una clave",
+          "en": "Log in to localhost with a key"
+        },
+        "goal": {
+          "es": "Crear un par de práctica, ver el rechazo de una privada en 644 y entrar a tu propio sshd.",
+          "en": "Create a practice pair, see a mode 644 private key get rejected, and log in to your own sshd."
+        },
+        "steps": [
+          {
+            "instruction": {
+              "es": "Prepara la carpeta y, si el puerto 22 rechaza la conexión, instala el servidor en Ubuntu.",
+              "en": "Prepare the directory and, if port 22 refuses the connection, install the server on Ubuntu."
+            },
+            "command": "mkdir -p ~/practica/ssh && { ssh -p 22 -o BatchMode=yes -o ConnectTimeout=3 -o StrictHostKeyChecking=accept-new localhost true 2>&1 | grep -q 'Connection refused'; } && sudo apt-get install -y openssh-server && sudo systemctl enable --now ssh || true",
+            "expected": {
+              "es": "Si sshd ya corre, el primer ssh puede decir Permission denied: el puerto sí responde. Si estaba apagado, apt deja el servicio ssh activo.",
+              "en": "If sshd is already running, the first ssh may say Permission denied: the port is answering. If it was down, apt leaves the ssh service active."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Crea el par solo si todavía no existe. La passphrase vacía es solo para esta práctica.",
+              "en": "Create the pair only if it does not exist yet. An empty passphrase is only for this practice."
+            },
+            "command": "test -f ~/practica/ssh/id_ed25519 || ssh-keygen -t ed25519 -f ~/practica/ssh/id_ed25519 -N '' -C practica",
+            "expected": {
+              "es": "Dos archivos: id_ed25519 en 600 e id_ed25519.pub. Si ya existían, el comando no imprime nada.",
+              "en": "Two files: id_ed25519 mode 600 and id_ed25519.pub. If they already existed, the command prints nothing."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Copia la privada, ábrela de más y pide la pública. Luego bórrala.",
+              "en": "Copy the private key, open it too far, and ask for the public key. Then delete it."
+            },
+            "command": "cp ~/practica/ssh/id_ed25519 ~/practica/ssh/id_ed25519.loose && chmod 644 ~/practica/ssh/id_ed25519.loose && ssh-keygen -y -f ~/practica/ssh/id_ed25519.loose; rm -f ~/practica/ssh/id_ed25519.loose",
+            "expected": {
+              "es": "UNPROTECTED PRIVATE KEY FILE y Permissions 0644. La copia suelta desaparece; la original sigue en 600.",
+              "en": "UNPROTECTED PRIVATE KEY FILE and Permissions 0644. The loose copy disappears; the original stays mode 600."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Agrega tu pública a authorized_keys, sin duplicarla.",
+              "en": "Add your public key to authorized_keys, without duplicating it."
+            },
+            "command": "mkdir -p ~/.ssh && chmod 700 ~/.ssh && touch ~/.ssh/authorized_keys && chmod 600 ~/.ssh/authorized_keys && grep -qxF \"$(cat ~/practica/ssh/id_ed25519.pub)\" ~/.ssh/authorized_keys || cat ~/practica/ssh/id_ed25519.pub >> ~/.ssh/authorized_keys",
+            "expected": {
+              "es": "authorized_keys queda en 600 y contiene una línea ssh-ed25519.",
+              "en": "authorized_keys stays mode 600 and contains one ssh-ed25519 line."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Entra solo con esa clave y ejecuta hostname.",
+              "en": "Log in with only that key and run hostname."
+            },
+            "command": "ssh -o BatchMode=yes -o IdentitiesOnly=yes -i ~/practica/ssh/id_ed25519 localhost hostname",
+            "expected": {
+              "es": "El nombre del equipo, sin pedir contraseña. Permission denied significa que la pública no quedó en authorized_keys.",
+              "en": "The machine name, without a password prompt. Permission denied means the public key did not land in authorized_keys."
+            }
+          }
+        ]
+      },
+      "quiz": [
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "Ves Permissions 0644 are too open. ¿Qué comando la arregla?",
+            "en": "You see Permissions 0644 are too open. Which command fixes it?"
+          },
+          "options": {
+            "es": [
+              "chmod 600 id_ed25519",
+              "chmod 644 id_ed25519",
+              "chmod 777 id_ed25519.pub",
+              "rm ~/.ssh/known_hosts"
+            ],
+            "en": [
+              "chmod 600 id_ed25519",
+              "chmod 644 id_ed25519",
+              "chmod 777 id_ed25519.pub",
+              "rm ~/.ssh/known_hosts"
+            ]
+          },
+          "correct": 0,
+          "explanation": {
+            "es": "La privada no puede ser legible por el grupo ni por otros. 600 es el modo que ssh-keygen deja.",
+            "en": "The private key must not be readable by the group or by others. 600 is the mode ssh-keygen leaves."
+          }
+        },
+        {
+          "type": "TRUE_FALSE",
+          "question": {
+            "es": "ssh-copy-id copia la clave privada al servidor.",
+            "en": "ssh-copy-id copies the private key to the server."
+          },
+          "correct": false,
+          "explanation": {
+            "es": "Copia la línea de la .pub y la agrega a authorized_keys.",
+            "en": "It copies the .pub line and appends it to authorized_keys."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "¿Qué línea es una clave pública?",
+            "en": "Which line is a public key?"
+          },
+          "options": {
+            "es": [
+              "Archivo id_ed25519 (privada; no copiar)",
+              "SHA256:3DtE... ana@ejemplo",
+              "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAI... practica",
+              "PermitRootLogin no"
+            ],
+            "en": [
+              "Archivo id_ed25519 (privada; no copiar)",
+              "SHA256:3DtE... ana@ejemplo",
+              "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAI... practica",
+              "PermitRootLogin no"
+            ]
+          },
+          "correct": 2,
+          "explanation": {
+            "es": "Empieza por el tipo ssh-ed25519. La huella SHA256 no es la clave que pegas en el servidor.",
+            "en": "It starts with the type ssh-ed25519. The SHA256 fingerprint is not the key you paste on the server."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "ssh-add -l dice The agent has no identities. ¿Qué falta?",
+            "en": "ssh-add -l says The agent has no identities. What is missing?"
+          },
+          "options": {
+            "es": [
+              "Reiniciar el puerto 22",
+              "Borrar authorized_keys",
+              "Una clave cargada con ssh-add",
+              "Poner la privada en 644"
+            ],
+            "en": [
+              "Restarting port 22",
+              "Deleting authorized_keys",
+              "A key loaded with ssh-add",
+              "Setting the private key to mode 644"
+            ]
+          },
+          "correct": 2,
+          "explanation": {
+            "es": "El agente está vacío. ssh-add archivo carga la privada y, si tiene passphrase, la pide una vez.",
+            "en": "The agent is empty. ssh-add file loads the private key and, if it has a passphrase, asks once."
+          }
+        }
+      ]
+    },
+    "ssh-client-config": {
+      "fixes": {
+        "practice": {
+          "es": "1. Escribe un bloque Host de práctica en un archivo temporal, no necesariamente en ~/.ssh/config.\n2. Comprueba con ssh -G -F ese archivo que Host es el alias y HostName la dirección.\n3. ~/.ssh/config no debe ser escribible por el grupo ni por otros. 600 es lo habitual y 644 también sirve. 666 produce: Bad owner or permissions on ~/.ssh/config.",
+          "en": "1. Write a practice Host block in a temporary file, not necessarily in ~/.ssh/config.\n2. Check with ssh -G -F that file that Host is the alias and HostName is the address.\n3. ~/.ssh/config must not be writable by the group or by others. 600 is usual and 644 also works. 666 produces: Bad owner or permissions on ~/.ssh/config."
+        }
+      },
+      "gaps": {
+        "es": "Para cada opción, ssh se queda con el primer valor que encuentra.\nUn bloque Host * al final sirve de valor por defecto y no tapa los alias de arriba.\nssh -G alias muestra el resultado ya mezclado. IdentitiesOnly sale como yes.\nOtras claves, como pubkeyauthentication, salen como true. Mira user, hostname, port e identityfile.",
+        "en": "For each option, ssh keeps the first value it finds.\nA Host * block at the end is a default and does not cover the aliases above it.\nssh -G alias shows the result after mixing. IdentitiesOnly comes out as yes.\nOther keys, such as pubkeyauthentication, come out as true. Look at user, hostname, port, and identityfile."
+      },
+      "diagram": {
+        "type": "flowchart",
+        "title": {
+          "es": "Del alias a la sesión",
+          "en": "From the alias to the session"
+        },
+        "nodes": [
+          {
+            "icon": "⌨️",
+            "label": {
+              "es": "ssh app",
+              "en": "ssh app"
+            },
+            "description": {
+              "es": "Tú escribes el alias",
+              "en": "You type the alias"
+            }
+          },
+          {
+            "icon": "📄",
+            "label": {
+              "es": "Host app",
+              "en": "Host app"
+            },
+            "description": {
+              "es": "El bloque que coincide",
+              "en": "The block that matches"
+            }
+          },
+          {
+            "icon": "🌐",
+            "label": {
+              "es": "HostName y Port",
+              "en": "HostName and Port"
+            },
+            "description": {
+              "es": "Dirección y puerto reales",
+              "en": "Real address and port"
+            }
+          },
+          {
+            "icon": "👤",
+            "label": {
+              "es": "User",
+              "en": "User"
+            },
+            "description": {
+              "es": "La cuenta remota",
+              "en": "The remote account"
+            }
+          },
+          {
+            "icon": "🔑",
+            "label": {
+              "es": "IdentityFile",
+              "en": "IdentityFile"
+            },
+            "description": {
+              "es": "La privada de ese alias",
+              "en": "The private key for that alias"
+            }
+          }
+        ]
+      },
+      "terminal": [
+        {
+          "command": "ssh -G -F ~/practica/ssh/config local | grep -E '^(user|hostname|port|identityfile|identitiesonly) '",
+          "output": "user ubuntu\nhostname 127.0.0.1\nport 22\nidentitiesonly yes\nidentityfile ~/practica/ssh/id_ed25519",
+          "explanation": {
+            "es": "El alias era local. hostname ya es 127.0.0.1. identitiesonly yes significa que no va a probar el resto de las claves.",
+            "en": "The alias was local. hostname is already 127.0.0.1. identitiesonly yes means it will not try the rest of the keys."
+          }
+        },
+        {
+          "command": "ssh -G demo",
+          "output": "Bad owner or permissions on /home/ana/.ssh/config",
+          "explanation": {
+            "es": "El archivo real estaba en 666. OpenSSH lo rechaza entero. No llega a leer el Host.",
+            "en": "The real file was mode 666. OpenSSH rejects it entirely. It never gets to read the Host."
+          }
+        },
+        {
+          "command": "stat -c '%a %n' ~/.ssh ~/.ssh/config",
+          "output": "700 /home/ana/.ssh\n600 /home/ana/.ssh/config",
+          "explanation": {
+            "es": "700 en la carpeta y 600 en el config es la combinación habitual. 644 en el config también pasa, porque otros no pueden escribirlo.",
+            "en": "700 on the directory and 600 on the config is the usual pair. 644 on the config also passes, because others cannot write it."
+          }
+        }
+      ],
+      "practice": {
+        "title": {
+          "es": "Arma un alias y léelo con ssh -G",
+          "en": "Build an alias and read it with ssh -G"
+        },
+        "goal": {
+          "es": "Escribir un config de práctica y comprobar HostName, User, Port e IdentityFile sin tocar el config real.",
+          "en": "Write a practice config and check HostName, User, Port, and IdentityFile without touching the real config."
+        },
+        "steps": [
+          {
+            "instruction": {
+              "es": "Crea un config solo dentro de la práctica.",
+              "en": "Create a config only inside the practice directory."
+            },
+            "command": "mkdir -p ~/practica/ssh && cat > ~/practica/ssh/config <<'EOF'\nHost local\n  HostName 127.0.0.1\n  User ubuntu\n  Port 22\n  IdentityFile ~/practica/ssh/id_ed25519\n  IdentitiesOnly yes\nEOF\nchmod 600 ~/practica/ssh/config",
+            "expected": {
+              "es": "El archivo existe y queda en 600. Host local es el alias.",
+              "en": "The file exists and is mode 600. Host local is the alias."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Pide la configuración efectiva de ese alias.",
+              "en": "Ask for that alias's effective configuration."
+            },
+            "command": "ssh -G -F ~/practica/ssh/config local | grep -E '^(user|hostname|port|identityfile|identitiesonly) '",
+            "expected": {
+              "es": "hostname 127.0.0.1, user ubuntu, port 22, identitiesonly yes y la ruta de IdentityFile.",
+              "en": "hostname 127.0.0.1, user ubuntu, port 22, identitiesonly yes, and the IdentityFile path."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Confirma que el alias no es la dirección.",
+              "en": "Confirm that the alias is not the address."
+            },
+            "command": "grep -E '^(Host|HostName) ' ~/practica/ssh/config",
+            "expected": {
+              "es": "Una línea Host local y otra HostName 127.0.0.1.",
+              "en": "One line Host local and another HostName 127.0.0.1."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Mira los permisos. No copies este archivo encima de ~/.ssh/config si ya tienes uno.",
+              "en": "Look at the permissions. Do not copy this file over ~/.ssh/config if you already have one."
+            },
+            "command": "stat -c '%a %n' ~/practica/ssh/config",
+            "expected": {
+              "es": "600. En el config de verdad, 666 se rechaza con Bad owner or permissions.",
+              "en": "600. On the real config, 666 is rejected with Bad owner or permissions."
+            }
+          }
+        ]
+      },
+      "quiz": [
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "Escribes ssh app. ¿Qué campo es app?",
+            "en": "You type ssh app. Which field is app?"
+          },
+          "options": {
+            "es": [
+              "HostName",
+              "Host",
+              "IdentityFile",
+              "Port"
+            ],
+            "en": [
+              "HostName",
+              "Host",
+              "IdentityFile",
+              "Port"
+            ]
+          },
+          "correct": 1,
+          "explanation": {
+            "es": "Host es el alias. HostName es a dónde conecta.",
+            "en": "Host is the alias. HostName is where it connects."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "Bad owner or permissions on ~/.ssh/config indica…",
+            "en": "Bad owner or permissions on ~/.ssh/config means…"
+          },
+          "options": {
+            "es": [
+              "El archivo lo pueden escribir otros, como en 666",
+              "Falta el puerto 22",
+              "La clave pública está mal",
+              "known_hosts está vacío"
+            ],
+            "en": [
+              "Others can write the file, as with mode 666",
+              "Port 22 is missing",
+              "The public key is wrong",
+              "known_hosts is empty"
+            ]
+          },
+          "correct": 0,
+          "explanation": {
+            "es": "OpenSSH no lee un config escribible por el grupo o por otros.",
+            "en": "OpenSSH does not read a config writable by the group or by others."
+          }
+        },
+        {
+          "type": "TRUE_FALSE",
+          "question": {
+            "es": "OpenSSH acepta ~/.ssh/config en modo 644.",
+            "en": "OpenSSH accepts ~/.ssh/config in mode 644."
+          },
+          "correct": true,
+          "explanation": {
+            "es": "644 lo leen otros, pero no lo escriben. 666 sí lo rechaza. 600 sigue siendo lo habitual.",
+            "en": "644 lets others read it, but not write it. 666 is rejected. 600 is still the usual mode."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "¿Qué opción elige la clave de ese alias?",
+            "en": "Which option picks the key for that alias?"
+          },
+          "options": {
+            "es": [
+              "HostName",
+              "Port",
+              "IdentityFile",
+              "User"
+            ],
+            "en": [
+              "HostName",
+              "Port",
+              "IdentityFile",
+              "User"
+            ]
+          },
+          "correct": 2,
+          "explanation": {
+            "es": "IdentityFile apunta a la privada. IdentitiesOnly yes evita probar las demás.",
+            "en": "IdentityFile points at the private key. IdentitiesOnly yes stops it from trying the others."
+          }
+        }
+      ]
+    },
+    "sshd-hardening": {
+      "fixes": {
+        "concept": {
+          "es": "La política está en /etc/ssh/sshd_config. PermitRootLogin prohibit-password deja a root solo con clave. En Ubuntu 24.04, sudo sshd -T lo imprime como without-password: es el mismo valor. PermitRootLogin no bloquea a root también con clave. PasswordAuthentication no quita la contraseña para todas las cuentas, y solo después de probar la clave en otra sesión. AllowUsers es la lista corta de nombres. sudo sshd -t revisa la sintaxis y no corta la sesión. Si sale bien, en Ubuntu se aplica con sudo systemctl reload ssh.",
+          "en": "Policy lives in /etc/ssh/sshd_config. PermitRootLogin prohibit-password lets root in only with a key. On Ubuntu 24.04, sudo sshd -T prints it as without-password: it is the same value. PermitRootLogin no blocks root even with a key. PasswordAuthentication no removes passwords for every account, and only after you test the key in another session. AllowUsers is the short list of names. sudo sshd -t checks syntax and does not drop the session. If it succeeds, Ubuntu applies it with sudo systemctl reload ssh."
+        }
+      },
+      "diagram": {
+        "type": "comparison",
+        "title": {
+          "es": "Qué permite cada PermitRootLogin",
+          "en": "What each PermitRootLogin allows"
+        },
+        "nodes": [
+          {
+            "icon": "🔓",
+            "label": {
+              "es": "yes",
+              "en": "yes"
+            },
+            "description": {
+              "es": "Root entra con contraseña o con clave",
+              "en": "Root gets in with a password or a key"
+            }
+          },
+          {
+            "icon": "🔑",
+            "label": {
+              "es": "prohibit-password",
+              "en": "prohibit-password"
+            },
+            "description": {
+              "es": "Root solo con clave. -T dice without-password",
+              "en": "Root only with a key. -T says without-password"
+            }
+          },
+          {
+            "icon": "🚫",
+            "label": {
+              "es": "no",
+              "en": "no"
+            },
+            "description": {
+              "es": "Root no entra ni con clave",
+              "en": "Root cannot get in, even with a key"
+            }
+          },
+          {
+            "icon": "✅",
+            "label": {
+              "es": "sshd -t",
+              "en": "sshd -t"
+            },
+            "description": {
+              "es": "Callar es que la sintaxis está bien",
+              "en": "Silence means the syntax is fine"
+            }
+          }
+        ]
+      },
+      "terminal": [
+        {
+          "command": "sudo sshd -T | grep -E '^(permitrootlogin|passwordauthentication|pubkeyauthentication) '",
+          "output": "permitrootlogin without-password\npubkeyauthentication yes\npasswordauthentication yes",
+          "explanation": {
+            "es": "Las claves salen en minúsculas. without-password es prohibit-password. La contraseña sigue abierta para el resto de las cuentas.",
+            "en": "The keys come out in lowercase. without-password is prohibit-password. Passwords are still open for the other accounts."
+          }
+        },
+        {
+          "command": "sudo sshd -t; echo codigo:$?",
+          "output": "codigo:0",
+          "explanation": {
+            "es": "sshd -t no imprime nada cuando el archivo está bien. El 0 es el éxito. Un error de sintaxis sí escribe la línea y el número.",
+            "en": "sshd -t prints nothing when the file is fine. 0 is success. A syntax error does print the line and the number."
+          }
+        },
+        {
+          "command": "systemctl cat ssh | grep -E '^(ExecStart|Alias)='",
+          "output": "ExecStart=/usr/sbin/sshd -D $SSHD_OPTS\nAlias=sshd.service",
+          "explanation": {
+            "es": "En Ubuntu la unidad se llama ssh. El alias sshd.service hace que systemctl reload sshd también encuentre el mismo servicio.",
+            "en": "On Ubuntu the unit is named ssh. The sshd.service alias makes systemctl reload sshd find the same service."
+          }
+        }
+      ],
+      "practice": {
+        "title": {
+          "es": "Lee la política sin recargar",
+          "en": "Read the policy without reloading"
+        },
+        "goal": {
+          "es": "Ver permitrootlogin y passwordauthentication efectivos, y anotar el orden seguro en un archivo de práctica.",
+          "en": "See the effective permitrootlogin and passwordauthentication, and write the safe order in a practice file."
+        },
+        "steps": [
+          {
+            "instruction": {
+              "es": "Lee solo los tres valores. No edites /etc/ssh/sshd_config.",
+              "en": "Read only the three values. Do not edit /etc/ssh/sshd_config."
+            },
+            "command": "sudo sshd -T | grep -E '^(permitrootlogin|passwordauthentication|pubkeyauthentication) '",
+            "expected": {
+              "es": "Tres líneas en minúsculas. without-password y prohibit-password son el mismo ajuste.",
+              "en": "Three lowercase lines. without-password and prohibit-password are the same setting."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Valida el archivo que ya está instalado.",
+              "en": "Validate the file that is already installed."
+            },
+            "command": "sudo sshd -t; echo codigo:$?",
+            "expected": {
+              "es": "codigo:0 y ninguna línea de error. Eso no aplica cambios.",
+              "en": "codigo:0 and no error line. That does not apply changes."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Anota el orden seguro en la carpeta de práctica.",
+              "en": "Write the safe order in the practice directory."
+            },
+            "command": "mkdir -p ~/practica/ssh && cat > ~/practica/ssh/orden-seguro.txt <<'EOF'\n1. Probar la clave en otra terminal.\n2. sudo sshd -t\n3. Recién ahí, PasswordAuthentication no y sudo systemctl reload ssh.\nEOF",
+            "expected": {
+              "es": "El archivo tiene tres pasos. Recargar queda escrito, no ejecutado.",
+              "en": "The file has three steps. The reload is written down, not executed."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Confirma el nombre de la unidad en Ubuntu, sin reiniciarla.",
+              "en": "Confirm the unit name on Ubuntu, without restarting it."
+            },
+            "command": "systemctl cat ssh | grep -E '^(ExecStart|Alias)='",
+            "expected": {
+              "es": "ExecStart llama a sshd -D y hay Alias=sshd.service.",
+              "en": "ExecStart calls sshd -D and there is Alias=sshd.service."
+            }
+          }
+        ]
+      },
+      "quiz": [
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "sshd -T muestra permitrootlogin without-password. Root…",
+            "en": "sshd -T shows permitrootlogin without-password. Root…"
+          },
+          "options": {
+            "es": [
+              "Entra con contraseña",
+              "No puede entrar de ninguna forma",
+              "Entra solo con clave",
+              "Queda igual que PermitRootLogin no"
+            ],
+            "en": [
+              "Gets in with a password",
+              "Cannot get in at all",
+              "Gets in only with a key",
+              "Is the same as PermitRootLogin no"
+            ]
+          },
+          "correct": 2,
+          "explanation": {
+            "es": "without-password es el nombre viejo de prohibit-password. no también bloquea la clave.",
+            "en": "without-password is the old name of prohibit-password. no also blocks the key."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "PasswordAuthentication no afecta a…",
+            "en": "PasswordAuthentication no applies to…"
+          },
+          "options": {
+            "es": [
+              "Todas las cuentas, no solo a root",
+              "Solo al usuario ubuntu",
+              "Solo el puerto",
+              "Solo known_hosts"
+            ],
+            "en": [
+              "Every account, not only root",
+              "Only the ubuntu user",
+              "Only the port",
+              "Only known_hosts"
+            ]
+          },
+          "correct": 0,
+          "explanation": {
+            "es": "PermitRootLogin habla de root. PasswordAuthentication habla de la contraseña de cualquiera.",
+            "en": "PermitRootLogin is about root. PasswordAuthentication is about anyone's password."
+          }
+        },
+        {
+          "type": "TRUE_FALSE",
+          "question": {
+            "es": "systemctl reload ssh corta las sesiones SSH que ya están abiertas.",
+            "en": "systemctl reload ssh drops SSH sessions that are already open."
+          },
+          "correct": false,
+          "explanation": {
+            "es": "El reload vuelve a leer la config para las conexiones nuevas. La sesión desde la que recargas sigue.",
+            "en": "Reload rereads the config for new connections. The session you reload from stays up."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "AllowUsers ana deploy deja a bob…",
+            "en": "AllowUsers ana deploy leaves bob…"
+          },
+          "options": {
+            "es": [
+              "Entrando con cualquier clave",
+              "Fuera, aunque su clave sea válida",
+              "Como único root",
+              "Sin known_hosts"
+            ],
+            "en": [
+              "Getting in with any key",
+              "Out, even if his key is valid",
+              "As the only root",
+              "Without known_hosts"
+            ]
+          },
+          "correct": 1,
+          "explanation": {
+            "es": "Si la lista existe, el nombre tiene que estar. La clave no alcanza.",
+            "en": "If the list exists, the name must be on it. The key is not enough."
+          }
+        }
+      ]
+    },
+    "scp-and-sftp": {
+      "fixes": {
+        "commands": {
+          "es": "scp notas.txt ana@host:\nscp ana@host:notas.txt ~/practica/\nscp -P 2222 notas.txt ana@host:\nsftp ana@host\nrsync -av -e ssh ~/practica/notas/ ana@host:notas/",
+          "en": "scp notes.txt ana@host:\nscp ana@host:notes.txt ~/practica/\nscp -P 2222 notes.txt ana@host:\nsftp ana@host\nrsync -av -e ssh ~/practica/notes/ ana@host:notes/"
+        }
+      },
+      "gaps": {
+        "es": "El puerto de scp y de sftp es -P mayúscula. -p minúscula conserva fecha y permisos.\nssh usa -p minúscula. Mezclarlas es el fallo habitual al copiar a un puerto distinto de 22.\nDesde OpenSSH 9, scp habla el protocolo SFTP por debajo. -O pide el protocolo viejo.\nUn asterisco en la ruta remota ya no lo expande el shell del servidor.",
+        "en": "The port for scp and sftp is capital -P. Lowercase -p keeps the time and the mode.\nssh uses lowercase -p. Mixing them is the usual failure when copying to a port other than 22.\nSince OpenSSH 9, scp speaks the SFTP protocol underneath. -O asks for the old protocol.\nAn asterisk in the remote path is no longer expanded by the server's shell."
+      },
+      "diagram": {
+        "type": "comparison",
+        "title": {
+          "es": "Tres formas de copiar por SSH",
+          "en": "Three ways to copy over SSH"
+        },
+        "nodes": [
+          {
+            "icon": "📄",
+            "label": {
+              "es": "scp",
+              "en": "scp"
+            },
+            "description": {
+              "es": "Un archivo, origen y luego destino",
+              "en": "One file, source then destination"
+            }
+          },
+          {
+            "icon": "💬",
+            "label": {
+              "es": "sftp",
+              "en": "sftp"
+            },
+            "description": {
+              "es": "Sesión con put y get",
+              "en": "A session with put and get"
+            }
+          },
+          {
+            "icon": "🔁",
+            "label": {
+              "es": "rsync -e ssh",
+              "en": "rsync -e ssh"
+            },
+            "description": {
+              "es": "Repite un árbol y salta lo que ya está",
+              "en": "Repeats a tree and skips what is already there"
+            }
+          }
+        ]
+      },
+      "terminal": [
+        {
+          "command": "scp -o BatchMode=yes -o IdentitiesOnly=yes -i ~/practica/ssh/id_ed25519 ~/practica/ssh/notas.txt ubuntu@localhost:practica/ssh/notas-copia.txt && ls -l ~/practica/ssh/notas-copia.txt",
+          "output": "-rw-r--r-- 1 ubuntu ubuntu 5 Dec 16 18:06 /home/ubuntu/practica/ssh/notas-copia.txt",
+          "explanation": {
+            "es": "scp calla cuando la copia sale bien. El ls de después muestra el archivo en el destino. El orden fue local y luego usuario@host:ruta.",
+            "en": "scp stays quiet when the copy works. The later ls shows the file at the destination. The order was local, then user@host:path."
+          }
+        },
+        {
+          "command": "sftp -o BatchMode=yes -o IdentitiesOnly=yes -i ~/practica/ssh/id_ed25519 -b ~/practica/ssh/lote ubuntu@localhost:practica/ssh",
+          "output": "sftp> put notas.txt notas-sftp.txt\nsftp> ls -l notas-copia.txt\n-rw-r--r--    ? ubuntu   ubuntu          5 Dec 16 18:06 notas-copia.txt\nsftp> get notas-sftp.txt notas-bajada.txt\nsftp> bye",
+          "explanation": {
+            "es": "put sube y get baja. El ? en el conteo de enlaces es normal en este listado sftp: no es un error de la copia.",
+            "en": "put uploads and get downloads. The ? in the link count is normal in this sftp listing: it is not a copy error."
+          }
+        },
+        {
+          "command": "scp -P 1 -o BatchMode=yes -o ConnectTimeout=3 /etc/os-release localhost:/tmp/os-release-practica",
+          "output": "ssh: connect to host localhost port 1: Connection refused\nscp: Connection closed",
+          "explanation": {
+            "es": "-P mayúscula sí cambió el puerto: el rechazo es al puerto 1, no al 22. scp agrega Connection closed. Si hubieras escrito -p, scp lo tomaría como conservar la fecha y seguiría en el 22.",
+            "en": "Capital -P did change the port: the refusal is on port 1, not 22. scp adds Connection closed. If you had typed -p, scp would treat it as keep the time and would stay on 22."
+          }
+        }
+      ],
+      "practice": {
+        "title": {
+          "es": "Sube y baja un archivo en localhost",
+          "en": "Upload and download a file on localhost"
+        },
+        "goal": {
+          "es": "Copiar notas.txt con scp y con sftp contra tu propio usuario, usando la clave de práctica.",
+          "en": "Copy notes.txt with scp and with sftp against your own user, using the practice key."
+        },
+        "steps": [
+          {
+            "instruction": {
+              "es": "Crea el archivo y la clave si todavía no están.",
+              "en": "Create the file and the key if they are not there yet."
+            },
+            "command": "mkdir -p ~/practica/ssh && printf 'hola\\n' > ~/practica/ssh/notas.txt && test -f ~/practica/ssh/id_ed25519 || ssh-keygen -t ed25519 -f ~/practica/ssh/id_ed25519 -N '' -C practica",
+            "expected": {
+              "es": "notas.txt tiene 5 bytes. La clave queda en ~/practica/ssh.",
+              "en": "notas.txt is 5 bytes. The key is in ~/practica/ssh."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Autoriza la pública en tu cuenta.",
+              "en": "Authorize the public key on your account."
+            },
+            "command": "mkdir -p ~/.ssh && chmod 700 ~/.ssh && touch ~/.ssh/authorized_keys && chmod 600 ~/.ssh/authorized_keys && grep -qxF \"$(cat ~/practica/ssh/id_ed25519.pub)\" ~/.ssh/authorized_keys || cat ~/practica/ssh/id_ed25519.pub >> ~/.ssh/authorized_keys",
+            "expected": {
+              "es": "Una línea ssh-ed25519 en authorized_keys, modo 600.",
+              "en": "One ssh-ed25519 line in authorized_keys, mode 600."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Sube el archivo con scp al mismo directorio, con otro nombre.",
+              "en": "Upload the file with scp into the same directory, under another name."
+            },
+            "command": "scp -o BatchMode=yes -o IdentitiesOnly=yes -i ~/practica/ssh/id_ed25519 ~/practica/ssh/notas.txt localhost:practica/ssh/notas-copia.txt && ls -l ~/practica/ssh/notas-copia.txt",
+            "expected": {
+              "es": "notas-copia.txt aparece con el mismo tamaño. scp no imprime progreso si el archivo es chico.",
+              "en": "notas-copia.txt shows up with the same size. scp prints no progress when the file is small."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Bájalo de nuevo con sftp get.",
+              "en": "Download it again with sftp get."
+            },
+            "command": "printf 'get notas-copia.txt notas-bajada.txt\\nbye\\n' > ~/practica/ssh/lote && sftp -o BatchMode=yes -o IdentitiesOnly=yes -i ~/practica/ssh/id_ed25519 -b ~/practica/ssh/lote localhost:practica/ssh && ls -l ~/practica/ssh/notas-bajada.txt",
+            "expected": {
+              "es": "La sesión muestra get y bye. notas-bajada.txt queda al lado, con 5 bytes.",
+              "en": "The session shows get and bye. notas-bajada.txt lands beside it, at 5 bytes."
+            }
+          }
+        ]
+      },
+      "quiz": [
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "¿Qué flag cambia el puerto de scp?",
+            "en": "Which flag changes scp's port?"
+          },
+          "options": {
+            "es": [
+              "-p 2222",
+              "-l 2222",
+              "-P 2222",
+              "-o 2222"
+            ],
+            "en": [
+              "-p 2222",
+              "-l 2222",
+              "-P 2222",
+              "-o 2222"
+            ]
+          },
+          "correct": 2,
+          "explanation": {
+            "es": "-P es puerto. -p conserva fecha y modo. En ssh el puerto es -p.",
+            "en": "-P is the port. -p keeps time and mode. In ssh the port is -p."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "scp notas.txt ana@host: copia el archivo…",
+            "en": "scp notes.txt ana@host: copies the file…"
+          },
+          "options": {
+            "es": [
+              "Al home remoto de ana",
+              "A /etc del servidor",
+              "Sobre tu clave privada",
+              "Al known_hosts local"
+            ],
+            "en": [
+              "To ana's remote home",
+              "To /etc on the server",
+              "Over your private key",
+              "Into the local known_hosts"
+            ]
+          },
+          "correct": 0,
+          "explanation": {
+            "es": "Los dos puntos sin ruta significan el directorio home de esa cuenta.",
+            "en": "A colon with no path means that account's home directory."
+          }
+        },
+        {
+          "type": "TRUE_FALSE",
+          "question": {
+            "es": "Desde OpenSSH 9, scp usa el protocolo SFTP por defecto.",
+            "en": "Since OpenSSH 9, scp uses the SFTP protocol by default."
+          },
+          "correct": true,
+          "explanation": {
+            "es": "El comando se escribe igual. -O vuelve al protocolo viejo. Ubuntu 24.04 trae OpenSSH 9.6.",
+            "en": "The command is written the same way. -O goes back to the old protocol. Ubuntu 24.04 ships OpenSSH 9.6."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "¿Qué comando trae el notas.txt remoto a ~/practica?",
+            "en": "Which command brings the remote notes.txt into ~/practica?"
+          },
+          "options": {
+            "es": [
+              "scp ~/practica ana@host:notas.txt",
+              "scp ana@host:notas.txt ~/practica/",
+              "sftp put notas.txt",
+              "ssh ana@host rm notas.txt"
+            ],
+            "en": [
+              "scp ~/practica ana@host:notes.txt",
+              "scp ana@host:notes.txt ~/practica/",
+              "sftp put notes.txt",
+              "ssh ana@host rm notes.txt"
+            ]
+          },
+          "correct": 1,
+          "explanation": {
+            "es": "Primero el origen remoto, después la carpeta local. put haría el camino contrario.",
+            "en": "Remote source first, then the local directory. put would go the other way."
+          }
+        }
+      ]
+    },
+    "port-forwarding": {
+      "gaps": {
+        "es": "-L escucha en el localhost de tu equipo, no en todas las interfaces.\nEl host del medio (127.0.0.1) lo resuelve el servidor SSH, no tu laptop.\nssh -N no abre un shell: deja solo el túnel. Ctrl+C, o ssh -O exit si usaste un socket, lo cierra.\n-R también queda atado al localhost del servidor salvo que cambies el bind. No lo publiques en 0.0.0.0 si no hace falta.",
+        "en": "-L listens on your machine's localhost, not on every interface.\nThe host in the middle (127.0.0.1) is resolved by the SSH server, not by your laptop.\nssh -N does not open a shell: it leaves only the tunnel. Ctrl+C, or ssh -O exit if you used a socket, closes it.\n-R also stays bound to the server's localhost unless you change the bind. Do not publish it on 0.0.0.0 unless you must."
+      },
+      "diagram": {
+        "type": "comparison",
+        "title": {
+          "es": "Tres túneles",
+          "en": "Three tunnels"
+        },
+        "nodes": [
+          {
+            "icon": "⬅️",
+            "label": {
+              "es": "-L local",
+              "en": "-L local"
+            },
+            "description": {
+              "es": "Tu puerto llega a un puerto del servidor",
+              "en": "Your port reaches a port on the server"
+            }
+          },
+          {
+            "icon": "➡️",
+            "label": {
+              "es": "-R remoto",
+              "en": "-R remote"
+            },
+            "description": {
+              "es": "El servidor abre un puerto hacia tu máquina",
+              "en": "The server opens a port toward your machine"
+            }
+          },
+          {
+            "icon": "🧦",
+            "label": {
+              "es": "-D SOCKS",
+              "en": "-D SOCKS"
+            },
+            "description": {
+              "es": "Un proxy local que sale por el host SSH",
+              "en": "A local proxy that exits through the SSH host"
+            }
+          }
+        ]
+      },
+      "terminal": [
+        {
+          "command": "ssh -f -N -o ExitOnForwardFailure=yes -L 18080:127.0.0.1:8765 localhost",
+          "output": "",
+          "explanation": {
+            "es": "-f lo deja en segundo plano y -N no abre shell. El silencio con ExitOnForwardFailure=yes significa que el puerto 18080 quedó escuchando.",
+            "en": "-f leaves it in the background and -N opens no shell. Silence with ExitOnForwardFailure=yes means port 18080 is listening."
+          }
+        },
+        {
+          "command": "curl -sI http://127.0.0.1:18080/",
+          "output": "HTTP/1.0 200 OK\nServer: SimpleHTTP/0.6 Python/3.12.3\nContent-type: text/html",
+          "explanation": {
+            "es": "El 200 sale de Python en el 8765 del servidor, visto desde tu 18080. SimpleHTTP confirma que el túnel llegó a ese proceso.",
+            "en": "The 200 comes from Python on the server's 8765, seen from your 18080. SimpleHTTP confirms the tunnel reached that process."
+          }
+        },
+        {
+          "command": "ssh -S ~/practica/ssh/cm.sock -O exit localhost",
+          "output": "Exit request sent.",
+          "explanation": {
+            "es": "Esa línea cierra el ssh que abriste con ControlMaster. El túnel ya no escucha.",
+            "en": "That line closes the ssh you opened with ControlMaster. The tunnel is no longer listening."
+          }
+        }
+      ],
+      "practice": {
+        "title": {
+          "es": "Trae un HTTP de localhost por -L",
+          "en": "Bring a localhost HTTP service over -L"
+        },
+        "goal": {
+          "es": "Publicar un puerto solo en 127.0.0.1, verlo por un túnel SSH y cerrar los dos procesos.",
+          "en": "Publish a port only on 127.0.0.1, see it through an SSH tunnel, and stop both processes."
+        },
+        "steps": [
+          {
+            "instruction": {
+              "es": "Asegura la clave de práctica y que esté autorizada.",
+              "en": "Make sure the practice key exists and is authorized."
+            },
+            "command": "mkdir -p ~/practica/ssh && test -f ~/practica/ssh/id_ed25519 || ssh-keygen -t ed25519 -f ~/practica/ssh/id_ed25519 -N '' -C practica && mkdir -p ~/.ssh && chmod 700 ~/.ssh && touch ~/.ssh/authorized_keys && chmod 600 ~/.ssh/authorized_keys && grep -qxF \"$(cat ~/practica/ssh/id_ed25519.pub)\" ~/.ssh/authorized_keys || cat ~/practica/ssh/id_ed25519.pub >> ~/.ssh/authorized_keys",
+            "expected": {
+              "es": "La pública está en authorized_keys. Si sshd no corre, instálalo como en la lección de claves.",
+              "en": "The public key is in authorized_keys. If sshd is not running, install it as in the keys lesson."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Levanta un HTTP solo en 127.0.0.1 y guarda el PID.",
+              "en": "Start an HTTP server only on 127.0.0.1 and save the PID."
+            },
+            "command": "python3 -m http.server 8765 --bind 127.0.0.1 > ~/practica/ssh/http.log 2>&1 & echo $! > ~/practica/ssh/http.pid",
+            "expected": {
+              "es": "http.pid tiene un número. El log muestra que escucha en 127.0.0.1:8765.",
+              "en": "http.pid holds a number. The log shows it is listening on 127.0.0.1:8765."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Abre el túnel local con un socket para poder cerrarlo.",
+              "en": "Open the local tunnel with a socket so you can close it."
+            },
+            "command": "ssh -f -N -o BatchMode=yes -o ExitOnForwardFailure=yes -o IdentitiesOnly=yes -i ~/practica/ssh/id_ed25519 -o ControlMaster=yes -o ControlPath=~/practica/ssh/cm.sock -L 18080:127.0.0.1:8765 localhost",
+            "expected": {
+              "es": "No imprime nada y el código es 0. El 18080 de tu máquina apunta al 8765 del servidor.",
+              "en": "It prints nothing and the status is 0. Your port 18080 points at the server's 8765."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Pide la página a través del túnel.",
+              "en": "Request the page through the tunnel."
+            },
+            "command": "curl -sI http://127.0.0.1:18080/ | head -n 3",
+            "expected": {
+              "es": "HTTP/1.0 200 OK y Server: SimpleHTTP.",
+              "en": "HTTP/1.0 200 OK and Server: SimpleHTTP."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Cierra el túnel y el servidor de prueba.",
+              "en": "Close the tunnel and the practice server."
+            },
+            "command": "ssh -o ControlPath=~/practica/ssh/cm.sock -O exit localhost; kill \"$(cat ~/practica/ssh/http.pid)\"",
+            "expected": {
+              "es": "Exit request sent. El PID del HTTP termina. No quedan escuchas en 18080 ni en 8765.",
+              "en": "Exit request sent. The HTTP PID stops. Nothing keeps listening on 18080 or 8765."
+            }
+          }
+        ]
+      },
+      "quiz": [
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "En -L 8080:127.0.0.1:80, ¿quién resuelve 127.0.0.1?",
+            "en": "In -L 8080:127.0.0.1:80, who resolves 127.0.0.1?"
+          },
+          "options": {
+            "es": [
+              "Tu navegador",
+              "El DNS público",
+              "known_hosts",
+              "El servidor SSH"
+            ],
+            "en": [
+              "Your browser",
+              "Public DNS",
+              "known_hosts",
+              "The SSH server"
+            ]
+          },
+          "correct": 3,
+          "explanation": {
+            "es": "Ese host es el destino visto desde el servidor. 127.0.0.1 ahí es el localhost del servidor.",
+            "en": "That host is the destination as seen from the server. 127.0.0.1 there is the server's localhost."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "¿Para qué sirve ssh -N junto a un -L?",
+            "en": "What is ssh -N for, next to -L?"
+          },
+          "options": {
+            "es": [
+              "Borrar known_hosts",
+              "No abrir una shell y dejar solo el túnel",
+              "Cambiar el puerto 22 del servidor",
+              "Copiar la clave privada"
+            ],
+            "en": [
+              "Deleting known_hosts",
+              "Not opening a shell and leaving only the tunnel",
+              "Changing the server's port 22",
+              "Copying the private key"
+            ]
+          },
+          "correct": 1,
+          "explanation": {
+            "es": "Sin -N te quedas dentro de una sesión. El reenvío igual funciona, pero la shell sobra.",
+            "en": "Without -N you stay inside a session. The forward still works, but the shell is extra."
+          }
+        },
+        {
+          "type": "TRUE_FALSE",
+          "question": {
+            "es": "Por defecto, -L 8080:... escucha en todas las interfaces de tu equipo.",
+            "en": "By default, -L 8080:... listens on every interface of your machine."
+          },
+          "correct": false,
+          "explanation": {
+            "es": "Escucha en localhost. Para exponerlo haría falta una dirección de bind, y casi nunca conviene.",
+            "en": "It listens on localhost. Exposing it would take a bind address, and that is rarely what you want."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "-R 9000:127.0.0.1:3000 hace que…",
+            "en": "-R 9000:127.0.0.1:3000 makes…"
+          },
+          "options": {
+            "es": [
+              "El servidor escuche en 9000 y entregue en tu puerto 3000",
+              "Tu equipo escuche en 9000",
+              "Se abra un SOCKS",
+              "Se borre el puerto 22"
+            ],
+            "en": [
+              "The server listen on 9000 and deliver to your port 3000",
+              "Your machine listen on 9000",
+              "A SOCKS proxy open",
+              "Port 22 get deleted"
+            ]
+          },
+          "correct": 0,
+          "explanation": {
+            "es": "-R invierte -L. Quien conecta al 9000 del servidor termina en el 3000 de tu máquina.",
+            "en": "-R reverses -L. Whoever connects to the server's 9000 ends up on port 3000 of your machine."
+          }
+        }
+      ]
+    },
+    "ssh-security": {
+      "gaps": {
+        "es": "fail2ban no viene con OpenSSH. Es otro paquete y bloquea la IP en el firewall.\nEn Ubuntu la unidad se llama ssh, así que el registro se mira con journalctl -u ssh.\nFailed password es una contraseña incorrecta de un usuario que sí existe.\nInvalid user es un nombre que no existe. Accepted publickey es un ingreso con clave.",
+        "en": "fail2ban does not come with OpenSSH. It is another package and it blocks the IP in the firewall.\nOn Ubuntu the unit is named ssh, so you read the log with journalctl -u ssh.\nFailed password is a wrong password for a user that does exist.\nInvalid user is a name that does not exist. Accepted publickey is a key login."
+      },
+      "diagram": {
+        "type": "flowchart",
+        "title": {
+          "es": "Un intento y qué lo frena",
+          "en": "An attempt and what stops it"
+        },
+        "nodes": [
+          {
+            "icon": "🤖",
+            "label": {
+              "es": "Intento",
+              "en": "Attempt"
+            },
+            "description": {
+              "es": "Contraseña o usuario inventado",
+              "en": "A password or a made-up user"
+            }
+          },
+          {
+            "icon": "📜",
+            "label": {
+              "es": "Log de sshd",
+              "en": "sshd log"
+            },
+            "description": {
+              "es": "Failed, Invalid user o Accepted",
+              "en": "Failed, Invalid user, or Accepted"
+            }
+          },
+          {
+            "icon": "🧱",
+            "label": {
+              "es": "fail2ban",
+              "en": "fail2ban"
+            },
+            "description": {
+              "es": "Cuenta fallos y bloquea la IP",
+              "en": "Counts failures and blocks the IP"
+            }
+          },
+          {
+            "icon": "🔑",
+            "label": {
+              "es": "Solo claves",
+              "en": "Keys only"
+            },
+            "description": {
+              "es": "PasswordAuthentication no",
+              "en": "PasswordAuthentication no"
+            }
+          }
+        ]
+      },
+      "terminal": [
+        {
+          "command": "journalctl -u ssh -n 2 --no-pager",
+          "output": "Dec 16 18:06:58 ana sshd[2210]: Accepted publickey for ana from 127.0.0.1 port 49822 ssh2: ED25519 SHA256:3DtElh0Ykob8axWtjL71guqD2Vi51tK2DjXpfTZAHXQ\nDec 16 18:07:01 ana sshd[2214]: Failed password for invalid user admin from 203.0.113.8 port 51422 ssh2",
+          "explanation": {
+            "es": "Accepted publickey es un ingreso bueno. invalid user admin significa que ese nombre no existe. 203.0.113.8 es una IP de documentación, no un atacante real.",
+            "en": "Accepted publickey is a successful login. invalid user admin means that name does not exist. 203.0.113.8 is a documentation IP, not a real attacker."
+          }
+        },
+        {
+          "command": "ssh -v -o BatchMode=yes -o IdentitiesOnly=yes -i ~/practica/ssh/id_ed25519 localhost true",
+          "output": "debug1: Authentications that can continue: publickey,password\ndebug1: Offering public key: /home/ana/practica/ssh/id_ed25519 ED25519 SHA256:3DtElh0Ykob8axWtjL71guqD2Vi51tK2DjXpfTZAHXQ explicit\nAuthenticated to localhost ([::1]:22) using \"publickey\".",
+          "explanation": {
+            "es": "El servidor ofrece publickey y password. La línea Authenticated ... publickey es la que confirma que entraste con clave, no con contraseña.",
+            "en": "The server offers publickey and password. The Authenticated ... publickey line is what confirms you got in with a key, not a password."
+          }
+        },
+        {
+          "command": "ssh -o BatchMode=yes -o PreferredAuthentications=password -o PubkeyAuthentication=no localhost true",
+          "output": "ubuntu@localhost: Permission denied (publickey,password).",
+          "explanation": {
+            "es": "BatchMode no puede preguntar la contraseña, así que falla al momento. El paréntesis lista los métodos que el servidor todavía acepta.",
+            "en": "BatchMode cannot ask for the password, so it fails at once. The parentheses list the methods the server still accepts."
+          }
+        }
+      ],
+      "practice": {
+        "title": {
+          "es": "Lee cómo entraste y qué sigue abierto",
+          "en": "Read how you got in and what is still open"
+        },
+        "goal": {
+          "es": "Ver la autenticación por clave en ssh -v y el valor efectivo de passwordauthentication, sin instalar ni activar fail2ban.",
+          "en": "See key authentication in ssh -v and the effective passwordauthentication value, without installing or enabling fail2ban."
+        },
+        "steps": [
+          {
+            "instruction": {
+              "es": "Entra con la clave de práctica y quédate con las líneas de autenticación.",
+              "en": "Log in with the practice key and keep the authentication lines."
+            },
+            "command": "ssh -v -o BatchMode=yes -o IdentitiesOnly=yes -i ~/practica/ssh/id_ed25519 localhost true 2>&1 | grep -E 'Authentications that can continue|Authenticated to'",
+            "expected": {
+              "es": "Una línea con publickey,password y otra Authenticated to localhost ... publickey.",
+              "en": "One line with publickey,password and another Authenticated to localhost ... publickey."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Fuerza un intento de contraseña que no puede preguntar.",
+              "en": "Force a password attempt that cannot prompt."
+            },
+            "command": "ssh -o BatchMode=yes -o PreferredAuthentications=password -o PubkeyAuthentication=no localhost true",
+            "expected": {
+              "es": "Permission denied (publickey,password). No es Connection refused.",
+              "en": "Permission denied (publickey,password). It is not Connection refused."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Mira si la contraseña sigue permitida en la config efectiva.",
+              "en": "See whether passwords are still allowed in the effective config."
+            },
+            "command": "sudo sshd -T | grep -E '^(passwordauthentication|pubkeyauthentication|permitrootlogin) '",
+            "expected": {
+              "es": "passwordauthentication yes en una instalación nueva. La clave puede funcionar y la contraseña seguir abierta.",
+              "en": "passwordauthentication yes on a fresh install. The key can work and the password can still be open."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Anota tres controles en la carpeta de práctica. No cambies el servidor.",
+              "en": "Write down three controls in the practice directory. Do not change the server."
+            },
+            "command": "cat > ~/practica/ssh/controles.txt <<'EOF'\n1. Clave en authorized_keys y la privada en 600.\n2. PasswordAuthentication no, después de probar la clave en otra sesión.\n3. fail2ban u otro límite de intentos, instalado aparte.\nEOF",
+            "expected": {
+              "es": "Tres líneas. Cambiar el puerto no está en la lista: solo baja el ruido.",
+              "en": "Three lines. Changing the port is not on the list: it only lowers the noise."
+            }
+          }
+        ]
+      },
+      "quiz": [
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "Failed password for invalid user admin significa…",
+            "en": "Failed password for invalid user admin means…"
+          },
+          "options": {
+            "es": [
+              "admin entró con clave",
+              "Alguien probó un usuario que no existe",
+              "El disco se llenó",
+              "sshd se detuvo"
+            ],
+            "en": [
+              "admin got in with a key",
+              "Someone tried a user that does not exist",
+              "The disk filled up",
+              "sshd stopped"
+            ]
+          },
+          "correct": 1,
+          "explanation": {
+            "es": "invalid user marca el nombre. Failed password es el método que probaron.",
+            "en": "invalid user marks the name. Failed password is the method they tried."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "Authenticated to host using \"publickey\" confirma…",
+            "en": "Authenticated to host using \"publickey\" confirms…"
+          },
+          "options": {
+            "es": [
+              "Que falló el DNS",
+              "Que entraste con clave",
+              "Que fail2ban bloqueó la IP",
+              "Que el puerto cambió"
+            ],
+            "en": [
+              "That DNS failed",
+              "That you got in with a key",
+              "That fail2ban blocked the IP",
+              "That the port changed"
+            ]
+          },
+          "correct": 1,
+          "explanation": {
+            "es": "Sale en ssh -v cuando la firma fue aceptada. La contraseña no se usó.",
+            "en": "It shows up in ssh -v when the signature was accepted. The password was not used."
+          }
+        },
+        {
+          "type": "TRUE_FALSE",
+          "question": {
+            "es": "fail2ban viene incluido en el paquete de OpenSSH.",
+            "en": "fail2ban is included in the OpenSSH package."
+          },
+          "correct": false,
+          "explanation": {
+            "es": "Hay que instalarlo aparte. sshd solo escribe el log; otro programa decide bloquear.",
+            "en": "You install it separately. sshd only writes the log; another program decides to block."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "¿Con qué comando ves el log de SSH en Ubuntu?",
+            "en": "Which command shows the SSH log on Ubuntu?"
+          },
+          "options": {
+            "es": [
+              "journalctl -u ssh -n 20 --no-pager",
+              "ssh-keygen -R ssh",
+              "sshd -t",
+              "dig ssh"
+            ],
+            "en": [
+              "journalctl -u ssh -n 20 --no-pager",
+              "ssh-keygen -R ssh",
+              "sshd -t",
+              "dig ssh"
+            ]
+          },
+          "correct": 0,
+          "explanation": {
+            "es": "La unidad se llama ssh. Ahí aparecen Accepted, Failed e Invalid user.",
+            "en": "The unit is named ssh. Accepted, Failed, and Invalid user show up there."
+          }
+        }
+      ]
+    }
+  }
+}

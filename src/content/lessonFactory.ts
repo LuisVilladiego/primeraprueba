@@ -1,4 +1,5 @@
 import type { ContentBlock, Exam, Lab, Lesson, Module, Project, QuizQuestion } from "@/types";
+import { shuffleOptions } from "@/content/shuffle";
 
 export interface Bilingual {
   es: string;
@@ -53,11 +54,18 @@ function block(
   };
 }
 
+export function asBullets(text: string): string {
+  if (text.includes("\n")) return text;
+  const sentences = text.split(/(?<=[.!?])\s+(?=\S)/).map((item) => item.trim()).filter(Boolean);
+  if (sentences.length < 3) return text;
+  return sentences.map((item) => `- ${item}`).join("\n");
+}
+
 export function lessonFromSpec(level: number, order: number, spec: LessonSpec): Lesson {
   const id = `lesson-${level}-${order}`;
   const blocks: ContentBlock[] = [
     block(`${id}-why`, 1, "TEXT", "Por qué existe", spec.why.es, "Why it exists", spec.why.en),
-    block(`${id}-concept`, 2, "KEY_CONCEPT", "Idea central", spec.concept.es, "Core idea", spec.concept.en),
+    block(`${id}-concept`, 2, "KEY_CONCEPT", "Idea central", asBullets(spec.concept.es), "Core idea", asBullets(spec.concept.en)),
     block(`${id}-commands`, 3, "CODE", "Comandos", spec.commands.es, "Commands", spec.commands.en),
     block(`${id}-practice`, 4, "TIP", "Práctica", spec.practice.es, "Practice", spec.practice.en),
   ];
@@ -65,15 +73,18 @@ export function lessonFromSpec(level: number, order: number, spec: LessonSpec): 
     blocks.push(block(`${id}-warning`, 5, "WARNING", "Cuidado", spec.warning.es, "Careful", spec.warning.en));
   }
 
-  const questions: QuizQuestion[] = spec.quiz.map((item, index) => ({
-    id: `quiz-${id}-${index + 1}`,
-    type: "MULTIPLE_CHOICE",
-    question: item.question,
-    options: item.options,
-    correctAnswer: String(item.correct),
-    explanation: item.explanation,
-    points: 5,
-  }));
+  const questions: QuizQuestion[] = spec.quiz.map((item, index) => {
+    const shuffled = shuffleOptions(`${id}-${index}`, item.options, item.correct);
+    return {
+      id: `quiz-${id}-${index + 1}`,
+      type: "MULTIPLE_CHOICE",
+      question: item.question,
+      options: shuffled.options,
+      correctAnswer: String(shuffled.correct),
+      explanation: item.explanation,
+      points: 5,
+    };
+  });
 
   return {
     id,

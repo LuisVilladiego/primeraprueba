@@ -1,0 +1,970 @@
+{
+  "level": 9,
+  "lessons": {
+    "sql-basics": {
+      "gaps": {
+        "es": "psql necesita usuario, base, host y puerto. En el socket local de Ubuntu suele bastar sudo -u postgres psql.\nDesde otra máquina, o contra el contenedor publicado, el puerto es 5432 y hace falta -h. Dentro de la imagen oficial el usuario inicial es postgres.\n\\l, \\dt y \\d los entiende el cliente psql. Otro cliente SQL no los acepta: son metacomandos, no SQL.\nEl SQL de verdad termina en punto y coma. Sin ese cierre, psql se queda esperando en el prompt.",
+        "en": "psql needs a user, a database, a host, and a port. On Ubuntu's local socket, sudo -u postgres psql is usually enough.\nFrom another machine, or against the published container, the port is 5432 and you need -h. Inside the official image the initial user is postgres.\n\\l, \\dt, and \\d are understood by the psql client. Another SQL client will not accept them: they are metacommands, not SQL.\nReal SQL ends with a semicolon. Without that closer, psql keeps waiting at the prompt."
+      },
+      "diagram": {
+        "type": "flowchart",
+        "title": { "es": "De psql a las filas", "en": "From psql to the rows" },
+        "nodes": [
+          {
+            "icon": "💻",
+            "label": { "es": "psql", "en": "psql" },
+            "description": { "es": "El cliente. Los comandos con barra invertida se quedan aquí", "en": "The client. Backslash commands stay here" }
+          },
+          {
+            "icon": "🔌",
+            "label": { "es": "Conexión", "en": "Connection" },
+            "description": { "es": "Usuario, base, host y puerto 5432", "en": "User, database, host, and port 5432" }
+          },
+          {
+            "icon": "🐘",
+            "label": { "es": "Motor", "en": "Engine" },
+            "description": { "es": "Ejecuta el SQL que termina en punto y coma", "en": "Runs the SQL that ends with a semicolon" }
+          },
+          {
+            "icon": "📋",
+            "label": { "es": "Filas", "en": "Rows" },
+            "description": { "es": "Lo que el SELECT devolvió, o un mensaje de comando", "en": "What the SELECT returned, or a command tag" }
+          }
+        ]
+      },
+      "terminal": [
+        {
+          "command": "docker exec practica-pg psql -U postgres -c 'SELECT 1 AS uno;'",
+          "output": " uno\n-----\n   1\n(1 row)",
+          "explanation": {
+            "es": "uno es el alias de la columna. (1 row) dice cuántas filas volvieron. No se modificó nada.",
+            "en": "uno is the column alias. (1 row) says how many rows came back. Nothing was modified."
+          }
+        },
+        {
+          "command": "docker exec practica-pg psql -U postgres -c '\\l'",
+          "output": "                                                     List of databases\n   Name    |  Owner   | Encoding | Locale Provider |   Collate   |    Ctype    | ICU Locale | Locale | ICU Rules |   Access privileges\n postgres  | postgres | UTF8     | libc            | en_US.utf8  | en_US.utf8  |            |        |           |\n template0 | postgres | UTF8     | libc            | en_US.utf8  | en_US.utf8  |            |        |           | =c/postgres          +\n           |          |          |                 |             |             |            |        |           | postgres=CTc/postgres\n template1 | postgres | UTF8     | libc            | en_US.utf8  | en_US.utf8  |            |        |           | =c/postgres          +\n           |          |          |                 |             |             |            |        |           | postgres=CTc/postgres",
+          "explanation": {
+            "es": "template0 y template1 son plantillas, no tu aplicación. La base de trabajo inicial de la imagen es postgres.",
+            "en": "template0 and template1 are templates, not your application. The image's initial working database is postgres."
+          }
+        }
+      ],
+      "practice": {
+        "title": { "es": "Entra a Postgres y ejecuta un SELECT", "en": "Enter Postgres and run a SELECT" },
+        "goal": {
+          "es": "Levantar un Postgres desechable y distinguir un resultado SQL de un metacomando de psql.",
+          "en": "Start a disposable Postgres and tell a SQL result apart from a psql metacommand."
+        },
+        "steps": [
+          {
+            "instruction": { "es": "Arranca Postgres y espera a que acepte conexiones. La clave solo vive en este contenedor.", "en": "Start Postgres and wait until it accepts connections. The password lives only in this container." },
+            "command": "docker rm -f practica-pg >/dev/null 2>&1 || true; docker run -d --name practica-pg -e POSTGRES_PASSWORD=practica-local -p 5433:5432 postgres:17 && until docker exec practica-pg pg_isready -U postgres; do sleep 1; done",
+            "expected": { "es": "La última línea dice accepting connections.", "en": "The last line says accepting connections." }
+          },
+          {
+            "instruction": { "es": "Ejecuta un SELECT que no toca tablas.", "en": "Run a SELECT that does not touch tables." },
+            "command": "docker exec practica-pg psql -U postgres -c 'SELECT 1 AS uno;'",
+            "expected": { "es": "Una fila con 1 y el texto (1 row).", "en": "One row with 1 and the text (1 row)." }
+          },
+          {
+            "instruction": { "es": "Lista las bases. Es un comando de psql, no SQL.", "en": "List the databases. This is a psql command, not SQL." },
+            "command": "docker exec practica-pg psql -U postgres -c '\\l'",
+            "expected": { "es": "Aparecen postgres, template0 y template1.", "en": "postgres, template0, and template1 appear." }
+          },
+          {
+            "instruction": { "es": "Lista las tablas de la base postgres y lee la versión.", "en": "List the tables in the postgres database and read the version." },
+            "command": "docker exec practica-pg psql -U postgres -c '\\dt' && docker exec practica-pg psql -U postgres -c 'SELECT version();'",
+            "expected": { "es": "Did not find any relations, porque aún no creaste tablas, y una línea que empieza con PostgreSQL.", "en": "Did not find any relations, because you have not created tables yet, and a line that starts with PostgreSQL." }
+          },
+          {
+            "instruction": { "es": "Borra el contenedor. Los datos de práctica se van con él.", "en": "Remove the container. The practice data goes with it." },
+            "command": "docker rm -f practica-pg",
+            "expected": { "es": "Imprime practica-pg.", "en": "It prints practica-pg." }
+          }
+        ]
+      },
+      "quiz": [
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": { "es": "psql imprime una fila con 1 y (1 row) tras SELECT 1. Eso significa…", "en": "psql prints a row with 1 and (1 row) after SELECT 1. That means…" },
+          "options": {
+            "es": ["Borraste la base", "\\dt falló", "El motor ejecutó el SELECT y devolvió un valor", "Creaste un rol"],
+            "en": ["You deleted the database", "\\dt failed", "The engine ran the SELECT and returned a value", "You created a role"]
+          },
+          "correct": 2,
+          "explanation": { "es": "(1 row) es el conteo del resultado. SELECT 1 no escribe en una tabla.", "en": "(1 row) is the result count. SELECT 1 does not write to a table." }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": { "es": "¿Qué comando de psql describe las columnas de notas?", "en": "Which psql command describes the columns of notas?" },
+          "options": {
+            "es": ["\\d notas", "\\l", "docker logs", "EXPLAIN ANALYZE UPDATE"],
+            "en": ["\\d notas", "\\l", "docker logs", "EXPLAIN ANALYZE UPDATE"]
+          },
+          "correct": 0,
+          "explanation": { "es": "\\d describe una tabla. \\l lista bases. \\dt solo lista los nombres.", "en": "\\d describes a table. \\l lists databases. \\dt only lists the names." }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": { "es": "Un cliente que no es psql recibe el texto \\dt. ¿Qué pasa?", "en": "A client that is not psql receives the text \\dt. What happens?" },
+          "options": {
+            "es": ["Lista las tablas", "El motor no lo entiende: no es SQL", "Hace un dump", "Crea un índice"],
+            "en": ["It lists the tables", "The engine does not understand it: it is not SQL", "It makes a dump", "It creates an index"]
+          },
+          "correct": 1,
+          "explanation": { "es": "La barra invertida la interpreta psql antes de mandar SQL.", "en": "psql interprets the backslash before it sends SQL." }
+        },
+        {
+          "type": "TRUE_FALSE",
+          "question": { "es": "SELECT 1 modifica filas.", "en": "SELECT 1 modifies rows." },
+          "correct": false,
+          "explanation": { "es": "SELECT lee. Insertar, cambiar o borrar es INSERT, UPDATE o DELETE.", "en": "SELECT reads. Inserting, changing, or deleting is INSERT, UPDATE, or DELETE." }
+        }
+      ]
+    },
+    "tables": {
+      "diagram": {
+        "type": "flowchart",
+        "title": { "es": "Qué fija una tabla", "en": "What a table fixes" },
+        "nodes": [
+          {
+            "icon": "📐",
+            "label": { "es": "Columna y tipo", "en": "Column and type" },
+            "description": { "es": "text, integer, boolean o timestamptz, entre otros", "en": "text, integer, boolean, or timestamptz, among others" }
+          },
+          {
+            "icon": "🔑",
+            "label": { "es": "PRIMARY KEY", "en": "PRIMARY KEY" },
+            "description": { "es": "Identifica la fila: no se repite y no es null", "en": "Identifies the row: it is not repeated and it is not null" }
+          },
+          {
+            "icon": "🔢",
+            "label": { "es": "IDENTITY", "en": "IDENTITY" },
+            "description": { "es": "El motor rellena el id", "en": "The engine fills in the id" }
+          },
+          {
+            "icon": "🚫",
+            "label": { "es": "NOT NULL", "en": "NOT NULL" },
+            "description": { "es": "Rechaza la fila si esa columna viene vacía", "en": "Rejects the row if that column comes empty" }
+          }
+        ]
+      },
+      "terminal": [
+        {
+          "command": "docker exec practica-pg psql -U postgres -c '\\d notas'",
+          "output": "                            Table \"public.notas\"\n Column |  Type  | Collation | Nullable |           Default\n--------+--------+-----------+----------+------------------------------\n id     | bigint |           | not null | generated always as identity\n cuerpo | text   |           | not null |\nIndexes:\n    \"notas_pkey\" PRIMARY KEY, btree (id)",
+          "explanation": {
+            "es": "Nullable not null sale por la PRIMARY KEY y por NOT NULL. El índice notas_pkey lo creó la clave, no un CREATE INDEX aparte.",
+            "en": "Nullable not null comes from the PRIMARY KEY and from NOT NULL. The notas_pkey index was created by the key, not by a separate CREATE INDEX."
+          }
+        },
+        {
+          "command": "docker exec practica-pg psql -U postgres -c 'INSERT INTO notas (cuerpo) VALUES (NULL);'",
+          "output": "ERROR:  null value in column \"cuerpo\" of relation \"notas\" violates not-null constraint",
+          "explanation": {
+            "es": "La fila no entró. El mensaje nombra la columna y la tabla. NULL no es una cadena vacía: es ausencia de valor.",
+            "en": "The row did not go in. The message names the column and the table. NULL is not an empty string: it is a missing value."
+          }
+        }
+      ],
+      "practice": {
+        "title": { "es": "Crea una tabla y provoca un NOT NULL", "en": "Create a table and trigger a NOT NULL" },
+        "goal": {
+          "es": "Definir id y cuerpo, leerlos con \\d y ver que un NULL en cuerpo se rechaza.",
+          "en": "Define id and cuerpo, read them with \\d, and see that a NULL cuerpo is rejected."
+        },
+        "steps": [
+          {
+            "instruction": { "es": "Arranca Postgres de práctica y espera el ready.", "en": "Start the practice Postgres and wait until it is ready." },
+            "command": "docker rm -f practica-pg >/dev/null 2>&1 || true; docker run -d --name practica-pg -e POSTGRES_PASSWORD=practica-local -p 5433:5432 postgres:17 && until docker exec practica-pg pg_isready -U postgres; do sleep 1; done",
+            "expected": { "es": "accepting connections.", "en": "accepting connections." }
+          },
+          {
+            "instruction": { "es": "Crea la tabla notas.", "en": "Create the notas table." },
+            "command": "docker exec practica-pg psql -U postgres -c 'CREATE TABLE notas (id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY, cuerpo text NOT NULL);'",
+            "expected": { "es": "CREATE TABLE.", "en": "CREATE TABLE." }
+          },
+          {
+            "instruction": { "es": "Descríbela.", "en": "Describe it." },
+            "command": "docker exec practica-pg psql -U postgres -c '\\d notas'",
+            "expected": { "es": "id bigint not null con generated always as identity, cuerpo text not null, e índice notas_pkey.", "en": "id bigint not null with generated always as identity, cuerpo text not null, and index notas_pkey." }
+          },
+          {
+            "instruction": { "es": "Intenta insertar un cuerpo NULL.", "en": "Try to insert a NULL cuerpo." },
+            "command": "docker exec practica-pg psql -U postgres -c 'INSERT INTO notas (cuerpo) VALUES (NULL);'",
+            "expected": { "es": "ERROR violates not-null constraint y la columna cuerpo.", "en": "ERROR violates not-null constraint and the cuerpo column." }
+          },
+          {
+            "instruction": { "es": "Borra la tabla y el contenedor.", "en": "Drop the table and the container." },
+            "command": "docker exec practica-pg psql -U postgres -c 'DROP TABLE notas;' && docker rm -f practica-pg",
+            "expected": { "es": "DROP TABLE y luego el nombre practica-pg.", "en": "DROP TABLE and then the name practica-pg." }
+          }
+        ]
+      },
+      "quiz": [
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": { "es": "INSERT sin la columna cuerpo, marcada NOT NULL, devuelve…", "en": "INSERT without the cuerpo column, marked NOT NULL, returns…" },
+          "options": {
+            "es": ["Una fila nueva con cuerpo vacío", "Un índice extra", "Un backup", "ERROR null value in column cuerpo"],
+            "en": ["A new row with an empty cuerpo", "An extra index", "A backup", "ERROR null value in column cuerpo"]
+          },
+          "correct": 3,
+          "explanation": { "es": "Omitir la columna es dejarla en null. NOT NULL lo rechaza.", "en": "Omitting the column leaves it null. NOT NULL rejects that." }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": { "es": "GENERATED ALWAYS AS IDENTITY en id…", "en": "GENERATED ALWAYS AS IDENTITY on id…" },
+          "options": {
+            "es": ["Rellena el id y no deja pisarlo sin OVERRIDING SYSTEM VALUE", "Permite ids repetidos", "Es un JOIN", "Borra la tabla al salir de psql"],
+            "en": ["Fills in the id and does not let you override it without OVERRIDING SYSTEM VALUE", "Allows repeated ids", "Is a JOIN", "Drops the table when you leave psql"]
+          },
+          "correct": 0,
+          "explanation": { "es": "ALWAYS significa que el valor lo pone el motor. BY DEFAULT sí dejaría escribir un id a mano.", "en": "ALWAYS means the engine sets the value. BY DEFAULT would let you write an id by hand." }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": { "es": "¿Qué comando borra la tabla y sus filas?", "en": "Which command deletes the table and its rows?" },
+          "options": {
+            "es": ["\\dt", "SELECT", "DROP TABLE notas", "GRANT SELECT"],
+            "en": ["\\dt", "SELECT", "DROP TABLE notas", "GRANT SELECT"]
+          },
+          "correct": 2,
+          "explanation": { "es": "En PostgreSQL puedes envolver el DROP en BEGIN y deshacerlo con ROLLBACK si aún no confirmaste.", "en": "In PostgreSQL you can wrap the DROP in BEGIN and undo it with ROLLBACK if you have not committed yet." }
+        },
+        {
+          "type": "TRUE_FALSE",
+          "question": { "es": "En PostgreSQL, un DROP TABLE dentro de una transacción abierta se puede deshacer.", "en": "In PostgreSQL, a DROP TABLE inside an open transaction can be undone." },
+          "correct": true,
+          "explanation": { "es": "El DDL es transaccional. ROLLBACK antes del COMMIT devuelve la tabla.", "en": "DDL is transactional. ROLLBACK before COMMIT brings the table back." }
+        }
+      ]
+    },
+    "crud": {
+      "gaps": {
+        "es": "Fuera de una transacción, PostgreSQL confirma cada sentencia al terminar. Eso es el autocommit.\nUn UPDATE sin BEGIN queda aplicado aunque cierres la sesión arrepentido. BEGIN abre la transacción, COMMIT la fija y ROLLBACK la deshace.\nUPDATE o DELETE sin WHERE afecta todas las filas. Antes de confirmar, mira el número UPDATE n o DELETE n y un SELECT.\nEse número es la cantidad de filas tocadas, no un código de error. UPDATE 0 significa que el WHERE no encontró nada.",
+        "en": "Outside a transaction, PostgreSQL commits each statement when it finishes. That is autocommit.\nAn UPDATE without BEGIN stays applied even if you close the session wishing you had not. BEGIN opens the transaction, COMMIT keeps it, and ROLLBACK undoes it.\nUPDATE or DELETE without WHERE affects every row. Before committing, look at the UPDATE n or DELETE n count and a SELECT.\nThat number is how many rows were touched, not an error code. UPDATE 0 means the WHERE matched nothing."
+      },
+      "diagram": {
+        "type": "flowchart",
+        "title": { "es": "Leer y cambiar con red de seguridad", "en": "Read and change with a safety net" },
+        "nodes": [
+          {
+            "icon": "➕",
+            "label": { "es": "INSERT", "en": "INSERT" },
+            "description": { "es": "Agrega filas", "en": "Adds rows" }
+          },
+          {
+            "icon": "🔍",
+            "label": { "es": "SELECT", "en": "SELECT" },
+            "description": { "es": "Lee, y sirve para revisar antes de confirmar", "en": "Reads, and is how you check before committing" }
+          },
+          {
+            "icon": "✏️",
+            "label": { "es": "UPDATE", "en": "UPDATE" },
+            "description": { "es": "Cambia solo las filas del WHERE", "en": "Changes only the rows in the WHERE" }
+          },
+          {
+            "icon": "↩️",
+            "label": { "es": "ROLLBACK", "en": "ROLLBACK" },
+            "description": { "es": "Tira lo hecho desde el BEGIN", "en": "Throws away what was done since BEGIN" }
+          }
+        ]
+      },
+      "terminal": [
+        {
+          "command": "docker exec practica-pg psql -U postgres -c 'UPDATE notas SET cuerpo = $$nuevo$$ WHERE id = 1;'",
+          "output": "UPDATE 1",
+          "explanation": {
+            "es": "El 1 es cuántas filas cambiaron. UPDATE 2 sería dos filas. Sin WHERE verías el total de la tabla.",
+            "en": "The 1 is how many rows changed. UPDATE 2 would be two rows. Without WHERE you would see the whole table count."
+          }
+        },
+        {
+          "command": "docker exec practica-pg psql -U postgres -c 'BEGIN; UPDATE notas SET cuerpo = $$nuevo$$ WHERE id = 1; ROLLBACK;'",
+          "output": "BEGIN\nUPDATE 1\nROLLBACK",
+          "explanation": {
+            "es": "UPDATE 1 ocurrió dentro de la transacción. ROLLBACK lo deshace. Un SELECT posterior muestra el valor anterior.",
+            "en": "UPDATE 1 happened inside the transaction. ROLLBACK undoes it. A later SELECT shows the previous value."
+          }
+        }
+      ],
+      "practice": {
+        "title": { "es": "Cambia una fila y deshaz el cambio", "en": "Change a row and undo the change" },
+        "goal": {
+          "es": "Ver el autocommit de un INSERT y que un UPDATE dentro de BEGIN desaparece con ROLLBACK.",
+          "en": "See an INSERT autocommit and that an UPDATE inside BEGIN disappears with ROLLBACK."
+        },
+        "steps": [
+          {
+            "instruction": { "es": "Arranca Postgres y crea la tabla con dos filas ya confirmadas.", "en": "Start Postgres and create the table with two rows already committed." },
+            "command": "docker rm -f practica-pg >/dev/null 2>&1 || true; docker run -d --name practica-pg -e POSTGRES_PASSWORD=practica-local -p 5433:5432 postgres:17 && until docker exec practica-pg pg_isready -U postgres; do sleep 1; done && docker exec practica-pg psql -U postgres -c 'CREATE TABLE notas (id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY, cuerpo text NOT NULL);' -c 'INSERT INTO notas (cuerpo) VALUES ($$uno$$), ($$dos$$);'",
+            "expected": { "es": "CREATE TABLE e INSERT 0 2.", "en": "CREATE TABLE and INSERT 0 2." }
+          },
+          {
+            "instruction": { "es": "Actualiza la fila 1 dentro de una transacción, mírala y haz ROLLBACK.", "en": "Update row 1 inside a transaction, look at it, and ROLLBACK." },
+            "command": "docker exec practica-pg psql -U postgres -c 'BEGIN; UPDATE notas SET cuerpo = $$nuevo$$ WHERE id = 1; SELECT id, cuerpo FROM notas ORDER BY id; ROLLBACK;'",
+            "expected": { "es": "UPDATE 1, la fila 1 dice nuevo en ese SELECT, y al final ROLLBACK.", "en": "UPDATE 1, row 1 says nuevo in that SELECT, and ROLLBACK at the end." }
+          },
+          {
+            "instruction": { "es": "Vuelve a leer, ya fuera de la transacción.", "en": "Read again, now outside the transaction." },
+            "command": "docker exec practica-pg psql -U postgres -c 'SELECT id, cuerpo FROM notas ORDER BY id;'",
+            "expected": { "es": "La fila 1 volvió a uno. dos no cambió.", "en": "Row 1 is uno again. dos did not change." }
+          },
+          {
+            "instruction": { "es": "Borra el contenedor.", "en": "Remove the container." },
+            "command": "docker rm -f practica-pg",
+            "expected": { "es": "practica-pg desaparece.", "en": "practica-pg is gone." }
+          }
+        ]
+      },
+      "quiz": [
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": { "es": "La sentencia termina con UPDATE 2. Eso significa…", "en": "The statement ends with UPDATE 2. That means…" },
+          "options": {
+            "es": ["Se creó un índice", "Dos filas cambiaron", "La transacción hizo ROLLBACK", "La base se apagó"],
+            "en": ["An index was created", "Two rows changed", "The transaction did ROLLBACK", "The database shut down"]
+          },
+          "correct": 1,
+          "explanation": { "es": "El número es el conteo de filas. UPDATE 0 es un WHERE que no encontró nada.", "en": "The number is the row count. UPDATE 0 is a WHERE that matched nothing." }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": { "es": "Sin BEGIN, un UPDATE…", "en": "Without BEGIN, an UPDATE…" },
+          "options": {
+            "es": ["Queda confirmado al terminar la sentencia", "Espera a que cierres psql para confirmarse", "No se aplica nunca", "Borra la tabla"],
+            "en": ["Is committed when the statement finishes", "Waits until you close psql to commit", "Is never applied", "Drops the table"]
+          },
+          "correct": 0,
+          "explanation": { "es": "Eso es el autocommit. Para poder arrepentirte, abre BEGIN antes.", "en": "That is autocommit. To be able to undo it, open BEGIN first." }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": { "es": "Antes de COMMIT en un UPDATE, ¿qué miras?", "en": "Before COMMIT on an UPDATE, what do you look at?" },
+          "options": {
+            "es": ["El tag de la imagen", "\\l", "El SELECT y el número UPDATE n", "El puerto 5432 nada más"],
+            "en": ["The image tag", "\\l", "The SELECT and the UPDATE n count", "Only port 5432"]
+          },
+          "correct": 2,
+          "explanation": { "es": "El SELECT muestra el resultado y UPDATE n dice cuántas filas entraron en el WHERE.", "en": "The SELECT shows the result and UPDATE n says how many rows the WHERE matched." }
+        },
+        {
+          "type": "TRUE_FALSE",
+          "question": { "es": "Un DELETE sin WHERE borra solo la primera fila.", "en": "A DELETE without WHERE deletes only the first row." },
+          "correct": false,
+          "explanation": { "es": "Sin WHERE se borran todas. El mensaje DELETE n te dice cuántas fueron.", "en": "Without WHERE every row is deleted. The DELETE n message tells you how many." }
+        }
+      ]
+    },
+    "joins": {
+      "gaps": {
+        "es": "El JOIN no crea la relación. Solo empareja filas en esa consulta.\nFOREIGN KEY en la tabla hija obliga a que cliente_id exista en clientes. Sin esa clave, un id inventado entra igual y deja un pedido huérfano.\nEn PostgreSQL, un JOIN sin ON es un error de sintaxis. El producto de todas con todas sale de CROSS JOIN o de un ON que siempre es verdadero.\nPara resumir, COUNT(*), SUM y GROUP BY agrupan filas. No pegan tablas: cuentan o totalizan dentro de cada grupo.",
+        "en": "JOIN does not create the relationship. It only matches rows in that query.\nA FOREIGN KEY on the child table requires cliente_id to exist in clientes. Without that key, a made-up id is accepted and leaves an orphan order.\nIn PostgreSQL, a JOIN without ON is a syntax error. The every-row-with-every-row product comes from CROSS JOIN or from an ON that is always true.\nTo summarize, COUNT(*), SUM, and GROUP BY group rows. They do not paste tables: they count or total inside each group."
+      },
+      "diagram": {
+        "type": "comparison",
+        "title": { "es": "Tres formas de relacionar filas", "en": "Three ways to relate rows" },
+        "nodes": [
+          {
+            "icon": "🔗",
+            "label": { "es": "INNER JOIN", "en": "INNER JOIN" },
+            "description": { "es": "Solo las parejas que coinciden", "en": "Only the pairs that match" }
+          },
+          {
+            "icon": "◀️",
+            "label": { "es": "LEFT JOIN", "en": "LEFT JOIN" },
+            "description": { "es": "Conserva la fila izquierda y pone null si no hay pareja", "en": "Keeps the left row and puts null when there is no match" }
+          },
+          {
+            "icon": "🔐",
+            "label": { "es": "FOREIGN KEY", "en": "FOREIGN KEY" },
+            "description": { "es": "Impide guardar un id que no existe en la otra tabla", "en": "Stops you from storing an id that does not exist in the other table" }
+          }
+        ]
+      },
+      "terminal": [
+        {
+          "command": "docker exec practica-pg psql -U postgres -d practica -c 'SELECT c.email FROM clientes c JOIN pedidos p ON p.cliente_id = c.id;'",
+          "output": "      email\n-----------------\n ana@ejemplo.com\n(1 row)",
+          "explanation": {
+            "es": "Luis no aparece: no tiene pedidos. INNER JOIN se queda solo con las parejas.",
+            "en": "Luis does not appear: he has no orders. INNER JOIN keeps only the pairs."
+          }
+        },
+        {
+          "command": "docker exec practica-pg psql -U postgres -d practica -c 'SELECT c.email, p.id FROM clientes c LEFT JOIN pedidos p ON p.cliente_id = c.id ORDER BY c.id;'",
+          "output": "      email       | id\n------------------+----\n ana@ejemplo.com  |  1\n luis@ejemplo.com |\n(2 rows)",
+          "explanation": {
+            "es": "El id vacío de Luis es null. La fila izquierda se conservó.",
+            "en": "Luis's empty id is null. The left row was kept."
+          }
+        },
+        {
+          "command": "docker exec practica-pg psql -U postgres -d practica -c 'INSERT INTO pedidos (cliente_id, total) VALUES (99, 5);'",
+          "output": "ERROR:  insert or update on table \"pedidos\" violates foreign key constraint \"pedidos_cliente_id_fkey\"\nDETAIL:  Key (cliente_id)=(99) is not present in table \"clientes\".",
+          "explanation": {
+            "es": "Esto no lo hace el JOIN. Lo hace la FOREIGN KEY. El DETAIL dice qué valor no existe.",
+            "en": "The JOIN does not do this. The FOREIGN KEY does. DETAIL says which value does not exist."
+          }
+        }
+      ],
+      "practice": {
+        "title": { "es": "Compara INNER, LEFT y una clave foránea", "en": "Compare INNER, LEFT, and a foreign key" },
+        "goal": {
+          "es": "Ver un cliente sin pedidos en el LEFT JOIN y un id inexistente rechazado por la FOREIGN KEY.",
+          "en": "See a customer with no orders in the LEFT JOIN and a missing id rejected by the FOREIGN KEY."
+        },
+        "steps": [
+          {
+            "instruction": { "es": "Arranca Postgres y crea las dos tablas relacionadas.", "en": "Start Postgres and create the two related tables." },
+            "command": "docker rm -f practica-pg >/dev/null 2>&1 || true; docker run -d --name practica-pg -e POSTGRES_PASSWORD=practica-local -p 5433:5432 postgres:17 && until docker exec practica-pg pg_isready -U postgres; do sleep 1; done && docker exec practica-pg psql -U postgres -c 'CREATE DATABASE practica;' && docker exec practica-pg psql -U postgres -d practica -c 'CREATE TABLE clientes (id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY, email text NOT NULL);' -c 'CREATE TABLE pedidos (id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY, cliente_id bigint NOT NULL REFERENCES clientes (id), total integer NOT NULL);'",
+            "expected": { "es": "CREATE DATABASE y dos CREATE TABLE.", "en": "CREATE DATABASE and two CREATE TABLE." }
+          },
+          {
+            "instruction": { "es": "Inserta dos clientes y un solo pedido.", "en": "Insert two customers and only one order." },
+            "command": "docker exec practica-pg psql -U postgres -d practica -c 'INSERT INTO clientes (email) VALUES ($$ana@ejemplo.com$$), ($$luis@ejemplo.com$$);' -c 'INSERT INTO pedidos (cliente_id, total) VALUES (1, 20);'",
+            "expected": { "es": "INSERT 0 2 e INSERT 0 1.", "en": "INSERT 0 2 and INSERT 0 1." }
+          },
+          {
+            "instruction": { "es": "Compara el INNER JOIN con el LEFT JOIN.", "en": "Compare the INNER JOIN with the LEFT JOIN." },
+            "command": "docker exec practica-pg psql -U postgres -d practica -c 'SELECT c.email FROM clientes c JOIN pedidos p ON p.cliente_id = c.id;' -c 'SELECT c.email, p.id FROM clientes c LEFT JOIN pedidos p ON p.cliente_id = c.id ORDER BY c.id;'",
+            "expected": { "es": "El INNER devuelve solo ana. El LEFT devuelve ana y luis, con el id del pedido de luis vacío.", "en": "INNER returns only ana. LEFT returns ana and luis, with luis's order id empty." }
+          },
+          {
+            "instruction": { "es": "Intenta un pedido con un cliente que no existe.", "en": "Try an order with a customer that does not exist." },
+            "command": "docker exec practica-pg psql -U postgres -d practica -c 'INSERT INTO pedidos (cliente_id, total) VALUES (99, 5);'",
+            "expected": { "es": "ERROR de foreign key: el id 99 no está en clientes.", "en": "A foreign key ERROR: id 99 is not in clientes." }
+          },
+          {
+            "instruction": { "es": "Borra el contenedor.", "en": "Remove the container." },
+            "command": "docker rm -f practica-pg",
+            "expected": { "es": "practica-pg desaparece.", "en": "practica-pg is gone." }
+          }
+        ]
+      },
+      "quiz": [
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": { "es": "INNER JOIN devuelve 1 fila y LEFT JOIN 2, con un cliente sin pedidos. La fila extra es…", "en": "INNER JOIN returns 1 row and LEFT JOIN returns 2, with one customer and no orders. The extra row is…" },
+          "options": {
+            "es": ["El cliente sin pareja, con nulls del pedido", "Un producto de todas las tablas del servidor", "Un error de sintaxis", "La clave primaria duplicada"],
+            "en": ["The customer with no match, with nulls from the order", "A product of every table on the server", "A syntax error", "The primary key duplicated"]
+          },
+          "correct": 0,
+          "explanation": { "es": "LEFT JOIN no tira la fila izquierda. Las columnas del pedido quedan null.", "en": "LEFT JOIN does not drop the left row. The order columns stay null." }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": { "es": "INSERT con cliente_id 99 y una FOREIGN KEY falla porque…", "en": "INSERT with cliente_id 99 and a FOREIGN KEY fails because…" },
+          "options": {
+            "es": ["Falta el índice de cuerpo", "El SELECT no tiene WHERE", "Ese id no existe en clientes", "pg_dump está corriendo"],
+            "en": ["The cuerpo index is missing", "The SELECT has no WHERE", "That id does not exist in clientes", "pg_dump is running"]
+          },
+          "correct": 2,
+          "explanation": { "es": "La clave foránea comprueba la otra tabla. El JOIN de una consulta no hace esa comprobación.", "en": "The foreign key checks the other table. A query's JOIN does not do that check." }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": { "es": "¿Qué consulta cuenta pedidos por cliente?", "en": "Which query counts orders per customer?" },
+          "options": {
+            "es": ["SELECT * FROM pedidos", "SELECT cliente_id, count(*) FROM pedidos GROUP BY cliente_id", "DROP TABLE pedidos", "EXPLAIN ANALYZE"],
+            "en": ["SELECT * FROM pedidos", "SELECT cliente_id, count(*) FROM pedidos GROUP BY cliente_id", "DROP TABLE pedidos", "EXPLAIN ANALYZE"]
+          },
+          "correct": 1,
+          "explanation": { "es": "GROUP BY arma un grupo por cliente_id. count(*) cuenta las filas de cada grupo.", "en": "GROUP BY builds one group per cliente_id. count(*) counts the rows in each group." }
+        },
+        {
+          "type": "TRUE_FALSE",
+          "question": { "es": "Un JOIN crea la FOREIGN KEY entre las dos tablas.", "en": "A JOIN creates the FOREIGN KEY between the two tables." },
+          "correct": false,
+          "explanation": { "es": "El JOIN es de la consulta. La FOREIGN KEY se declara en el CREATE TABLE o con ALTER TABLE.", "en": "JOIN belongs to the query. The FOREIGN KEY is declared in CREATE TABLE or with ALTER TABLE." }
+        }
+      ]
+    },
+    "indexes": {
+      "gaps": {
+        "es": "El índice btree, el de CREATE INDEX a secas, acelera igualdad, rangos y ORDER BY de esa columna. No acelera LIKE '%texto%'.\nCrear el índice con CREATE INDEX bloquea escrituras en la tabla hasta que termina.\nEn una tabla que está en uso, CREATE INDEX CONCURRENTLY tarda más y no toma ese bloqueo. No puede ir dentro de una transacción.\n\\di lista los índices. La PRIMARY KEY ya aparece ahí: no hace falta otro índice sobre id.",
+        "en": "The btree index, the one from a plain CREATE INDEX, speeds equality, ranges, and ORDER BY on that column. It does not speed LIKE '%texto%'.\nCreating the index with CREATE INDEX blocks writes on the table until it finishes.\nOn a table that is in use, CREATE INDEX CONCURRENTLY takes longer and does not take that lock. It cannot run inside a transaction.\n\\di lists indexes. The PRIMARY KEY already shows up there: you do not need another index on id."
+      },
+      "diagram": {
+        "type": "comparison",
+        "title": { "es": "Leer con índice o sin él", "en": "Reading with an index or without one" },
+        "nodes": [
+          {
+            "icon": "📖",
+            "label": { "es": "Seq Scan", "en": "Seq Scan" },
+            "description": { "es": "Lee la tabla de punta a punta y luego filtra", "en": "Reads the table end to end and then filters" }
+          },
+          {
+            "icon": "🗂️",
+            "label": { "es": "Index Scan", "en": "Index Scan" },
+            "description": { "es": "Entra por el índice y solo visita esas filas", "en": "Goes in through the index and visits only those rows" }
+          },
+          {
+            "icon": "✍️",
+            "label": { "es": "Escritura", "en": "Write" },
+            "description": { "es": "Cada índice hay que actualizarlo en el INSERT y en el UPDATE", "en": "Every index has to be updated on INSERT and UPDATE" }
+          }
+        ]
+      },
+      "terminal": [
+        {
+          "command": "docker exec practica-pg psql -U postgres -c '\\di'",
+          "output": "                        List of relations\n Schema |       Name        | Type  |  Owner   | Table\n--------+-------------------+-------+----------+-------\n public | notas_cuerpo_idx  | index | postgres | notas\n public | notas_pkey        | index | postgres | notas",
+          "explanation": {
+            "es": "notas_pkey vino con la PRIMARY KEY. notas_cuerpo_idx es el que creó CREATE INDEX ON notas (cuerpo). El nombre lo armó Postgres.",
+            "en": "notas_pkey came with the PRIMARY KEY. notas_cuerpo_idx is the one CREATE INDEX ON notas (cuerpo) created. Postgres built the name."
+          }
+        },
+        {
+          "command": "docker exec practica-pg psql -U postgres -c 'EXPLAIN SELECT * FROM notas WHERE cuerpo = $$hola$$;'",
+          "output": "                     QUERY PLAN\n----------------------------------------------------\n Seq Scan on notas  (cost=0.00..1.04 rows=1 width=36)\n   Filter: (cuerpo = 'hola'::text)",
+          "explanation": {
+            "es": "Filter significa que descartó después de leer. En una tabla de dos filas el planificador ni entra al índice: sale más barato leerla toda.",
+            "en": "Filter means it discarded after reading. On a two-row table the planner does not even use the index: reading the whole table is cheaper."
+          }
+        }
+      ],
+      "practice": {
+        "title": { "es": "Crea un índice y míralo en \\di", "en": "Create an index and see it in \\di" },
+        "goal": {
+          "es": "Agregar un índice sobre cuerpo, reconocerlo junto a la primary key y borrarlo al terminar.",
+          "en": "Add an index on cuerpo, recognize it next to the primary key, and drop it when finished."
+        },
+        "steps": [
+          {
+            "instruction": { "es": "Arranca Postgres, crea notas e inserta dos filas.", "en": "Start Postgres, create notas, and insert two rows." },
+            "command": "docker rm -f practica-pg >/dev/null 2>&1 || true; docker run -d --name practica-pg -e POSTGRES_PASSWORD=practica-local -p 5433:5432 postgres:17 && until docker exec practica-pg pg_isready -U postgres; do sleep 1; done && docker exec practica-pg psql -U postgres -c 'CREATE TABLE notas (id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY, cuerpo text NOT NULL);' -c 'INSERT INTO notas (cuerpo) VALUES ($$hola$$), ($$otro$$);'",
+            "expected": { "es": "CREATE TABLE e INSERT 0 2.", "en": "CREATE TABLE and INSERT 0 2." }
+          },
+          {
+            "instruction": { "es": "Crea el índice sobre la columna que usarías en un WHERE de igualdad.", "en": "Create the index on the column you would use in an equality WHERE." },
+            "command": "docker exec practica-pg psql -U postgres -c 'CREATE INDEX ON notas (cuerpo);'",
+            "expected": { "es": "CREATE INDEX.", "en": "CREATE INDEX." }
+          },
+          {
+            "instruction": { "es": "Lista los índices.", "en": "List the indexes." },
+            "command": "docker exec practica-pg psql -U postgres -c '\\di'",
+            "expected": { "es": "notas_pkey y notas_cuerpo_idx, los dos sobre la tabla notas.", "en": "notas_pkey and notas_cuerpo_idx, both on the notas table." }
+          },
+          {
+            "instruction": { "es": "Mira el plan de un WHERE por cuerpo y borra el índice de ensayo.", "en": "Look at the plan of a WHERE on cuerpo and drop the trial index." },
+            "command": "docker exec practica-pg psql -U postgres -c 'EXPLAIN SELECT * FROM notas WHERE cuerpo = $$hola$$;' && docker exec practica-pg psql -U postgres -c 'DROP INDEX notas_cuerpo_idx;'",
+            "expected": { "es": "Un plan, casi seguro Seq Scan en una tabla tan chica, y después DROP INDEX.", "en": "A plan, almost certainly Seq Scan on such a small table, then DROP INDEX." }
+          },
+          {
+            "instruction": { "es": "Borra el contenedor.", "en": "Remove the container." },
+            "command": "docker rm -f practica-pg",
+            "expected": { "es": "practica-pg desaparece.", "en": "practica-pg is gone." }
+          }
+        ]
+      },
+      "quiz": [
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": { "es": "CREATE INDEX ON notas (cuerpo) y \\di muestra notas_cuerpo_idx. Ese nombre…", "en": "CREATE INDEX ON notas (cuerpo) and \\di shows notas_cuerpo_idx. That name…" },
+          "options": {
+            "es": ["Es el de la primary key", "Es un rol", "Lo armó Postgres con la tabla y la columna", "Es el digest de la imagen"],
+            "en": ["Is the primary key's", "Is a role", "Was built by Postgres from the table and the column", "Is the image digest"]
+          },
+          "correct": 2,
+          "explanation": { "es": "Si no pones nombre, el patrón es tabla_columna_idx. notas_pkey es la clave.", "en": "If you do not set a name, the pattern is table_column_idx. notas_pkey is the key." }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": { "es": "WHERE cuerpo LIKE '%hola%' con un btree normal…", "en": "WHERE cuerpo LIKE '%hola%' with a plain btree…" },
+          "options": {
+            "es": ["No usa ese índice para un patrón con % al inicio", "Siempre es Index Scan", "Borra la columna", "Equivale a la PRIMARY KEY"],
+            "en": ["Does not use that index for a pattern with a leading %", "Is always an Index Scan", "Deletes the column", "Is the same as the PRIMARY KEY"]
+          },
+          "correct": 0,
+          "explanation": { "es": "El btree ayuda a igualdad y a un LIKE 'hola%'. El % del medio no puede entrar por el índice.", "en": "btree helps equality and a LIKE 'hola%'. A leading % cannot use the index." }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": { "es": "En una tabla que sigue recibiendo escrituras, ¿qué crea el índice sin bloquearlas?", "en": "On a table that is still receiving writes, what creates the index without blocking them?" },
+          "options": {
+            "es": ["CREATE INDEX", "\\di", "DROP TABLE", "CREATE INDEX CONCURRENTLY"],
+            "en": ["CREATE INDEX", "\\di", "DROP TABLE", "CREATE INDEX CONCURRENTLY"]
+          },
+          "correct": 3,
+          "explanation": { "es": "CONCURRENTLY no va dentro de un BEGIN. Tarda más y no corta los INSERT.", "en": "CONCURRENTLY does not go inside a BEGIN. It takes longer and does not stop INSERTs." }
+        },
+        {
+          "type": "TRUE_FALSE",
+          "question": { "es": "La PRIMARY KEY ya es un índice y aparece en \\di.", "en": "The PRIMARY KEY is already an index and it shows up in \\di." },
+          "correct": true,
+          "explanation": { "es": "Se llama como la tabla más _pkey. Otro índice sobre id suele sobrar.", "en": "It is named like the table plus _pkey. Another index on id is usually redundant." }
+        }
+      ]
+    },
+    "roles-and-users": {
+      "gaps": {
+        "es": "GRANT SELECT ON ALL TABLES IN SCHEMA public solo cubre las tablas que ya existen. Las que se creen después no heredan ese permiso.\nPara las futuras, ALTER DEFAULT PRIVILEGES FOR ROLE dueno IN SCHEMA public GRANT SELECT ON TABLES TO app. FOR ROLE es quien crea las tablas, no quien las lee.\nEn Ubuntu, psql sin -h usa el socket y autenticación peer: entra el usuario del sistema, sin pedir la clave del rol.\nPara probar LOGIN PASSWORD conéctate con -h 127.0.0.1. Eso pasa por pg_hba y pide la clave. CREATE USER es lo mismo que CREATE ROLE con LOGIN.",
+        "en": "GRANT SELECT ON ALL TABLES IN SCHEMA public only covers tables that already exist. Tables created later do not inherit that permission.\nFor future ones, ALTER DEFAULT PRIVILEGES FOR ROLE owner IN SCHEMA public GRANT SELECT ON TABLES TO app. FOR ROLE is who creates the tables, not who reads them.\nOn Ubuntu, psql without -h uses the socket and peer authentication: the operating-system user gets in, without the role password.\nTo test LOGIN PASSWORD, connect with -h 127.0.0.1. That goes through pg_hba and asks for the password. CREATE USER is the same as CREATE ROLE with LOGIN."
+      },
+      "diagram": {
+        "type": "flowchart",
+        "title": { "es": "Del superusuario al rol de la app", "en": "From the superuser to the app role" },
+        "nodes": [
+          {
+            "icon": "👑",
+            "label": { "es": "postgres", "en": "postgres" },
+            "description": { "es": "Puede borrar bases. No es el rol de la aplicación", "en": "Can drop databases. It is not the application role" }
+          },
+          {
+            "icon": "👤",
+            "label": { "es": "CREATE ROLE LOGIN", "en": "CREATE ROLE LOGIN" },
+            "description": { "es": "Una cuenta que puede conectarse", "en": "An account that can connect" }
+          },
+          {
+            "icon": "🎫",
+            "label": { "es": "GRANT", "en": "GRANT" },
+            "description": { "es": "Solo los verbos que la app necesita", "en": "Only the verbs the app needs" }
+          },
+          {
+            "icon": "🔐",
+            "label": { "es": "Contraseña aparte", "en": "Password aside" },
+            "description": { "es": "Llega por la config del servicio, no por el repositorio", "en": "It arrives through service config, not through the repository" }
+          }
+        ]
+      },
+      "terminal": [
+        {
+          "command": "docker exec -e PGPASSWORD=practica-local practica-pg psql -h 127.0.0.1 -U lector -d postgres -c 'SELECT count(*) FROM notas;'",
+          "output": " count\n-------\n     1\n(1 row)",
+          "explanation": {
+            "es": "-h obliga a TCP y a la clave. El SELECT funciona porque el GRANT era de lectura.",
+            "en": "-h forces TCP and the password. SELECT works because the GRANT was for reading."
+          }
+        },
+        {
+          "command": "docker exec -e PGPASSWORD=practica-local practica-pg psql -h 127.0.0.1 -U lector -d postgres -c 'INSERT INTO notas (cuerpo) VALUES ($$x$$);'",
+          "output": "ERROR:  permission denied for table notas",
+          "explanation": {
+            "es": "No dice la contraseña mal. Dice que a este rol no le diste INSERT. El daño queda limitado a SELECT.",
+            "en": "It does not say the password is wrong. It says you did not give this role INSERT. The damage stays limited to SELECT."
+          }
+        }
+      ],
+      "practice": {
+        "title": { "es": "Un rol que solo puede leer", "en": "A role that can only read" },
+        "goal": {
+          "es": "Crear un LOGIN de solo SELECT y ver que el INSERT falla al entrar por TCP con clave.",
+          "en": "Create a SELECT-only LOGIN and see that INSERT fails when you come in over TCP with a password."
+        },
+        "steps": [
+          {
+            "instruction": { "es": "Arranca Postgres, crea notas y una fila.", "en": "Start Postgres, create notas, and one row." },
+            "command": "docker rm -f practica-pg >/dev/null 2>&1 || true; docker run -d --name practica-pg -e POSTGRES_PASSWORD=practica-local -p 5433:5432 postgres:17 && until docker exec practica-pg pg_isready -U postgres; do sleep 1; done && docker exec practica-pg psql -U postgres -c 'CREATE TABLE notas (id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY, cuerpo text NOT NULL);' -c 'INSERT INTO notas (cuerpo) VALUES ($$hola$$);'",
+            "expected": { "es": "CREATE TABLE e INSERT 0 1.", "en": "CREATE TABLE and INSERT 0 1." }
+          },
+          {
+            "instruction": { "es": "Crea el rol lector y dale solo SELECT sobre notas. La clave es solo de esta práctica.", "en": "Create the lector role and give it only SELECT on notas. The password is only for this practice." },
+            "command": "docker exec practica-pg psql -U postgres -c \"CREATE ROLE lector LOGIN PASSWORD 'practica-local';\" -c 'GRANT USAGE ON SCHEMA public TO lector;' -c 'GRANT SELECT ON notas TO lector;'",
+            "expected": { "es": "CREATE ROLE y dos GRANT.", "en": "CREATE ROLE and two GRANTs." }
+          },
+          {
+            "instruction": { "es": "Entra por TCP, no por el socket, y lee.", "en": "Connect over TCP, not the socket, and read." },
+            "command": "docker exec -e PGPASSWORD=practica-local practica-pg psql -h 127.0.0.1 -U lector -d postgres -c 'SELECT count(*) FROM notas;'",
+            "expected": { "es": "count 1.", "en": "count 1." }
+          },
+          {
+            "instruction": { "es": "Con el mismo rol, intenta escribir.", "en": "With the same role, try to write." },
+            "command": "docker exec -e PGPASSWORD=practica-local practica-pg psql -h 127.0.0.1 -U lector -d postgres -c 'INSERT INTO notas (cuerpo) VALUES ($$x$$);'",
+            "expected": { "es": "ERROR: permission denied for table notas.", "en": "ERROR: permission denied for table notas." }
+          },
+          {
+            "instruction": { "es": "Borra el contenedor. No reutilices practica-local en otro sitio.", "en": "Remove the container. Do not reuse practica-local anywhere else." },
+            "command": "docker rm -f practica-pg",
+            "expected": { "es": "practica-pg desaparece y la clave se va con él.", "en": "practica-pg is gone and the password goes with it." }
+          }
+        ]
+      },
+      "quiz": [
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": { "es": "El INSERT de lector dice permission denied for table notas. El GRANT que tiene es…", "en": "lector's INSERT says permission denied for table notas. The GRANT it has is…" },
+          "options": {
+            "es": ["DELETE", "SELECT", "CREATEDB", "El de superusuario"],
+            "en": ["DELETE", "SELECT", "CREATEDB", "The superuser's"]
+          },
+          "correct": 1,
+          "explanation": { "es": "SELECT deja leer. INSERT, UPDATE y DELETE se conceden aparte.", "en": "SELECT allows reading. INSERT, UPDATE, and DELETE are granted separately." }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": { "es": "GRANT ON ALL TABLES no alcanza para una tabla creada mañana. Falta…", "en": "GRANT ON ALL TABLES is not enough for a table created tomorrow. What is missing?" },
+          "options": {
+            "es": ["ALTER DEFAULT PRIVILEGES del rol que crea las tablas", "DROP TABLE", "Un Seq Scan", "pg_dump -Fc"],
+            "en": ["ALTER DEFAULT PRIVILEGES of the role that creates the tables", "DROP TABLE", "A Seq Scan", "pg_dump -Fc"]
+          },
+          "correct": 0,
+          "explanation": { "es": "ALL TABLES es una foto de lo que ya existe. FOR ROLE tiene que ser el dueño que va a crear.", "en": "ALL TABLES is a snapshot of what already exists. FOR ROLE has to be the owner who will create." }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": { "es": "En Ubuntu, psql sin -h no pide clave y con -h 127.0.0.1 sí. Eso es…", "en": "On Ubuntu, psql without -h does not ask for a password and with -h 127.0.0.1 it does. That is…" },
+          "options": {
+            "es": ["Un fallo de SELECT", "HSTS", "El planificador", "peer en el socket local, y scram o md5 en TCP"],
+            "en": ["A SELECT failure", "HSTS", "The planner", "peer on the local socket, and scram or md5 on TCP"]
+          },
+          "correct": 3,
+          "explanation": { "es": "Lo decide pg_hba.conf. peer mira el usuario del sistema. La línea host pide la clave del rol.", "en": "pg_hba.conf decides it. peer looks at the operating-system user. The host line asks for the role password." }
+        },
+        {
+          "type": "TRUE_FALSE",
+          "question": { "es": "CREATE USER y CREATE ROLE con LOGIN son mecanismos distintos.", "en": "CREATE USER and CREATE ROLE with LOGIN are different mechanisms." },
+          "correct": false,
+          "explanation": { "es": "CREATE USER es un alias de CREATE ROLE ... LOGIN. En PostgreSQL no hay dos tipos de cuenta.", "en": "CREATE USER is an alias of CREATE ROLE ... LOGIN. PostgreSQL does not have two kinds of account." }
+        }
+      ]
+    },
+    "backup": {
+      "gaps": {
+        "es": "pg_dump -Fc escribe un archivo binario. No se restaura con psql -f: se restaura con pg_restore.\nSin -Fc, el volcado es SQL de texto y sí entra por psql. El formato personalizado permite elegir tablas con pg_restore -l y -L.\npg_dump de una base no incluye roles ni tablespaces. Eso lo saca pg_dumpall, porque son objetos del clúster, no de la base.\nLa copia tiene que vivir en otro disco. No cuenta hasta que un restore en una base vacía devuelve las mismas filas.",
+        "en": "pg_dump -Fc writes a binary file. It is not restored with psql -f: it is restored with pg_restore.\nWithout -Fc, the dump is plain SQL and does go through psql. The custom format lets you pick tables with pg_restore -l and -L.\npg_dump of one database does not include roles or tablespaces. pg_dumpall extracts those, because they are cluster objects, not database objects.\nThe copy has to live on another disk. It does not count until a restore into an empty database returns the same rows."
+      },
+      "diagram": {
+        "type": "flowchart",
+        "title": { "es": "Una copia que se puede abrir", "en": "A backup you can open" },
+        "nodes": [
+          {
+            "icon": "🐘",
+            "label": { "es": "Base en marcha", "en": "Running database" },
+            "description": { "es": "pg_dump lee una foto consistente sin apagarla", "en": "pg_dump reads a consistent picture without stopping it" }
+          },
+          {
+            "icon": "📦",
+            "label": { "es": "Archivo -Fc", "en": "Custom-format file" },
+            "description": { "es": "Formato de pg_restore, no SQL para psql", "en": "A pg_restore format, not SQL for psql" }
+          },
+          {
+            "icon": "🧪",
+            "label": { "es": "Otra base", "en": "Another database" },
+            "description": { "es": "El restore de ensayo no pisa la original", "en": "The practice restore does not overwrite the original" }
+          },
+          {
+            "icon": "✅",
+            "label": { "es": "Comparar", "en": "Compare" },
+            "description": { "es": "Un count(*) igual es la prueba de que la copia sirve", "en": "A matching count(*) is the proof the backup works" }
+          }
+        ]
+      },
+      "terminal": [
+        {
+          "command": "docker exec practica-pg pg_restore -l /tmp/practica.dump",
+          "output": ";\n; Archive created at 2026-12-16 18:20:01 UTC\n;     dbname: practica\n;     TOC Entries: 8\n;\n1259; 1259 16390 TABLE public notas postgres\n3344; 0 0 TABLE DATA public notas postgres",
+          "explanation": {
+            "es": "TABLE es la definición y TABLE DATA son las filas. Si esto fuera SQL de texto, lo abrirías con un editor; -Fc no.",
+            "en": "TABLE is the definition and TABLE DATA is the rows. If this were plain SQL, you would open it in an editor; -Fc is not."
+          }
+        },
+        {
+          "command": "docker exec practica-pg psql -U postgres -d practica_restore -c 'SELECT count(*) FROM notas;'",
+          "output": " count\n-------\n     1\n(1 row)",
+          "explanation": {
+            "es": "El 1 tiene que coincidir con la base de origen. El restore fue a otra base, no encima de la que sigue en uso.",
+            "en": "The 1 has to match the source database. The restore went to another database, not on top of the one still in use."
+          }
+        }
+      ],
+      "practice": {
+        "title": { "es": "Vuelca una base y restaura en otra", "en": "Dump a database and restore into another" },
+        "goal": {
+          "es": "Sacar un dump -Fc, listarlo con pg_restore y comprobar el conteo en una base nueva.",
+          "en": "Take an -Fc dump, list it with pg_restore, and check the count in a new database."
+        },
+        "steps": [
+          {
+            "instruction": { "es": "Arranca Postgres, crea la base practica y una fila.", "en": "Start Postgres, create the practica database, and one row." },
+            "command": "docker rm -f practica-pg >/dev/null 2>&1 || true; docker run -d --name practica-pg -e POSTGRES_PASSWORD=practica-local -p 5433:5432 postgres:17 && until docker exec practica-pg pg_isready -U postgres; do sleep 1; done && docker exec practica-pg psql -U postgres -c 'CREATE DATABASE practica;' && docker exec practica-pg psql -U postgres -d practica -c 'CREATE TABLE notas (id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY, cuerpo text NOT NULL);' -c 'INSERT INTO notas (cuerpo) VALUES ($$hola$$);'",
+            "expected": { "es": "CREATE DATABASE, CREATE TABLE e INSERT 0 1.", "en": "CREATE DATABASE, CREATE TABLE, and INSERT 0 1." }
+          },
+          {
+            "instruction": { "es": "Haz el dump en formato personalizado y lista el contenido.", "en": "Make the dump in custom format and list the contents." },
+            "command": "docker exec practica-pg pg_dump -U postgres -Fc -f /tmp/practica.dump practica && docker exec practica-pg pg_restore -l /tmp/practica.dump",
+            "expected": { "es": "Líneas TABLE public notas y TABLE DATA public notas.", "en": "Lines TABLE public notas and TABLE DATA public notas." }
+          },
+          {
+            "instruction": { "es": "Copia el archivo a tu carpeta, fuera del contenedor.", "en": "Copy the file to your folder, outside the container." },
+            "command": "mkdir -p ~/practica/pg && docker cp practica-pg:/tmp/practica.dump ~/practica/pg/practica.dump && ls -l ~/practica/pg/practica.dump",
+            "expected": { "es": "Un archivo practica.dump con tamaño mayor que 0.", "en": "A practica.dump file with size greater than 0." }
+          },
+          {
+            "instruction": { "es": "Restaura en una base vacía y compara el conteo.", "en": "Restore into an empty database and compare the count." },
+            "command": "docker exec practica-pg psql -U postgres -c 'CREATE DATABASE practica_restore;' && docker exec practica-pg pg_restore -U postgres -d practica_restore --no-owner /tmp/practica.dump && docker exec practica-pg psql -U postgres -d practica_restore -c 'SELECT count(*) FROM notas;'",
+            "expected": { "es": "count 1, igual que la base de origen.", "en": "count 1, the same as the source database." }
+          },
+          {
+            "instruction": { "es": "Borra el contenedor. El dump queda en ~/practica/pg.", "en": "Remove the container. The dump stays in ~/practica/pg." },
+            "command": "docker rm -f practica-pg",
+            "expected": { "es": "practica-pg desaparece y ~/practica/pg/practica.dump sigue.", "en": "practica-pg is gone and ~/practica/pg/practica.dump remains." }
+          }
+        ]
+      },
+      "quiz": [
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": { "es": "pg_restore -l lista las tablas y psql -f no abre el archivo. El dump es…", "en": "pg_restore -l lists the tables and psql -f cannot open the file. The dump is…" },
+          "options": {
+            "es": ["SQL de texto", "Un CSV", "Formato personalizado, el de -Fc", "Un índice"],
+            "en": ["Plain SQL", "A CSV", "Custom format, the -Fc one", "An index"]
+          },
+          "correct": 2,
+          "explanation": { "es": "-Fc es binario. psql -f sirve para el volcado sin -Fc, que es SQL.", "en": "-Fc is binary. psql -f is for the dump without -Fc, which is SQL." }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": { "es": "¿Qué herramienta incluye los roles, que pg_dump de una base no saca?", "en": "Which tool includes roles, which pg_dump of one database does not extract?" },
+          "options": {
+            "es": ["pg_dumpall", "EXPLAIN", "\\dt", "CREATE INDEX"],
+            "en": ["pg_dumpall", "EXPLAIN", "\\dt", "CREATE INDEX"]
+          },
+          "correct": 0,
+          "explanation": { "es": "Los roles son del clúster. pg_dump solo ve una base.", "en": "Roles belong to the cluster. pg_dump only sees one database." }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": { "es": "Restauraste en otra base y count(*) coincide. Esa copia…", "en": "You restored into another database and count(*) matches. That backup…" },
+          "options": {
+            "es": ["Sigue sin haberse probado", "Pasó un ensayo de restore", "Basta con vivir en el mismo disco y en ningún otro", "Reemplazó sola al servidor de producción"],
+            "en": ["Still has not been tested", "Passed a restore drill", "Is enough if it lives on the same disk and nowhere else", "Replaced the production server by itself"]
+          },
+          "correct": 1,
+          "explanation": { "es": "El ensayo es parte de la copia. Además, el archivo tiene que estar en otro disco.", "en": "The drill is part of the backup. The file also has to be on another disk." }
+        },
+        {
+          "type": "TRUE_FALSE",
+          "question": { "es": "Copiar la carpeta de datos con Postgres encendido, sin herramienta de backup, da una foto consistente.", "en": "Copying the data directory with Postgres running, and no backup tool, gives a consistent picture." },
+          "correct": false,
+          "explanation": { "es": "Puedes copiar páginas a medias. pg_dump lee una foto coherente con el servidor en marcha.", "en": "You can copy half-written pages. pg_dump reads a consistent picture while the server is up." }
+        }
+      ]
+    },
+    "explain": {
+      "gaps": {
+        "es": "En una tabla de pocas filas el planificador elige Seq Scan aunque exista un índice, porque leerla entera sale más barato.\nIndex Scan aparece cuando espera muchas páginas y el filtro es selectivo. Mira Index Cond, que usó el índice, frente a Filter, que descartó después de leer.\nEXPLAIN solo estima: los números cost= no son milisegundos. EXPLAIN ANALYZE ejecuta y agrega el tiempo real.\nSi la sentencia es un UPDATE, esas escrituras ocurren. Envuélvela en BEGIN y ROLLBACK.\nWHERE lower(email) = 'ana@ejemplo.com' no usa un btree definido sobre email, porque la función envuelve la columna.",
+        "en": "On a table with few rows the planner picks Seq Scan even if an index exists, because reading the whole table is cheaper.\nIndex Scan shows up when it expects many pages and the filter is selective. Look at Index Cond, which used the index, versus Filter, which discarded after reading.\nEXPLAIN only estimates: the cost= numbers are not milliseconds. EXPLAIN ANALYZE runs the statement and adds the real time.\nIf the statement is an UPDATE, those writes happen. Wrap it in BEGIN and ROLLBACK.\nWHERE lower(email) = 'ana@ejemplo.com' does not use a btree defined on email, because the function wraps the column."
+      },
+      "diagram": {
+        "type": "comparison",
+        "title": { "es": "Tres lecturas del plan", "en": "Three ways to read the plan" },
+        "nodes": [
+          {
+            "icon": "📖",
+            "label": { "es": "Seq Scan", "en": "Seq Scan" },
+            "description": { "es": "Leyó la tabla. El filtro está en Filter", "en": "It read the table. The filter is in Filter" }
+          },
+          {
+            "icon": "🗂️",
+            "label": { "es": "Index Scan", "en": "Index Scan" },
+            "description": { "es": "Usó el índice. La condición está en Index Cond", "en": "It used the index. The condition is in Index Cond" }
+          },
+          {
+            "icon": "⏱️",
+            "label": { "es": "EXPLAIN", "en": "EXPLAIN" },
+            "description": { "es": "Estima y no ejecuta la consulta", "en": "Estimates and does not run the query" }
+          },
+          {
+            "icon": "📏",
+            "label": { "es": "EXPLAIN ANALYZE", "en": "EXPLAIN ANALYZE" },
+            "description": { "es": "Sí la ejecuta y mide. Un UPDATE escribe", "en": "It does run it and measures. An UPDATE writes" }
+          }
+        ]
+      },
+      "terminal": [
+        {
+          "command": "docker exec practica-pg psql -U postgres -c 'EXPLAIN SELECT * FROM notas WHERE id = 1;'",
+          "output": "                     QUERY PLAN\n----------------------------------------------------\n Seq Scan on notas  (cost=0.00..1.02 rows=1 width=36)\n   Filter: (id = 1)",
+          "explanation": {
+            "es": "Filter, no Index Cond: no entró por notas_pkey. cost=0.00..1.02 es una estimación. En dos filas, leer la tabla sale más barato que el índice.",
+            "en": "Filter, not Index Cond: it did not go through notas_pkey. cost=0.00..1.02 is an estimate. On two rows, reading the table is cheaper than the index."
+          }
+        },
+        {
+          "command": "docker exec practica-pg psql -U postgres -c 'SET enable_seqscan = off; EXPLAIN SELECT * FROM notas WHERE id = 1;'",
+          "output": "                         QUERY PLAN\n------------------------------------------------------------\n Index Scan using notas_pkey on notas  (cost=0.13..8.15 rows=1 width=36)\n   Index Cond: (id = 1)",
+          "explanation": {
+            "es": "Index Cond muestra que el índice acotó las filas. enable_seqscan = off solo sirve para ver este plan en una tabla diminuta. Después hay que hacer RESET.",
+            "en": "Index Cond shows the index narrowed the rows. enable_seqscan = off is only so you can see this plan on a tiny table. Afterward you need RESET."
+          }
+        }
+      ],
+      "practice": {
+        "title": { "es": "Lee un Seq Scan y fuerza un Index Scan", "en": "Read a Seq Scan and force an Index Scan" },
+        "goal": {
+          "es": "Ver Filter en una tabla chica y Index Cond al pedir que no use lectura secuencial.",
+          "en": "See Filter on a small table and Index Cond when you ask it not to use a sequential read."
+        },
+        "steps": [
+          {
+            "instruction": { "es": "Arranca Postgres y deja dos notas.", "en": "Start Postgres and leave two notes." },
+            "command": "docker rm -f practica-pg >/dev/null 2>&1 || true; docker run -d --name practica-pg -e POSTGRES_PASSWORD=practica-local -p 5433:5432 postgres:17 && until docker exec practica-pg pg_isready -U postgres; do sleep 1; done && docker exec practica-pg psql -U postgres -c 'CREATE TABLE notas (id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY, cuerpo text NOT NULL);' -c 'INSERT INTO notas (cuerpo) VALUES ($$hola$$), ($$otro$$);'",
+            "expected": { "es": "CREATE TABLE e INSERT 0 2. La primary key ya es un índice.", "en": "CREATE TABLE and INSERT 0 2. The primary key is already an index." }
+          },
+          {
+            "instruction": { "es": "Pide el plan de un SELECT por id, sin ejecutarlo de más.", "en": "Ask for the plan of a SELECT by id, without running it for real timings." },
+            "command": "docker exec practica-pg psql -U postgres -c 'EXPLAIN SELECT * FROM notas WHERE id = 1;'",
+            "expected": { "es": "Seq Scan y Filter: (id = 1), o un Index Scan si tu versión ya lo prefiere. En una tabla de dos filas lo habitual es Seq Scan.", "en": "Seq Scan and Filter: (id = 1), or an Index Scan if your version already prefers it. On a two-row table Seq Scan is the usual choice." }
+          },
+          {
+            "instruction": { "es": "Impide el Seq Scan solo en esta sentencia y vuelve a explicar.", "en": "Disable Seq Scan only for this statement and explain again." },
+            "command": "docker exec practica-pg psql -U postgres -c 'SET enable_seqscan = off; EXPLAIN SELECT * FROM notas WHERE id = 1; RESET enable_seqscan;'",
+            "expected": { "es": "Index Scan using notas_pkey y una línea Index Cond: (id = 1).", "en": "Index Scan using notas_pkey and a line Index Cond: (id = 1)." }
+          },
+          {
+            "instruction": { "es": "Mide un SELECT de verdad, no un UPDATE.", "en": "Measure a real SELECT, not an UPDATE." },
+            "command": "docker exec practica-pg psql -U postgres -c 'EXPLAIN ANALYZE SELECT * FROM notas WHERE id = 1;'",
+            "expected": { "es": "Aparece actual time. El SELECT no cambia filas. Planning Time y Execution Time son milisegundos reales.", "en": "actual time appears. The SELECT does not change rows. Planning Time and Execution Time are real milliseconds." }
+          },
+          {
+            "instruction": { "es": "Borra el contenedor.", "en": "Remove the container." },
+            "command": "docker rm -f practica-pg",
+            "expected": { "es": "practica-pg desaparece.", "en": "practica-pg is gone." }
+          }
+        ]
+      },
+      "quiz": [
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": { "es": "El plan dice Seq Scan y Filter: (id = 1) en una tabla de dos filas. ¿Por qué no usó el índice?", "en": "The plan says Seq Scan and Filter: (id = 1) on a two-row table. Why did it not use the index?" },
+          "options": {
+            "es": ["Porque leer la tabla entera salía más barato", "Porque la primary key no es un índice", "Porque EXPLAIN no puede ver índices", "Porque falta GRANT SELECT"],
+            "en": ["Because reading the whole table was cheaper", "Because the primary key is not an index", "Because EXPLAIN cannot see indexes", "Because GRANT SELECT is missing"]
+          },
+          "correct": 0,
+          "explanation": { "es": "El planificador compara costos. En pocas páginas, el índice no gana.", "en": "The planner compares costs. On a few pages, the index does not win." }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": { "es": "La línea Index Cond: (id = 1) significa…", "en": "The line Index Cond: (id = 1) means…" },
+          "options": {
+            "es": ["Que hubo un error de sintaxis", "Que se hizo un dump", "Que los tiempos ya son reales", "Que el índice acotó las filas"],
+            "en": ["That there was a syntax error", "That a dump was made", "That the times are already real", "That the index narrowed the rows"]
+          },
+          "correct": 3,
+          "explanation": { "es": "Index Cond es la condición que entró al índice. Filter es un descarte posterior.", "en": "Index Cond is the condition that went into the index. Filter is a later discard." }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": { "es": "cost=0.00..1.02 en un EXPLAIN es…", "en": "cost=0.00..1.02 in an EXPLAIN is…" },
+          "options": {
+            "es": ["El tiempo medido en milisegundos", "El número de filas borradas", "Una estimación, no el tiempo real", "El puerto de Postgres"],
+            "en": ["The measured time in milliseconds", "The number of deleted rows", "An estimate, not the real time", "The Postgres port"]
+          },
+          "correct": 2,
+          "explanation": { "es": "Los milisegundos salen en EXPLAIN ANALYZE, en actual time y Execution Time.", "en": "The milliseconds show up in EXPLAIN ANALYZE, in actual time and Execution Time." }
+        },
+        {
+          "type": "TRUE_FALSE",
+          "question": { "es": "WHERE lower(email) = 'ana@ejemplo.com' puede usar un índice btree creado sobre email.", "en": "WHERE lower(email) = 'ana@ejemplo.com' can use a btree index created on email." },
+          "correct": false,
+          "explanation": { "es": "La función envuelve la columna. Haría falta un índice sobre lower(email), no sobre email pelado.", "en": "The function wraps the column. You would need an index on lower(email), not on bare email." }
+        }
+      ]
+    }
+  }
+}

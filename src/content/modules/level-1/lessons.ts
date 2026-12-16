@@ -121,13 +121,15 @@ The shell splits words on spaces. A name with spaces must be quoted: \`cd "My do
 - Pulsa **Flecha arriba** para repetir un comando anterior.
 - \`Ctrl+C\` cancela el comando que está corriendo. No cierra la terminal.
 - \`Ctrl+L\` o el comando \`clear\` limpia la pantalla.
-- Si no sabes qué hace un comando: \`man ls\` (manual) o \`ls --help\`. Sal de \`man\` con \`q\`.`,
+- Si no sabes qué hace un comando: \`man ls\` (manual) o \`ls --help\`. Sal de \`man\` con \`q\`.
+- \`sudo comando\` lo ejecuta como administrador. Pide tu contraseña y no la muestra mientras escribes. Úsalo solo si entiendes el comando.`,
       "First habits",
       `- Press **Tab** to complete command and path names.
 - Press **Up arrow** to repeat a previous command.
 - \`Ctrl+C\` cancels the running command. It does not close the terminal.
 - \`Ctrl+L\` or the \`clear\` command clears the screen.
-- If you do not know what a command does: \`man ls\` (manual) or \`ls --help\`. Leave \`man\` with \`q\`.`,
+- If you do not know what a command does: \`man ls\` (manual) or \`ls --help\`. Leave \`man\` with \`q\`.
+- \`sudo command\` runs it as the administrator. It asks for your password and does not show it while you type. Use it only if you understand the command.`,
     ),
     text(
       "b-1-1-5",
@@ -394,6 +396,7 @@ Everything hangs from a single tree that starts at \`/\`. There is no \`C:\` or 
 ├── root             home del usuario root (no es lo mismo que /)
 ├── var              datos que cambian: logs, cachés, colas
 ├── tmp              temporales; se puede borrar al reiniciar
+├── run              datos de esta sesión (PIDs, sockets); se vacía al reiniciar
 ├── opt              software instalado aparte
 ├── boot             lo necesario para arrancar
 ├── dev              dispositivos representados como archivos
@@ -409,6 +412,7 @@ Everything hangs from a single tree that starts at \`/\`. There is no \`C:\` or 
 ├── root             root user's home (not the same as /)
 ├── var              data that changes: logs, caches, queues
 ├── tmp              temporary; may be wiped on reboot
+├── run              data for this boot (PIDs, sockets); emptied on reboot
 ├── opt              add-on software
 ├── boot             what is needed to boot
 ├── dev              devices represented as files
@@ -428,7 +432,9 @@ Everything hangs from a single tree that starts at \`/\`. There is no \`C:\` or 
 - Un comando que instalaste con el gestor de paquetes: suele estar en \`/usr/bin\`.
 - Algo que creaste para probar: \`/tmp\` o tu home, nunca directo en \`/\`.
 
-\`ls /\` te da el mapa real de tu máquina. Compáralo con la lista de arriba: los nombres coinciden, el contenido cambia según la distribución.`,
+\`ls /\` te da el mapa real de tu máquina. Compáralo con la lista de arriba: los nombres coinciden, el contenido cambia según la distribución.
+
+En Ubuntu actual, \`/bin\` y \`/sbin\` no son carpetas aparte: son enlaces a \`/usr/bin\` y \`/usr/sbin\`. El comando \`ls\` está en \`/usr/bin/ls\`.`,
       "Where to look depending on the problem",
       `- The app will not start and you suspect configuration: \`/etc\`.
 - You want to see what failed: \`/var/log\`.
@@ -436,7 +442,9 @@ Everything hangs from a single tree that starts at \`/\`. There is no \`C:\` or 
 - A command installed by the package manager: usually in \`/usr/bin\`.
 - Something you created to experiment: \`/tmp\` or your home, never directly in \`/\`.
 
-\`ls /\` shows the real map of your machine. Compare it with the list above: the names match, the contents change by distribution.`,
+\`ls /\` shows the real map of your machine. Compare it with the list above: the names match, the contents change by distribution.
+
+On current Ubuntu, \`/bin\` and \`/sbin\` are not separate folders: they are links to \`/usr/bin\` and \`/usr/sbin\`. The \`ls\` command lives at \`/usr/bin/ls\`.`,
     ),
     concept(
       "b-1-3-4",
@@ -536,20 +544,24 @@ Always practice inside a disposable folder, for example \`~/linux-practice\`.`,
 cd ~/practica-linux/proyecto
 touch src/main.py README.md
 cp README.md docs/README.md
+cp -r src respaldo
 mv docs/README.md docs/LEEME.md
 ls -R
 
 \`-p\` crea los padres que falten y no falla si la carpeta ya existe.
+\`cp -r\` copia una carpeta con lo que hay adentro. Sin \`-r\`, \`cp\` solo copia archivos.
 Las llaves \`{src,docs,tests}\` son expansión del shell: generan tres rutas.`,
       "A project in six lines",
       `mkdir -p ~/linux-practice/project/{src,docs,tests}
 cd ~/linux-practice/project
 touch src/main.py README.md
 cp README.md docs/README.md
+cp -r src backup
 mv docs/README.md docs/LEEME.md
 ls -R
 
 \`-p\` creates missing parents and does not fail if the folder already exists.
+\`cp -r\` copies a folder and everything inside. Without \`-r\`, \`cp\` only copies files.
 Braces \`{src,docs,tests}\` are shell expansion: they generate three paths.`,
     ),
     concept(
@@ -648,8 +660,8 @@ const lesson15: Lesson = {
   slug: "viewing-files",
   title: { es: "Visualización de archivos", en: "Viewing files" },
   description: {
-    es: "Lee archivos con cat, less, head y tail, y distingue tipo y metadatos con file y stat.",
-    en: "Read files with cat, less, head, and tail, and inspect type and metadata with file and stat.",
+    es: "Lee archivos con cat, less, head y tail. No abras programas con cat.",
+    en: "Read files with cat, less, head, and tail. Do not open programs with cat.",
   },
   order: 5,
   duration: 20,
@@ -659,11 +671,11 @@ const lesson15: Lesson = {
       "b-1-5-1",
       1,
       "Leer no es editar",
-      `Antes de cambiar un archivo de configuración tienes que ver qué hay dentro y qué tipo de archivo es. Abrir un binario con un editor de texto lo corrompe o te llena la terminal de basura.
+      `Antes de cambiar un archivo de configuración tienes que ver qué hay dentro. Abrir un binario con un editor de texto lo corrompe o te llena la terminal de basura.
 
 Esta lección es solo de lectura.`,
       "Reading is not editing",
-      `Before changing a configuration file you need to see what is inside and what kind of file it is. Opening a binary in a text editor corrupts it or fills the terminal with garbage.
+      `Before changing a configuration file you need to see what is inside. Opening a binary in a text editor corrupts it or fills the terminal with garbage.
 
 This lesson is read-only.`,
     ),
@@ -681,17 +693,13 @@ lector por páginas. Espacio avanza, b retrocede, /texto busca, q sale.
 head -n 5 /etc/passwd
 las primeras 5 líneas.
 
-tail -n 20 /var/log/syslog
-las últimas 20. En un log, lo reciente está al final.
+tail -n 5 /etc/passwd
+las últimas 5. En un log, lo reciente está al final.
 
-tail -f /var/log/syslog
-sigue el archivo mientras crece. Ctrl+C para salir.
+ls -l /etc/passwd
+dueño, tamaño y fecha. No muestra el contenido.
 
-file /bin/ls
-dice si es texto, ejecutable, imagen, etc.
-
-stat /etc/passwd
-tamaño, dueño, permisos y fechas.`,
+tail -f sigue un archivo mientras crece. Ctrl+C sale. En Ubuntu el registro a veces no está en /var/log/syslog: no lo uses como ejemplo fijo.`,
       "Which command to use",
       `cat /etc/os-release
 the whole file at once. Use it when the file is short.
@@ -702,38 +710,32 @@ a pager. Space moves forward, b goes back, /text searches, q quits.
 head -n 5 /etc/passwd
 the first 5 lines.
 
-tail -n 20 /var/log/syslog
-the last 20. In a log, recent events are at the end.
+tail -n 5 /etc/passwd
+the last 5. In a log, recent events are at the end.
 
-tail -f /var/log/syslog
-follows the file as it grows. Ctrl+C to leave.
+ls -l /etc/passwd
+owner, size, and date. It does not show the contents.
 
-file /bin/ls
-says whether it is text, an executable, an image, and so on.
-
-stat /etc/passwd
-size, owner, permissions, and timestamps.`,
+tail -f follows a file as it grows. Ctrl+C leaves. On Ubuntu the log is not always /var/log/syslog: do not treat that path as fixed.`,
     ),
     concept(
       "b-1-5-3",
       3,
       "TIP",
-      "Investiga tres archivos del sistema",
-      `Sin modificar nada, responde para cada uno: ¿es texto o binario? ¿cuántas líneas aproximadas tiene? ¿quién es el dueño?
+      "Investiga dos archivos del sistema",
+      `Sin modificar nada, mira estos dos archivos de texto:
 
-1. \`/etc/os-release\`
-2. \`/etc/passwd\`
-3. \`/bin/ls\`
+1. \`head -n 5 /etc/os-release\` y \`wc -l /etc/os-release\`
+2. \`ls -l /etc/passwd\` y \`tail -n 3 /etc/passwd\`
 
-Pista: \`file\`, \`stat\` y \`wc -l\` (este último cuenta líneas y lo verás de nuevo en la lección de texto). En un binario, \`wc -l\` no significa "líneas de código".`,
-      "Investigate three system files",
-      `Without changing anything, answer for each: is it text or binary? about how many lines? who owns it?
+\`/bin/ls\` es un programa, no un texto. No lo abras con \`cat\`. \`ls -l /bin/ls\` basta para ver el tamaño.`,
+      "Investigate two system files",
+      `Without changing anything, look at these two text files:
 
-1. \`/etc/os-release\`
-2. \`/etc/passwd\`
-3. \`/bin/ls\`
+1. \`head -n 5 /etc/os-release\` and \`wc -l /etc/os-release\`
+2. \`ls -l /etc/passwd\` and \`tail -n 3 /etc/passwd\`
 
-Hint: \`file\`, \`stat\`, and \`wc -l\` (you will see the last one again in the text-processing lesson). On a binary, \`wc -l\` does not mean "lines of code".`,
+\`/bin/ls\` is a program, not text. Do not open it with \`cat\`. \`ls -l /bin/ls\` is enough to see the size.`,
     ),
     concept(
       "b-1-5-4",
@@ -758,8 +760,8 @@ If the screen looks wrong afterwards, type \`reset\` and press Enter, even if yo
         en: "A log is huge and you only care about the newest events. Which command fits?",
       },
       options: {
-        es: ["head archivo.log", "tail archivo.log", "file archivo.log", "touch archivo.log"],
-        en: ["head file.log", "tail file.log", "file file.log", "touch file.log"],
+        es: ["head archivo.log", "tail archivo.log", "cat archivo.log", "rm archivo.log"],
+        en: ["head file.log", "tail file.log", "cat file.log", "rm file.log"],
       },
       correctAnswer: "1",
       explanation: {
@@ -772,17 +774,17 @@ If the screen looks wrong afterwards, type \`reset\` and press Enter, even if yo
       id: "q-1-5-2",
       type: "MULTIPLE_CHOICE",
       question: {
-        es: "¿Qué comando te dice si un archivo es texto, imagen o ejecutable?",
-        en: "Which command tells you whether a file is text, an image, or an executable?",
+        es: "Estás dentro de less. ¿Cómo sales?",
+        en: "You are inside less. How do you leave?",
       },
       options: {
-        es: ["stat", "file", "less", "pwd"],
-        en: ["stat", "file", "less", "pwd"],
+        es: ["rm", "q", "head", "cd .."],
+        en: ["rm", "q", "head", "cd .."],
       },
       correctAnswer: "1",
       explanation: {
-        es: "file inspecciona el contenido y describe el tipo. stat muestra metadatos.",
-        en: "file inspects the content and describes the type. stat shows metadata.",
+        es: "q cierra less y vuelve al prompt. No borra el archivo.",
+        en: "q closes less and returns to the prompt. It does not delete the file.",
       },
       points: 5,
     },
@@ -795,8 +797,8 @@ const lesson16: Lesson = {
   slug: "finding-files",
   title: { es: "Búsqueda de archivos", en: "Finding files" },
   description: {
-    es: "Encuentra archivos con find y comandos con which y whereis, y entiende cuándo locate no basta.",
-    en: "Find files with find and commands with which and whereis, and learn when locate is not enough.",
+    es: "Encuentra archivos por nombre con find, sin recorrer todo el disco.",
+    en: "Find files by name with find, without walking the whole disk.",
   },
   order: 6,
   duration: 25,
@@ -806,19 +808,13 @@ const lesson16: Lesson = {
       "b-1-6-1",
       1,
       "Dos preguntas distintas",
-      `«¿Dónde está este archivo?» y «¿qué programa se ejecuta cuando escribo este comando?» no se responden igual.
+      `\`find\` recorre carpetas en el momento y muestra lo que coincide. Si acabas de crear el archivo, lo ve.
 
-- \`find\` recorre directorios ahora mismo. Es lento en discos grandes y siempre está al día.
-- \`locate\` consulta un índice (\`updatedb\`). Es rápido y puede estar desactualizado.
-- \`which\` dice qué ejecutable usará el shell según tu \`PATH\`.
-- \`whereis\` busca binario, código fuente y página de manual de un comando.`,
-      "Two different questions",
-      `"Where is this file?" and "which program runs when I type this command?" are not the same question.
+Empieza por la carpeta más chica donde pueda estar: tu home, \`~/practica\` o \`/etc\`. \`find /\` recorre todo el disco y llena la pantalla de "Permission denied".`,
+      "Look in a small folder",
+      `\`find\` walks folders right now and prints what matches. If you just created the file, it sees it.
 
-- \`find\` walks directories right now. It is slow on large disks and always current.
-- \`locate\` queries an index (\`updatedb\`). It is fast and can be out of date.
-- \`which\` tells you which executable the shell will use according to your \`PATH\`.
-- \`whereis\` looks for a command's binary, source, and manual page.`,
+Start from the smallest folder where it could be: your home, \`~/practica\`, or \`/etc\`. \`find /\` walks the whole disk and fills the screen with "Permission denied".`,
     ),
     concept(
       "b-1-6-2",
@@ -826,71 +822,53 @@ const lesson16: Lesson = {
       "CODE",
       "find que sí vas a usar",
       `find ~ -name "*.txt"
-por nombre, respetando mayúsculas.
+por nombre, respetando mayúsculas. Las comillas evitan que el shell expanda el *.
 
-find ~ -iname "readme*"
-igual, sin importar mayúsculas.
+find ~/practica -name "perdido.txt"
+un nombre concreto.
 
-find ~/practica-linux -type d
-solo directorios. \`-type f\` solo archivos.
-
-find ~/practica-linux -name "*.log" -mtime -1
-modificados en el último día.
-
-find /etc -name "*.conf" 2>/dev/null
-el \`2>/dev/null\` esconde errores de permiso. Aún no hace falta dominar redirecciones; úsalo para leer la lista limpia.
-
-which python3
-whereis ls`,
+find ~/practica -type f
+solo archivos. \`-type d\` solo carpetas.`,
       "find you will actually use",
       `find ~ -name "*.txt"
-by name, case-sensitive.
+by name, case-sensitive. Quotes stop the shell from expanding *.
 
-find ~ -iname "readme*"
-the same, case-insensitive.
+find ~/practica -name "lost.txt"
+one exact name.
 
-find ~/linux-practice -type d
-directories only. \`-type f\` is files only.
-
-find ~/linux-practice -name "*.log" -mtime -1
-modified in the last day.
-
-find /etc -name "*.conf" 2>/dev/null
-\`2>/dev/null\` hides permission errors. You do not need to master redirection yet; use it to read a clean list.
-
-which python3
-whereis ls`,
+find ~/practica -type f
+files only. \`-type d\` is folders only.`,
     ),
     concept(
       "b-1-6-3",
       3,
       "WARNING",
       "find / es una decisión, no un reflejo",
-      `Buscar desde \`/\` recorre todo el disco y produce muchos "Permission denied".
+      `\`find /\` recorre todo el disco. Tarda y muestra muchos "Permission denied".
 
-Empieza por el directorio más pequeño donde el archivo pueda estar: tu home, \`/etc\`, \`/var/log\`.
+\`-name\` distingue mayúsculas: \`Notas.txt\` no coincide con \`notas.txt\`.
 
-\`which\` no busca documentos. Si \`which informe.pdf\` no imprime nada, es lo esperado: los PDF no están en el PATH.`,
+Si el patrón lleva \`*\`, ponlo entre comillas.`,
       "find / is a decision, not a reflex",
-      `Searching from \`/\` walks the whole disk and produces many "Permission denied" lines.
+      `\`find /\` walks the whole disk. It is slow and prints many "Permission denied" lines.
 
-Start from the smallest directory where the file could live: your home, \`/etc\`, \`/var/log\`.
+\`-name\` is case-sensitive: \`Notes.txt\` does not match \`notes.txt\`.
 
-\`which\` does not search documents. If \`which report.pdf\` prints nothing, that is expected: PDFs are not on PATH.`,
+If the pattern contains \`*\`, put it in quotes.`,
     ),
     text(
       "b-1-6-4",
       4,
       "Ejercicio: archivos perdidos",
-      `1. Crea \`~/practica-linux/notas/perdido.txt\` si no existe.
-2. Desde tu home, encuéntralo solo con \`find\` y \`-name\`.
-3. Pregunta dónde está el comando \`ls\` con \`which\` y con \`whereis\`.
-4. Explica en una frase por qué las dos respuestas pueden mostrar rutas parecidas pero no idénticas.`,
+      `1. Crea \`~/practica/notas/perdido.txt\` si no existe.
+2. Desde tu home, encuéntralo con \`find ~ -name perdido.txt\`.
+3. Lista solo archivos con \`find ~/practica -type f\`.
+4. Prueba \`find ~ -name Perdido.txt\` y explica por qué no aparece.`,
       "Exercise: lost files",
-      `1. Create \`~/linux-practice/notes/lost.txt\` if it does not exist.
-2. From your home, find it using only \`find\` and \`-name\`.
-3. Ask where the \`ls\` command is with \`which\` and with \`whereis\`.
-4. Explain in one sentence why the two answers can show similar but not identical paths.`,
+      `1. Create \`~/practica/notes/lost.txt\` if it does not exist.
+2. From your home, find it with \`find ~ -name lost.txt\`.
+3. List only files with \`find ~/practica -type f\`.
+4. Try \`find ~ -name Lost.txt\` and explain why it does not show up.`,
     ),
   ],
   quiz: quiz("lesson-1-6", [
@@ -898,27 +876,17 @@ Start from the smallest directory where the file could live: your home, \`/etc\`
       id: "q-1-6-1",
       type: "MULTIPLE_CHOICE",
       question: {
-        es: "Acabas de crear un archivo y locate no lo encuentra. ¿Qué es lo más probable?",
-        en: "You just created a file and locate cannot find it. What is most likely?",
+        es: "Acabas de crear notas.txt en tu home. ¿Qué comando lo encuentra ahora?",
+        en: "You just created notes.txt in your home. Which command finds it now?",
       },
       options: {
-        es: [
-          "El archivo no existe",
-          "La base de datos de locate aún no se actualizó",
-          "which está mal configurado",
-          "El archivo está en /proc",
-        ],
-        en: [
-          "The file does not exist",
-          "The locate database has not been updated yet",
-          "which is misconfigured",
-          "The file is in /proc",
-        ],
+        es: ["find ~ -name \"notas.txt\"", "ls /", "pwd", "rm notas.txt"],
+        en: ["find ~ -name \"notes.txt\"", "ls /", "pwd", "rm notes.txt"],
       },
-      correctAnswer: "1",
+      correctAnswer: "0",
       explanation: {
-        es: "locate depende de un índice. find vería el archivo al momento; locate espera a updatedb.",
-        en: "locate depends on an index. find would see the file immediately; locate waits for updatedb.",
+        es: "find recorre desde ~ y compara el nombre. ls / solo mira la raíz.",
+        en: "find walks from ~ and compares the name. ls / only looks at the root.",
       },
       points: 5,
     },
@@ -926,17 +894,17 @@ Start from the smallest directory where the file could live: your home, \`/etc\`
       id: "q-1-6-2",
       type: "MULTIPLE_CHOICE",
       question: {
-        es: "¿Qué comando responde «qué ejecutable lanzará el shell para python3»?",
-        en: "Which command answers \"which executable will the shell launch for python3\"?",
+        es: "¿Qué lista find ~/practica -type d?",
+        en: "What does find ~/practica -type d list?",
       },
       options: {
-        es: ["find python3", "which python3", "stat python3", "tail python3"],
-        en: ["find python3", "which python3", "stat python3", "tail python3"],
+        es: ["Solo archivos", "Solo carpetas", "Solo la raíz /", "Las últimas líneas de un log"],
+        en: ["Only files", "Only folders", "Only the root /", "The last lines of a log"],
       },
       correctAnswer: "1",
       explanation: {
-        es: "which busca en los directorios de PATH y muestra el ejecutable que se usaría.",
-        en: "which searches PATH directories and shows the executable that would be used.",
+        es: "-type d es directorio. -type f es archivo.",
+        en: "-type d is a directory. -type f is a file.",
       },
       points: 5,
     },
