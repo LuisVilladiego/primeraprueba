@@ -355,9 +355,9 @@ export function TerminalPage() {
             </div>
             <div className="mt-3 text-xs text-zinc-500">
               {commandsExecuted < 1 && (locale === "es" ? "🎯 Ejecuta tu primer comando" : "🎯 Run your first command")}
-              {commandsExecuted >= 1 && commandsExecuted < 100 && (locale === "es" ? `🔥 ${100 - commandsExecuted} para el próximo logro` : `🔥 ${100 - commandsExecuted} to next achievement`)}
-              {commandsExecuted >= 100 && commandsExecuted < 500 && (locale === "es" ? `⚡ ${500 - commandsExecuted} para Maestro de Terminal` : `⚡ ${500 - commandsExecuted} to Terminal Master`)}
-              {commandsExecuted >= 500 && (locale === "es" ? "🏆 ¡Eres un Maestro de Terminal!" : "🏆 You're a Terminal Master!")}
+              {commandsExecuted >= 1 && commandsExecuted < 25 && (locale === "es" ? `🔥 ${25 - commandsExecuted} para el próximo logro` : `🔥 ${25 - commandsExecuted} to next achievement`)}
+              {commandsExecuted >= 25 && commandsExecuted < 100 && (locale === "es" ? `⚡ ${100 - commandsExecuted} para Maestro de Terminal` : `⚡ ${100 - commandsExecuted} to Terminal Master`)}
+              {commandsExecuted >= 100 && (locale === "es" ? "🏆 ¡Eres un Maestro de Terminal!" : "🏆 You're a Terminal Master!")}
             </div>
           </Card>
 

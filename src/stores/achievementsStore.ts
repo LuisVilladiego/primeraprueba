@@ -89,19 +89,19 @@ export const achievements: Achievement[] = [
   {
     id: "command-warrior",
     title: { es: "Guerrero de Comandos", en: "Command Warrior" },
-    description: { es: "Ejecuta 100 comandos", en: "Run 100 commands" },
+    description: { es: "Ejecuta 25 comandos", en: "Run 25 commands" },
     icon: "⚔️",
     category: "terminal",
-    requirement: 100,
+    requirement: 25,
     xpReward: 200,
   },
   {
     id: "terminal-master",
     title: { es: "Maestro de Terminal", en: "Terminal Master" },
-    description: { es: "Ejecuta 500 comandos", en: "Run 500 commands" },
+    description: { es: "Ejecuta 100 comandos", en: "Run 100 commands" },
     icon: "🧙",
     category: "terminal",
-    requirement: 500,
+    requirement: 100,
     xpReward: 500,
   },
   // Streak achievements
