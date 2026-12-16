@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect, KeyboardEvent } from "react";
-import { invoke } from "@tauri-apps/api/core";
+import { invoke, isTauri } from "@tauri-apps/api/core";
 import { useTranslation } from "@/hooks/useTranslation";
 import { useUserStore } from "@/stores/userStore";
 import { useAchievementsStore } from "@/stores/achievementsStore";
@@ -26,6 +26,7 @@ export function TerminalPage() {
   const [hostname, setHostname] = useState("pinguinono");
   const [isExecuting, setIsExecuting] = useState(false);
   
+  const desktop = isTauri();
   const inputRef = useRef<HTMLInputElement>(null);
   const terminalRef = useRef<HTMLDivElement>(null);
 
@@ -41,6 +42,15 @@ export function TerminalPage() {
   }, []);
 
   const initTerminal = async () => {
+    if (!isTauri()) {
+      setHistory([{
+        type: "output",
+        content: locale === "es"
+          ? "Estás usando la versión web: aquí no hay acceso a tu sistema.\nAbre la app de escritorio Pinguiñoño para ejecutar comandos reales.\nEscribe 'help' para ver los comandos más usados.\n"
+          : "You are using the web version: there is no access to your system here.\nOpen the Pinguiñoño desktop app to run real commands.\nType 'help' to see the most used commands.\n",
+      }]);
+      return;
+    }
     try {
       const [user, host, path] = await Promise.all([
         invoke<string>("get_username"),
@@ -54,8 +64,8 @@ export function TerminalPage() {
       setHistory([{
         type: "output",
         content: locale === "es" 
-          ? `¡Bienvenido a Pinguiñoño Terminal, ${user}!\nEsta es una terminal REAL de tu sistema Linux.\nEscribe 'help' para ver comandos sugeridos.\n`
-          : `Welcome to Pinguiñoño Terminal, ${user}!\nThis is a REAL terminal from your Linux system.\nType 'help' for suggested commands.\n`,
+          ? `¡Bienvenido a Pinguiñoño Terminal, ${user}!\nEsta terminal ejecuta comandos REALES en tu equipo: afectan tus archivos de verdad.\nEscribe 'help' para ver comandos sugeridos.\n`
+          : `Welcome to Pinguiñoño Terminal, ${user}!\nThis terminal runs REAL commands on your computer: they affect your real files.\nType 'help' for suggested commands.\n`,
       }]);
     } catch {
       setHistory([{
@@ -99,42 +109,63 @@ export function TerminalPage() {
     if (trimmedCommand === "help") {
       const helpText = locale === "es"
         ? `Comandos sugeridos para practicar:
-  pwd       - Muestra el directorio actual
-  ls        - Lista archivos y directorios
-  cd <dir>  - Cambia de directorio
-  cat <file>- Muestra el contenido de un archivo
-  echo <text>- Muestra texto en pantalla
-  mkdir <dir>- Crea un directorio
-  touch <file>- Crea un archivo vacío
-  rm <file> - Elimina un archivo
-  cp <src> <dest> - Copia archivos
-  mv <src> <dest> - Mueve/renombra archivos
-  grep <pattern> <file> - Busca texto en archivos
-  whoami    - Muestra el usuario actual
-  date      - Muestra la fecha y hora
-  uname -a  - Información del sistema
-  clear     - Limpia la pantalla
-  history   - Historial de comandos
+  pwd                     Muestra el directorio actual
+  ls                      Lista archivos y directorios
+  cd <dir>                Cambia de directorio
+  cat <file>              Muestra el contenido de un archivo
+  echo <text>             Muestra texto en pantalla
+  mkdir <dir>             Crea un directorio
+  touch <file>            Crea un archivo vacío
+  rm <file>               Elimina un archivo
+  cp <src> <dest>         Copia archivos
+  mv <src> <dest>         Mueve/renombra archivos
+  grep <pattern> <file>   Busca texto en archivos
+  whoami                  Muestra el usuario actual
+  date                    Muestra la fecha y hora
+  uname -a                Información del sistema
+  clear                   Limpia la pantalla
+  history                 Historial de comandos
 `
         : `Suggested commands to practice:
-  pwd       - Print working directory
-  ls        - List files and directories
-  cd <dir>  - Change directory
-  cat <file>- Display file contents
-  echo <text>- Display text
-  mkdir <dir>- Create directory
-  touch <file>- Create empty file
-  rm <file> - Remove file
-  cp <src> <dest> - Copy files
-  mv <src> <dest> - Move/rename files
-  grep <pattern> <file> - Search text in files
-  whoami    - Display current user
-  date      - Display date and time
-  uname -a  - System information
-  clear     - Clear screen
-  history   - Command history
+  pwd                     Print working directory
+  ls                      List files and directories
+  cd <dir>                Change directory
+  cat <file>              Display file contents
+  echo <text>             Display text
+  mkdir <dir>             Create directory
+  touch <file>            Create empty file
+  rm <file>               Remove file
+  cp <src> <dest>         Copy files
+  mv <src> <dest>         Move/rename files
+  grep <pattern> <file>   Search text in files
+  whoami                  Display current user
+  date                    Display date and time
+  uname -a                System information
+  clear                   Clear screen
+  history                 Command history
 `;
       setHistory((prev) => [...prev, { type: "output", content: helpText }]);
+      setIsExecuting(false);
+      return;
+    }
+
+    if (trimmedCommand === "history") {
+      const lines = [...commandHistory, trimmedCommand].map((item, index) => `${String(index + 1).padStart(4)}  ${item}`);
+      setHistory((prev) => [...prev, { type: "output", content: lines.join("\n") }]);
+      setIsExecuting(false);
+      return;
+    }
+
+    if (!desktop) {
+      setHistory((prev) => [
+        ...prev,
+        {
+          type: "error",
+          content: locale === "es"
+            ? "Este comando solo se ejecuta en la app de escritorio. Mientras tanto, practica con la terminal simulada de cada lección."
+            : "This command only runs in the desktop app. Meanwhile, practice with each lesson's simulated terminal.",
+        },
+      ]);
       setIsExecuting(false);
       return;
     }
@@ -229,15 +260,21 @@ export function TerminalPage() {
               <h1 className="text-2xl font-bold text-zinc-900 dark:text-white">
                 {locale === "es" ? "Terminal Real" : "Real Terminal"}
               </h1>
-              <span className="flex items-center gap-1 rounded-full bg-green-100 px-2 py-0.5 text-xs font-medium text-green-700 dark:bg-green-900/30 dark:text-green-400">
-                <Zap className="h-3 w-3" />
-                {locale === "es" ? "Conectada" : "Connected"}
-              </span>
+              {desktop ? (
+                <span className="flex items-center gap-1 rounded-full bg-green-100 px-2 py-0.5 text-xs font-medium text-green-700 dark:bg-green-900/30 dark:text-green-400">
+                  <Zap className="h-3 w-3" />
+                  {locale === "es" ? "Conectada" : "Connected"}
+                </span>
+              ) : (
+                <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-700 dark:bg-amber-900/30 dark:text-amber-400">
+                  {locale === "es" ? "Solo en la app de escritorio" : "Desktop app only"}
+                </span>
+              )}
             </div>
             <p className="text-zinc-600 dark:text-zinc-400">
-              {locale === "es" 
-                ? "Terminal nativa de tu sistema Linux" 
-                : "Native terminal from your Linux system"}
+              {locale === "es"
+                ? "Ejecuta comandos reales en la terminal de tu equipo"
+                : "Run real commands in your computer's terminal"}
             </p>
           </div>
         </div>
@@ -245,7 +282,7 @@ export function TerminalPage() {
 
       <div className="grid gap-6 lg:grid-cols-[1fr_300px]">
         {/* Terminal */}
-        <Card className="overflow-hidden p-0">
+        <Card className="self-start overflow-hidden p-0">
           <div
             className="flex h-[500px] flex-col bg-zinc-900 font-mono text-sm text-green-400"
             onClick={() => inputRef.current?.focus()}
