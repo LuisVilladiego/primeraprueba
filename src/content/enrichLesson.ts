@@ -1,8 +1,10 @@
+import { shuffleOptions } from "@/content/shuffle";
 import { extraFor, type ExtraQuestion, type LessonExtra } from "@/content/extras";
 import type { BilingualText, ContentBlock, ContentBlockContent, Exercise, Lab, Lesson, Quiz, QuizQuestion } from "@/types";
 
 interface SupportVideo {
   url: string;
+  slug?: string;
   es: string;
   en: string;
 }
@@ -18,7 +20,7 @@ const introVideo: Record<number, SupportVideo> = {
   7: { url: "https://www.youtube.com/watch?v=UZpyvK6UGFo", es: "Introducción a Docker (Pelado Nerd)", en: "Introduction to Docker (Pelado Nerd, Spanish)" },
   8: { url: "https://www.youtube.com/watch?v=_LQv96MdtCk", es: "Instalar y configurar Nginx (Pelado Nerd)", en: "Install and configure Nginx (Pelado Nerd, Spanish)" },
   9: { url: "https://www.youtube.com/watch?v=rUZzng_Mr8c", es: "PostgreSQL y pgAdmin desde cero", en: "PostgreSQL and pgAdmin from scratch (Spanish)" },
-  10: { url: "https://www.youtube.com/watch?v=RHH3QSAOWsU", es: "Protege tu servidor con Fail2ban", en: "Protect your server with Fail2ban (Spanish)" },
+  10: { slug: "fail2ban", url: "https://www.youtube.com/watch?v=RHH3QSAOWsU", es: "Protege tu servidor con Fail2ban", en: "Protect your server with Fail2ban (Spanish)" },
   11: { url: "https://www.youtube.com/watch?v=pyaBAxP5zuI", es: "¿Qué es AWS?", en: "What is AWS? (Spanish)" },
   12: { url: "https://www.youtube.com/watch?v=pNtcTmCiXzw", es: "GitHub Actions: automatiza tu código (MoureDev)", en: "GitHub Actions: automate your code (MoureDev, Spanish)" },
   13: { url: "https://www.youtube.com/watch?v=SR2YUReObgE", es: "¿Qué es DevOps?", en: "What is DevOps? (Spanish)" },
@@ -28,13 +30,13 @@ const introVideo: Record<number, SupportVideo> = {
 };
 
 const secondVideo: Record<number, SupportVideo> = {
-  1: { url: "https://www.youtube.com/watch?v=TGhh7b9SBfU", es: "Comandos básicos para moverte por la terminal", en: "Basic commands to move around the terminal (Spanish)" },
-  2: { url: "https://www.youtube.com/watch?v=91ahf7a-R7A", es: "chmod con números en un minuto", en: "chmod with numbers in one minute (Spanish)" },
-  3: { url: "https://www.youtube.com/watch?v=KbHlWaeniHE", es: "Introducción al protocolo TCP/IP", en: "Introduction to TCP/IP (Spanish)" },
-  4: { url: "https://www.youtube.com/watch?v=pipDdfrW_hU", es: "SSH y llaves públicas/privadas", en: "SSH and public/private keys (Spanish)" },
-  7: { url: "https://www.youtube.com/watch?v=CV_Uf3Dq-EU", es: "Docker de novato a pro (Pelado Nerd)", en: "Docker from beginner to pro (Pelado Nerd, Spanish)" },
-  10: { url: "https://www.youtube.com/watch?v=c8nA5-vxuog", es: "Asegura SSH con Fail2ban en 5 minutos", en: "Secure SSH with Fail2ban in 5 minutes (Spanish)" },
-  14: { url: "https://www.youtube.com/watch?v=4ho0Hb0h39g", es: "Terraform: primeros pasos", en: "Terraform: first steps (Spanish)" },
+  1: { slug: "navigating-the-filesystem", url: "https://www.youtube.com/watch?v=TGhh7b9SBfU", es: "Comandos básicos para moverte por la terminal", en: "Basic commands to move around the terminal (Spanish)" },
+  2: { slug: "permissions", url: "https://www.youtube.com/watch?v=91ahf7a-R7A", es: "chmod con números en un minuto", en: "chmod with numbers in one minute (Spanish)" },
+  3: { slug: "tcp-and-udp", url: "https://www.youtube.com/watch?v=KbHlWaeniHE", es: "Introducción al protocolo TCP/IP", en: "Introduction to TCP/IP (Spanish)" },
+  4: { slug: "ssh-keys", url: "https://www.youtube.com/watch?v=pipDdfrW_hU", es: "SSH y llaves públicas/privadas", en: "SSH and public/private keys (Spanish)" },
+  7: { slug: "docker-run", url: "https://www.youtube.com/watch?v=CV_Uf3Dq-EU", es: "Docker de novato a pro (Pelado Nerd)", en: "Docker from beginner to pro (Pelado Nerd, Spanish)" },
+  10: { slug: "ssh-hardening", url: "https://www.youtube.com/watch?v=c8nA5-vxuog", es: "Asegura SSH con Fail2ban en 5 minutos", en: "Secure SSH with Fail2ban in 5 minutes (Spanish)" },
+  14: { slug: "providers", url: "https://www.youtube.com/watch?v=4ho0Hb0h39g", es: "Terraform: primeros pasos", en: "Terraform: first steps (Spanish)" },
 };
 
 export function supportVideos(): SupportVideo[] {
@@ -49,9 +51,10 @@ export function levelOf(lesson: Lesson): number | null {
 function videoFor(lesson: Lesson): SupportVideo | null {
   const level = levelOf(lesson);
   if (level == null) return null;
-  if (lesson.order === 1) return introVideo[level] ?? null;
-  if (lesson.order === 4) return secondVideo[level] ?? null;
-  return null;
+  const intro = introVideo[level];
+  if (intro && (intro.slug ? intro.slug === lesson.slug : lesson.order === 1)) return intro;
+  const second = secondVideo[level];
+  return second?.slug === lesson.slug ? second : null;
 }
 
 function firstCommand(lesson: Lesson, locale: "es" | "en"): string {
@@ -203,12 +206,15 @@ function toQuizQuestion(lessonId: string, item: ExtraQuestion, index: number): Q
       points: 5,
     };
   }
+  const shuffled = item.options
+    ? shuffleOptions(`${lessonId}-x${index}`, item.options, Number(item.correct))
+    : { options: undefined, correct: Number(item.correct) };
   return {
     id: `quiz-${lessonId}-x${index + 1}`,
     type: "MULTIPLE_CHOICE",
     question: item.question,
-    options: item.options,
-    correctAnswer: String(item.correct),
+    options: shuffled.options,
+    correctAnswer: String(shuffled.correct),
     explanation: item.explanation,
     points: 5,
   };
