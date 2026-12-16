@@ -3489,8 +3489,8 @@
           "quiz": [
             {
               "question": {
-                "es": "while read -r linea < archivo…",
-                "en": "while read -r line < file…"
+                "es": "while read -r linea; do …; done < archivo…",
+                "en": "while read -r line; do …; done < file…"
               },
               "options": {
                 "es": [
