@@ -182,8 +182,8 @@ export function LessonPage() {
       </div>
 
       {/* Lesson Header */}
-      <Card className="mb-8 p-6">
-        <div className="flex items-start justify-between">
+      <Card className="mb-8 p-4 sm:p-6">
+        <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <div className="mb-2 flex items-center gap-2">
               <Badge variant="primary">
@@ -259,10 +259,10 @@ export function LessonPage() {
       </Card>
 
       {/* Navigation */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
         {prevLesson ? (
-          <Link to={`${course.coursePath}/lessons/${prevLesson.slug}`}>
-            <Button variant="outline">
+          <Link to={`${course.coursePath}/lessons/${prevLesson.slug}`} className="sm:w-auto">
+            <Button variant="outline" className="w-full sm:w-auto">
               <ArrowLeft className="mr-2 h-4 w-4" />
               {t("learning.previousLesson")}
             </Button>
@@ -272,15 +272,15 @@ export function LessonPage() {
         )}
 
         {nextLesson ? (
-          <Link to={`${course.coursePath}/lessons/${nextLesson.slug}`}>
-            <Button variant="outline">
+          <Link to={`${course.coursePath}/lessons/${nextLesson.slug}`} className="sm:w-auto">
+            <Button variant="outline" className="w-full sm:w-auto">
               {t("learning.nextLesson")}
               <ArrowRight className="ml-2 h-4 w-4" />
             </Button>
           </Link>
         ) : (
-          <Link to={course.coursePath}>
-            <Button variant="primary">
+          <Link to={course.coursePath} className="sm:w-auto">
+            <Button variant="primary" className="w-full sm:w-auto">
               {locale === "es" ? "Volver al curso" : "Back to course"}
               <ArrowRight className="ml-2 h-4 w-4" />
             </Button>

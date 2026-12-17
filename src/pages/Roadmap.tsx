@@ -274,12 +274,12 @@ export function Roadmap() {
     <div className="mx-auto max-w-5xl">
       {/* Header */}
       <div className="mb-8 animate-[fade-in-up_0.4s_ease-out]">
-        <div className="flex items-center gap-4">
-          <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-600">
-            <Map className="h-8 w-8 text-white" />
+        <div className="flex items-center gap-3 sm:gap-4">
+          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-600 sm:h-16 sm:w-16">
+            <Map className="h-6 w-6 text-white sm:h-8 sm:w-8" />
           </div>
-          <div>
-            <h1 className="text-2xl font-bold text-zinc-900 dark:text-white">
+          <div className="min-w-0">
+            <h1 className="text-xl font-bold text-zinc-900 dark:text-white sm:text-2xl">
               {t("roadmap.title")}
             </h1>
             <p className="text-zinc-600 dark:text-zinc-400">
@@ -290,8 +290,8 @@ export function Roadmap() {
       </div>
 
       {/* Stats Overview */}
-      <Card className="mb-6 p-6 animate-[fade-in-up_0.4s_ease-out_0.1s_both]">
-        <div className="flex flex-wrap items-center gap-8">
+      <Card className="mb-6 p-4 animate-[fade-in-up_0.4s_ease-out_0.1s_both] sm:p-6">
+        <div className="flex flex-wrap items-center gap-4 sm:gap-8">
           <div className="flex items-center gap-4">
             <ProgressRing value={overallProgress} size={80} strokeWidth={6}>
               <div className="text-center">
@@ -342,7 +342,7 @@ export function Roadmap() {
       </Card>
 
       {/* Filters */}
-      <div className="mb-6 flex items-center gap-2 animate-[fade-in-up_0.4s_ease-out_0.15s_both]">
+      <div className="mb-6 flex flex-wrap items-center gap-2 animate-[fade-in-up_0.4s_ease-out_0.15s_both]">
         <Filter className="h-4 w-4 text-zinc-400" />
         {[
           { id: "all", label: { es: "Todos", en: "All" } },
