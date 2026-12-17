@@ -17,6 +17,7 @@ import {
   Settings,
   ChevronLeft,
   ChevronRight,
+  X,
 } from "lucide-react";
 
 const navItems = [
@@ -36,39 +37,49 @@ const navItems = [
   { key: "settings", href: "/settings", icon: Settings },
 ] as const;
 
-export function Sidebar() {
+export function Sidebar({ mobileOpen, onClose }: { mobileOpen: boolean; onClose: () => void }) {
   const location = useLocation();
   const { t } = useTranslation();
   const { sidebarCollapsed, toggleSidebar } = useSettingsStore();
 
   return (
-    <aside
-      className={cn(
-        "fixed left-0 top-0 z-40 flex h-screen flex-col border-r border-zinc-200 bg-white transition-all duration-300 dark:border-zinc-800 dark:bg-zinc-900",
-        sidebarCollapsed ? "w-16" : "w-64"
+    <>
+      {mobileOpen && (
+        <button
+          type="button"
+          aria-label="Cerrar menú"
+          className="fixed inset-0 z-40 bg-black/50 md:hidden"
+          onClick={onClose}
+        />
       )}
-    >
+      <aside
+        className={cn(
+          "fixed left-0 top-0 z-50 flex h-screen w-64 max-w-[85vw] flex-col border-r border-zinc-200 bg-white transition-transform duration-300 dark:border-zinc-800 dark:bg-zinc-900",
+          mobileOpen ? "translate-x-0" : "-translate-x-full",
+          "md:z-40 md:translate-x-0 md:transition-all",
+          sidebarCollapsed ? "md:w-16" : "md:w-64",
+        )}
+      >
       {/* Logo */}
       <div className="flex h-16 items-center justify-between border-b border-zinc-200 px-4 dark:border-zinc-800">
-        {!sidebarCollapsed && (
-          <Link to="/" className="flex items-center gap-2">
-            <img 
-              src="/images/logo.jpg" 
-              alt="Pinguiñoño" 
-              className="h-10 w-10 rounded-lg object-cover"
-            />
-            <span className="font-bold text-zinc-900 dark:text-white">
-              Pinguiñoño
-            </span>
-          </Link>
-        )}
-        {sidebarCollapsed && (
-          <img 
-            src="/images/logo.jpg" 
-            alt="Pinguiñoño" 
-            className="mx-auto h-10 w-10 rounded-lg object-cover"
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Cerrar menú"
+          className="mr-1 flex h-10 w-10 items-center justify-center rounded-lg text-zinc-600 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-800 md:hidden"
+        >
+          <X className="h-5 w-5" />
+        </button>
+        <Link to="/" onClick={onClose} className={cn("flex min-w-0 flex-1 items-center gap-2", sidebarCollapsed && "md:mx-auto md:flex-none")}>
+          <img
+            src="/images/logo.jpg"
+            alt="Pinguiñoño"
+            className="h-10 w-10 rounded-lg object-cover"
           />
-        )}
+          <span className={cn("font-bold text-zinc-900 dark:text-white", sidebarCollapsed && "md:hidden")}>
+            Pinguiñoño
+          </span>
+        </Link>
       </div>
 
       {/* Navigation */}
@@ -90,19 +101,18 @@ export function Sidebar() {
               <li key={item.key}>
                 <Link
                   to={item.href}
+                  onClick={onClose}
                   className={cn(
                     "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
                     isActive
                       ? "bg-blue-50 text-blue-700 dark:bg-blue-900/20 dark:text-blue-400"
                       : "text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100",
-                    sidebarCollapsed && "justify-center px-2"
+                    sidebarCollapsed && "md:justify-center md:px-2"
                   )}
                   title={sidebarCollapsed ? t(`nav.${item.key}`) : undefined}
                 >
                   <Icon className="h-5 w-5 shrink-0" />
-                  {!sidebarCollapsed && (
-                    <span>{t(`nav.${item.key}`)}</span>
-                  )}
+                  <span className={sidebarCollapsed ? "md:hidden" : undefined}>{t(`nav.${item.key}`)}</span>
                 </Link>
               </li>
             );
@@ -111,7 +121,7 @@ export function Sidebar() {
       </nav>
 
       {/* Collapse Toggle */}
-      <div className="border-t border-zinc-200 p-3 dark:border-zinc-800">
+      <div className="hidden border-t border-zinc-200 p-3 dark:border-zinc-800 md:block">
         <button
           onClick={toggleSidebar}
           className={cn(
@@ -132,5 +142,6 @@ export function Sidebar() {
         </button>
       </div>
     </aside>
+    </>
   );
 }
