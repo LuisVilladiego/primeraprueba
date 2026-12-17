@@ -1,4 +1,5 @@
 import pending from "@/content/curriculum/pending.json";
+import poo from "@/content/curriculum/poo.json";
 import { enrichLab, enrichLesson } from "@/content/enrichLesson";
 import { extraFor } from "@/content/extras";
 import { courseFromSpec, examForCourse, projectForCourse, type BuiltCourse, type CourseSpec } from "@/content/lessonFactory";
@@ -68,7 +69,7 @@ function withFixes(spec: CourseSpec): CourseSpec {
 }
 
 const generated = new Map<number, BuiltCourse>(
-  (pending.courses as CourseSpec[]).map((spec) => {
+  [...(pending.courses as CourseSpec[]), poo as CourseSpec].map((spec) => {
     const built = courseFromSpec(withFixes(spec));
     return [spec.level, built];
   }),
@@ -116,7 +117,7 @@ export function getCourse(level: number): BuiltCourse | null {
 
 export function listCourses(): BuiltCourse[] {
   const courses: BuiltCourse[] = [];
-  for (let level = 0; level <= 16; level += 1) {
+  for (let level = 0; level <= 17; level += 1) {
     const course = getCourse(level);
     if (course) courses.push(course);
   }

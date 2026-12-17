@@ -74,9 +74,9 @@ describe("contenido extra de las lecciones", () => {
 });
 
 describe("cobertura del contenido extra", () => {
-  it("cada lección de los niveles 0 a 16 tiene diagrama, terminal, práctica y desafío final", () => {
+  it("cada lección de los niveles 0 a 17 tiene diagrama, terminal, práctica y desafío final", () => {
     const missing: string[] = [];
-    for (let level = 0; level <= 16; level += 1) {
+    for (let level = 0; level <= 17; level += 1) {
       const course = getCourse(level);
       const extras = allExtras().find((item) => item.level === level);
       for (const lesson of course?.lessons ?? []) {
@@ -90,7 +90,7 @@ describe("cobertura del contenido extra", () => {
   });
 
   it("cada lección termina con al menos 4 preguntas en el desafío", () => {
-    for (let level = 0; level <= 16; level += 1) {
+    for (let level = 0; level <= 17; level += 1) {
       for (const lesson of getCourse(level)?.lessons ?? []) {
         expect(lesson.quiz?.questions.length ?? 0, `${level}/${lesson.slug}`).toBeGreaterThanOrEqual(4);
       }

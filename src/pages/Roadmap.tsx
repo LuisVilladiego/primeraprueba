@@ -220,6 +220,17 @@ const levels: Level[] = [
     duration: 240,
     skills: ["Prometheus", "SLO", "Vault"]
   },
+  {
+    id: 17,
+    icon: "🧩",
+    title: { es: "Programación orientada a objetos", en: "Object-oriented programming" },
+    description: { es: "De funciones sueltas a objetos, con la tienda de Ana en Python", en: "From loose functions to objects, with Ana's shop in Python" },
+    href: "/courses/level-17",
+    lessons: 8,
+    labs: 4,
+    duration: 160,
+    skills: ["clases", "objetos", "métodos", "herencia"]
+  },
 ];
 
 export function Roadmap() {
@@ -288,6 +299,32 @@ export function Roadmap() {
           </div>
         </div>
       </div>
+
+      <Link
+        to="/courses/level-17"
+        className="mb-6 block animate-[fade-in-up_0.4s_ease-out_0.05s_both]"
+      >
+        <Card hover className="overflow-hidden border-indigo-200 dark:border-indigo-800">
+          <div className="h-1 bg-indigo-500" />
+          <div className="flex items-center gap-4 p-4">
+            <span className="text-4xl">🧩</span>
+            <div className="min-w-0 flex-1">
+              <p className="text-xs font-semibold uppercase tracking-wide text-indigo-600 dark:text-indigo-300">
+                {locale === "es" ? "Nuevo · sin requisitos de Linux" : "New · no Linux prerequisite"}
+              </p>
+              <h2 className="text-lg font-semibold text-zinc-900 dark:text-white">
+                {locale === "es" ? "Programación orientada a objetos" : "Object-oriented programming"}
+              </h2>
+              <p className="text-sm text-zinc-500">
+                {locale === "es"
+                  ? "Si programas con funciones sueltas, empieza aquí. Ocho lecciones en Python, un poco más largas."
+                  : "If you program with loose functions, start here. Eight Python lessons, a bit longer."}
+              </p>
+            </div>
+            <ChevronRight className="h-5 w-5 shrink-0 text-zinc-400" />
+          </div>
+        </Card>
+      </Link>
 
       {/* Stats Overview */}
       <Card className="mb-6 p-4 animate-[fade-in-up_0.4s_ease-out_0.1s_both] sm:p-6">
