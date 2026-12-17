@@ -21,8 +21,18 @@ export function Dashboard() {
 
   const level0Progress = getModuleProgress("level-0");
   const level1Progress = getModuleProgress("level-1");
+  const pooProgress = getModuleProgress("level-17");
 
   const objectives = [
+    {
+      title: locale === "es" ? "POO: la tienda de Ana" : "OOP: Ana's shop",
+      description: locale === "es"
+        ? "Ocho lecciones, desde el código espagueti hasta objetos en Python"
+        : "Eight lessons, from spaghetti code to objects in Python",
+      href: "/courses/level-17",
+      progress: pooProgress,
+      icon: Sparkles,
+    },
     {
       title: locale === "es" ? "Completar Nivel 0" : "Complete Level 0",
       description: locale === "es" 

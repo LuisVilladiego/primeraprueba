@@ -1,0 +1,684 @@
+{
+  "level": 17,
+  "icon": "🧩",
+  "title": {
+    "es": "Programación orientada a objetos",
+    "en": "Object-oriented programming"
+  },
+  "description": {
+    "es": "Sales del código espagueti: una tienda pequeña pasa de funciones sueltas a objetos en Python. Sin librerías y sin experiencia previa en clases.",
+    "en": "You leave spaghetti code: a small shop goes from loose functions to objects in Python. No libraries and no prior experience with classes."
+  },
+  "skills": [
+    "clases",
+    "objetos",
+    "métodos",
+    "herencia"
+  ],
+  "lessons": [
+    {
+      "slug": "codigo-espagueti",
+      "title": {
+        "es": "El código espagueti",
+        "en": "Spaghetti code"
+      },
+      "description": {
+        "es": "Un programa donde los datos y las acciones viven sueltos, y un cambio rompe otro sitio.",
+        "en": "A program where data and actions live apart, and one change breaks another place."
+      },
+      "why": {
+        "es": "Si ya programas «a la antigua», casi seguro escribes funciones sueltas y variables sueltas. Eso funciona mientras el programa cabe en una pantalla. El día que Ana y Luis compran en la misma tienda, copias la función y cambias los nombres. Luego la regla cambia (no se puede cobrar un precio negativo) y tienes que acordarte de los dos sitios. Ese enredo es el código espagueti: no porque sea largo, sino porque nada es dueño de sus datos.",
+        "en": "If you already program the old way, you almost certainly write loose functions and loose variables. That works while the program fits on one screen. The day Ana and Luis buy in the same shop, you copy the function and rename things. Then the rule changes (you cannot charge a negative price) and you have to remember both places. That tangle is spaghetti code: not because it is long, but because nothing owns its data."
+      },
+      "concept": {
+        "es": "Una función cobra recibe el nombre, el precio, la cantidad y el saldo, y devuelve el saldo nuevo. El dinero de Ana no vive junto a la acción de cobrar: vive en una variable que tú tienes que pasar y volver a guardar. Si olvidas el return, el saldo no cambia y el programa no grita. Si mañana hay diez clientes, hay diez variables y diez llamadas que se parecen. Orientación a objetos no es un adorno: es dejar que cada cliente cargue su propio saldo y su propia forma de cobrar.",
+        "en": "A charge function receives the name, the price, the quantity, and the balance, and returns the new balance. Ana's money does not live next to the action of charging: it lives in a variable you must pass in and store again. If you forget the return, the balance does not change and the program does not shout. If tomorrow there are ten customers, there are ten variables and ten calls that look alike. Object orientation is not decoration: it lets each customer carry their own balance and their own way to charge."
+      },
+      "commands": {
+        "es": "def cobrar(nombre, precio, cantidad, saldo):\n    total = precio * cantidad\n    if saldo < total:\n        print(\"no alcanza\")\n        return saldo\n    print(nombre, \"pagó\", total)\n    return saldo - total\n\nsaldo_ana = cobrar(\"Ana\", 30, 2, 100)\nprint(\"saldo\", saldo_ana)",
+        "en": "def charge(name, price, quantity, balance):\n    total = price * quantity\n    if balance < total:\n        print(\"not enough\")\n        return balance\n    print(name, \"paid\", total)\n    return balance - total\n\nana_balance = charge(\"Ana\", 30, 2, 100)\nprint(\"balance\", ana_balance)"
+      },
+      "practice": {
+        "es": "Guarda el programa en ~/practica/poo/espagueti.py y ejecútalo. El saldo que ves es el que devolvió la función, no una «Ana» que exista dentro del programa.",
+        "en": "Save the program in ~/practica/poo/espagueti.py and run it. The balance you see is what the function returned, not an «Ana» that exists inside the program."
+      },
+      "warning": {
+        "es": "Si ignoras el valor que devuelve cobrar, Ana sigue con el saldo viejo y tú crees que ya pagó. El espagueti no avisa.",
+        "en": "If you ignore the value charge returns, Ana still has the old balance and you believe she already paid. Spaghetti does not warn you."
+      },
+      "quiz": [
+        {
+          "question": {
+            "es": "¿Qué hace frágil a este programa?",
+            "en": "What makes this program fragile?"
+          },
+          "options": {
+            "es": [
+              "El saldo vive fuera de la acción y hay que pasarlo a mano",
+              "Usa print",
+              "El precio es 30",
+              "Python no tiene funciones"
+            ],
+            "en": [
+              "The balance lives outside the action and must be passed by hand",
+              "It uses print",
+              "The price is 30",
+              "Python has no functions"
+            ]
+          },
+          "correct": 0,
+          "explanation": {
+            "es": "La acción no es dueña del dato. Quien llama debe acordarse del return.",
+            "en": "The action does not own the data. The caller must remember the return."
+          }
+        },
+        {
+          "question": {
+            "es": "Si olvidas guardar lo que devuelve cobrar, ¿qué pasa?",
+            "en": "If you forget to store what charge returns, what happens?"
+          },
+          "options": {
+            "es": [
+              "El programa borra el archivo",
+              "El saldo de Ana no cambia",
+              "Ana pasa a llamarse Luis",
+              "Python crea un objeto solo"
+            ],
+            "en": [
+              "The program deletes the file",
+              "Ana's balance does not change",
+              "Ana is renamed Luis",
+              "Python creates an object by itself"
+            ]
+          },
+          "correct": 1,
+          "explanation": {
+            "es": "La función calcula un número nuevo y lo entrega. Si nadie lo guarda, se pierde.",
+            "en": "The function computes a new number and hands it over. If nobody stores it, it is lost."
+          }
+        }
+      ]
+    },
+    {
+      "slug": "juntar-los-datos",
+      "title": {
+        "es": "Juntar los datos de una cosa",
+        "en": "Keep one thing's data together"
+      },
+      "description": {
+        "es": "Un diccionario agrupa el nombre y el saldo, pero cualquiera puede romperlos.",
+        "en": "A dictionary groups the name and the balance, but anyone can break them."
+      },
+      "why": {
+        "es": "El primer paso, antes de las clases, es dejar de tener saldo_ana, nombre_ana y compras_ana como tres desconocidos. Esas tres cosas son Ana. Si viajan juntas, la función deja de recibir cuatro argumentos sueltos y recibe «el cliente». Sigue siendo programación tradicional. Ya se nota la idea: una cosa, sus datos.",
+        "en": "The first step, before classes, is to stop having ana_balance, ana_name, and ana_purchases as three strangers. Those three things are Ana. If they travel together, the function stops receiving four loose arguments and receives «the customer». It is still traditional programming. The idea already shows: one thing, its data."
+      },
+      "concept": {
+        "es": "Un diccionario es una ficha: claves y valores. ana = {\"nombre\": \"Ana\", \"saldo\": 100} es una ficha. cobrar(ana, 30) modifica esa misma ficha, porque el diccionario se pasa por referencia: no hace falta return para que el saldo cambie. Eso ya es mejor que el espagueti. El hueco es que cualquier línea puede hacer ana[\"saldo\"] = -999 o ana[\"saldo\"] = \"hola\". No hay una puerta. La clase, en las lecciones siguientes, pone la acción al lado de la ficha y decide qué cambios son válidos.",
+        "en": "A dictionary is a card: keys and values. ana = {\"name\": \"Ana\", \"balance\": 100} is one card. charge(ana, 30) changes that same card, because the dictionary is passed by reference: you do not need return for the balance to change. That is already better than spaghetti. The gap is that any line can do ana[\"balance\"] = -999 or ana[\"balance\"] = \"hello\". There is no door. The class, in the next lessons, puts the action next to the card and decides which changes are valid."
+      },
+      "commands": {
+        "es": "ana = {\"nombre\": \"Ana\", \"saldo\": 100}\n\ndef cobrar(cliente, precio):\n    if cliente[\"saldo\"] < precio:\n        print(\"no alcanza\")\n        return\n    cliente[\"saldo\"] = cliente[\"saldo\"] - precio\n\ncobrar(ana, 30)\nprint(ana[\"nombre\"], ana[\"saldo\"])",
+        "en": "ana = {\"name\": \"Ana\", \"balance\": 100}\n\ndef charge(customer, price):\n    if customer[\"balance\"] < price:\n        print(\"not enough\")\n        return\n    customer[\"balance\"] = customer[\"balance\"] - price\n\ncharge(ana, 30)\nprint(ana[\"name\"], ana[\"balance\"])"
+      },
+      "practice": {
+        "es": "Crea ~/practica/poo/diccionario.py, cóbrale 30 a Ana y comprueba que el diccionario quedó en 70. Luego, en una línea, pon el saldo en -1 y mira que Python no se queja.",
+        "en": "Create ~/practica/poo/diccionario.py, charge Ana 30, and check that the dictionary is left at 70. Then, on one line, set the balance to -1 and see that Python does not complain."
+      },
+      "warning": {
+        "es": "cliente[\"sado\"] con una letra de más no actualiza el saldo: crea otra clave. El diccionario acepta cualquier nombre.",
+        "en": "customer[\"balanse\"] with a typo does not update the balance: it creates another key. A dictionary accepts any name."
+      },
+      "quiz": [
+        {
+          "question": {
+            "es": "¿Por qué cobrar(ana, 30) cambia el saldo sin return?",
+            "en": "Why does charge(ana, 30) change the balance without return?"
+          },
+          "options": {
+            "es": [
+              "Porque el diccionario que entra es el mismo que está afuera",
+              "Porque print guarda variables",
+              "Porque 30 es un objeto",
+              "Porque Python prohíbe el return"
+            ],
+            "en": [
+              "Because the dictionary that goes in is the same one outside",
+              "Because print stores variables",
+              "Because 30 is an object",
+              "Because Python forbids return"
+            ]
+          },
+          "correct": 0,
+          "explanation": {
+            "es": "No se copia la ficha. La función escribe en la ficha original.",
+            "en": "The card is not copied. The function writes on the original card."
+          }
+        },
+        {
+          "question": {
+            "es": "¿Qué no impide el diccionario?",
+            "en": "What does the dictionary not prevent?"
+          },
+          "options": {
+            "es": [
+              "Leer el nombre",
+              "Poner un saldo imposible",
+              "Pasar la ficha a una función",
+              "Imprimir el saldo"
+            ],
+            "en": [
+              "Reading the name",
+              "Setting an impossible balance",
+              "Passing the card to a function",
+              "Printing the balance"
+            ]
+          },
+          "correct": 1,
+          "explanation": {
+            "es": "Cualquier código puede asignar lo que quiera a esa clave.",
+            "en": "Any code can assign whatever it wants to that key."
+          }
+        }
+      ]
+    },
+    {
+      "slug": "el-molde-y-la-pieza",
+      "title": {
+        "es": "La clase es el molde, el objeto es la pieza",
+        "en": "The class is the mold, the object is the piece"
+      },
+      "description": {
+        "es": "Con una clase creas varios clientes. La clase no es Ana.",
+        "en": "With one class you create several customers. The class is not Ana."
+      },
+      "why": {
+        "es": "Hasta aquí Ana era un diccionario armado a mano. Si Luis llega, armas otra ficha y rezas por escribir las mismas claves. La clase es el molde: dice qué piezas existen. Cada vez que haces Cliente() sale un objeto nuevo, vacío al principio, con su propio nombre y su propio saldo. Ana y Luis pueden ser de la misma clase y no comparten el dinero.",
+        "en": "Until now Ana was a dictionary built by hand. If Luis arrives, you build another card and hope you type the same keys. The class is the mold: it says which pieces exist. Each time you call Cliente() a new object comes out, empty at first, with its own name and its own balance. Ana and Luis can be of the same class and they do not share the money."
+      },
+      "concept": {
+        "es": "class Cliente: pass declara el molde. ana = Cliente() fabrica una pieza. ana.nombre = \"Ana\" le pega un dato a ESA pieza. luis = Cliente() es otra pieza: cambiar luis.saldo no toca a Ana. type(ana) is type(luis) es verdadero porque salieron del mismo molde, no porque sean la misma persona. Si imprimes la clase, no tiene saldo. El saldo lo tienen los objetos. Confundir el molde con la pieza es el error más común del primer día.",
+        "en": "class Cliente: pass declares the mold. ana = Cliente() manufactures one piece. ana.nombre = \"Ana\" sticks a fact onto THAT piece. luis = Cliente() is another piece: changing luis.saldo does not touch Ana. type(ana) is type(luis) is true because they came from the same mold, not because they are the same person. If you print the class, it has no balance. The objects have the balance. Mixing up the mold and the piece is the most common mistake on day one."
+      },
+      "commands": {
+        "es": "class Cliente:\n    pass\n\nana = Cliente()\nana.nombre = \"Ana\"\nana.saldo = 100\nluis = Cliente()\nluis.nombre = \"Luis\"\nluis.saldo = 40\nprint(ana.nombre, ana.saldo)\nprint(luis.nombre, luis.saldo)",
+        "en": "class Customer:\n    pass\n\nana = Customer()\nana.name = \"Ana\"\nana.balance = 100\nluis = Customer()\nluis.name = \"Luis\"\nluis.balance = 40\nprint(ana.name, ana.balance)\nprint(luis.name, luis.balance)"
+      },
+      "practice": {
+        "es": "Crea dos objetos Cliente en ~/practica/poo/molde.py. Cambia solo el saldo de Luis y vuelve a imprimir el de Ana: tiene que seguir en 100.",
+        "en": "Create two Customer objects in ~/practica/poo/molde.py. Change only Luis's balance and print Ana's again: it must still be 100."
+      },
+      "warning": {
+        "es": "Cliente.saldo = 5 pega el dato en el molde, no en Ana. Las piezas que no tienen saldo propio pueden heredar esa sorpresa. Pon los datos en el objeto.",
+        "en": "Customer.balance = 5 sticks the fact on the mold, not on Ana. Pieces that do not have their own balance can inherit that surprise. Put the data on the object."
+      },
+      "quiz": [
+        {
+          "question": {
+            "es": "ana = Cliente() crea…",
+            "en": "ana = Cliente() creates…"
+          },
+          "options": {
+            "es": [
+              "La clase otra vez",
+              "Un objeto, una pieza hecha con ese molde",
+              "Un diccionario con saldo 0",
+              "Una función cobrar"
+            ],
+            "en": [
+              "The class again",
+              "An object, a piece made from that mold",
+              "A dictionary with balance 0",
+              "A charge function"
+            ]
+          },
+          "correct": 1,
+          "explanation": {
+            "es": "La clase es la receta. El paréntesis fabrica una pieza.",
+            "en": "The class is the recipe. The parentheses manufacture a piece."
+          }
+        },
+        {
+          "question": {
+            "es": "Ana y Luis son de la misma clase. ¿Comparten el saldo?",
+            "en": "Ana and Luis are of the same class. Do they share the balance?"
+          },
+          "options": {
+            "es": [
+              "Sí, siempre",
+              "No: cada objeto tiene sus datos",
+              "Solo si se llaman igual",
+              "Solo en el primer print"
+            ],
+            "en": [
+              "Yes, always",
+              "No: each object has its own data",
+              "Only if they have the same name",
+              "Only on the first print"
+            ]
+          },
+          "correct": 1,
+          "explanation": {
+            "es": "El molde se comparte. Las piezas no.",
+            "en": "The mold is shared. The pieces are not."
+          }
+        }
+      ]
+    },
+    {
+      "slug": "metodos-y-self",
+      "title": {
+        "es": "El método y self",
+        "en": "The method and self"
+      },
+      "description": {
+        "es": "La acción vive en la clase. self es el objeto que recibió la llamada.",
+        "en": "The action lives on the class. self is the object that received the call."
+      },
+      "why": {
+        "es": "En el diccionario, cobrar era una función huérfana que recibía la ficha. En una clase, cobrar es un método: la acción del cliente. Cuando escribes ana.cobrar(30), Python llama a ese método y le pasa a Ana como primer argumento. Ese argumento se llama self por costumbre. self.saldo es el saldo de este cliente, no un saldo global.",
+        "en": "With the dictionary, charge was an orphan function that received the card. On a class, charge is a method: the customer's action. When you write ana.cobrar(30), Python calls that method and passes Ana in as the first argument. That argument is called self by custom. self.saldo is this customer's balance, not a global balance."
+      },
+      "concept": {
+        "es": "Dentro del método, self es obligatorio en la definición y no se escribe en la llamada. ana.cobrar(30) equivale a Cliente.cobrar(ana, 30). Si dentro escribes saldo = saldo - precio sin self, creas una variable local que se tira al salir: el objeto no cambia. Si escribes self.saldo, cambias la pieza que llamó. Dos clientes pueden usar el mismo método y cada uno toca su dinero, porque self es distinto en cada llamada.",
+        "en": "Inside the method, self is required in the definition and is not written in the call. ana.cobrar(30) is the same as Cliente.cobrar(ana, 30). If inside you write saldo = saldo - precio without self, you create a local variable that is thrown away on exit: the object does not change. If you write self.saldo, you change the piece that called. Two customers can use the same method and each touches their own money, because self is different on each call."
+      },
+      "commands": {
+        "es": "class Cliente:\n    def cobrar(self, precio):\n        if self.saldo < precio:\n            print(\"no alcanza\")\n            return\n        self.saldo = self.saldo - precio\n\nana = Cliente()\nana.nombre = \"Ana\"\nana.saldo = 100\nana.cobrar(30)\nprint(ana.nombre, ana.saldo)",
+        "en": "class Customer:\n    def charge(self, price):\n        if self.balance < price:\n            print(\"not enough\")\n            return\n        self.balance = self.balance - price\n\nana = Customer()\nana.name = \"Ana\"\nana.balance = 100\nana.charge(30)\nprint(ana.name, ana.balance)"
+      },
+      "practice": {
+        "es": "Pasa el ejemplo a ~/practica/poo/metodo.py. Llama ana.cobrar(30) y también Cliente.cobrar(ana, 30): el saldo debe bajar igual, porque es la misma llamada.",
+        "en": "Put the example in ~/practica/poo/metodo.py. Call ana.cobrar(30) and also Cliente.cobrar(ana, 30): the balance should drop the same way, because it is the same call."
+      },
+      "warning": {
+        "es": "Olvidar self en la definición produce TypeError cuando llamas ana.cobrar(30): Python igual intenta pasar el objeto y el método no lo recibe.",
+        "en": "Forgetting self in the definition raises TypeError when you call ana.cobrar(30): Python still tries to pass the object and the method does not receive it."
+      },
+      "quiz": [
+        {
+          "question": {
+            "es": "En ana.cobrar(30), ¿qué es self dentro del método?",
+            "en": "In ana.cobrar(30), what is self inside the method?"
+          },
+          "options": {
+            "es": [
+              "El número 30",
+              "El objeto ana",
+              "La clase Cliente",
+              "El print"
+            ],
+            "en": [
+              "The number 30",
+              "The object ana",
+              "The class Customer",
+              "The print"
+            ]
+          },
+          "correct": 1,
+          "explanation": {
+            "es": "Python mete el objeto que está antes del punto en el primer parámetro.",
+            "en": "Python puts the object before the dot into the first parameter."
+          }
+        },
+        {
+          "question": {
+            "es": "self.saldo = self.saldo - precio cambia…",
+            "en": "self.saldo = self.saldo - precio changes…"
+          },
+          "options": {
+            "es": [
+              "Una variable que muere al salir del método",
+              "El saldo de ese objeto",
+              "El saldo de todos los clientes",
+              "El nombre de la clase"
+            ],
+            "en": [
+              "A variable that dies when the method exits",
+              "That object's balance",
+              "Every customer's balance",
+              "The class name"
+            ]
+          },
+          "correct": 1,
+          "explanation": {
+            "es": "self señala la pieza. Sin self, la resta se queda en una variable local.",
+            "en": "self points at the piece. Without self, the subtraction stays in a local variable."
+          }
+        }
+      ]
+    },
+    {
+      "slug": "como-nace",
+      "title": {
+        "es": "Cómo nace un objeto",
+        "en": "How an object is born"
+      },
+      "description": {
+        "es": "__init__ obliga a dar nombre y saldo al crear el cliente.",
+        "en": "__init__ forces you to give a name and a balance when the customer is created."
+      },
+      "why": {
+        "es": "Crear ana = Cliente() y luego acordarte de poner nombre y saldo es otra forma de espagueti: el objeto nace a medias. __init__ es el método que Python llama solo, en el momento de Cliente(...). Ahí pides los datos sin los cuales esa cosa no tiene sentido. Un cliente sin saldo no debería existir ni un segundo.",
+        "en": "Creating ana = Cliente() and then remembering to set the name and the balance is another kind of spaghetti: the object is born half-done. __init__ is the method Python calls by itself, at the moment of Cliente(...). There you ask for the data without which that thing makes no sense. A customer without a balance should not exist for even a second."
+      },
+      "concept": {
+        "es": "def __init__(self, nombre, saldo): recibe el objeto recién creado y los datos. self.nombre = nombre guarda el dato en la pieza. Las dos rayas bajas no son decoración: Python busca ese nombre exacto. Cliente(\"Ana\", 100) no llama a un método llamado Cliente; llama a __init__. Si falta un argumento, el programa se cae en la cuna, que es mejor que cobrarle después a un cliente sin saldo. También puedes rechazar ahí un saldo negativo y no dejar nacer el objeto mal.",
+        "en": "def __init__(self, nombre, saldo): receives the freshly created object and the data. self.nombre = nombre stores the fact on the piece. The double underscores are not decoration: Python looks for that exact name. Cliente(\"Ana\", 100) does not call a method named Cliente; it calls __init__. If an argument is missing, the program fails in the crib, which is better than charging a customer with no balance later. You can also reject a negative balance there and refuse to let the object be born wrong."
+      },
+      "commands": {
+        "es": "class Cliente:\n    def __init__(self, nombre, saldo):\n        self.nombre = nombre\n        self.saldo = saldo\n\n    def cobrar(self, precio):\n        if precio <= 0 or self.saldo < precio:\n            print(\"no se cobró\")\n            return\n        self.saldo = self.saldo - precio\n\nana = Cliente(\"Ana\", 100)\nana.cobrar(30)\nprint(ana.nombre, ana.saldo)",
+        "en": "class Customer:\n    def __init__(self, name, balance):\n        self.name = name\n        self.balance = balance\n\n    def charge(self, price):\n        if price <= 0 or self.balance < price:\n            print(\"not charged\")\n            return\n        self.balance = self.balance - price\n\nana = Customer(\"Ana\", 100)\nana.charge(30)\nprint(ana.name, ana.balance)"
+      },
+      "practice": {
+        "es": "Escribe ~/practica/poo/nace.py. Crea a Ana con saldo 100, cóbrale 30 y prueba Cliente(\"Ana\") sin el saldo: tiene que fallar al nacer, no al cobrar.",
+        "en": "Write ~/practica/poo/nace.py. Create Ana with balance 100, charge 30, and try Cliente(\"Ana\") without the balance: it must fail at birth, not at charge time."
+      },
+      "warning": {
+        "es": "__init__ no devuelve el objeto. Si escribes return \"Ana\", Python lanza TypeError. El objeto ya existe; __init__ solo lo rellena.",
+        "en": "__init__ does not return the object. If you write return \"Ana\", Python raises TypeError. The object already exists; __init__ only fills it in."
+      },
+      "quiz": [
+        {
+          "question": {
+            "es": "__init__ se ejecuta…",
+            "en": "__init__ runs…"
+          },
+          "options": {
+            "es": [
+              "Cuando imprimes el objeto",
+              "Al crear el objeto con Cliente(...)",
+              "Solo si llamas ana.__init__ a mano",
+              "Al final del programa"
+            ],
+            "en": [
+              "When you print the object",
+              "When the object is created with Cliente(...)",
+              "Only if you call ana.__init__ by hand",
+              "At the end of the program"
+            ]
+          },
+          "correct": 1,
+          "explanation": {
+            "es": "Los paréntesis de la clase disparan __init__.",
+            "en": "The parentheses on the class fire __init__."
+          }
+        },
+        {
+          "question": {
+            "es": "¿Para qué sirve exigirle el saldo a __init__?",
+            "en": "Why require the balance in __init__?"
+          },
+          "options": {
+            "es": [
+              "Para que el objeto no nazca incompleto",
+              "Para borrar la clase",
+              "Para evitar el print",
+              "Para compartir el saldo entre clientes"
+            ],
+            "en": [
+              "So the object is not born incomplete",
+              "To delete the class",
+              "To avoid print",
+              "To share the balance across customers"
+            ]
+          },
+          "correct": 0,
+          "explanation": {
+            "es": "Si falta el dato, la creación falla y no llega un cliente inútil al resto del programa.",
+            "en": "If the fact is missing, creation fails and a useless customer never reaches the rest of the program."
+          }
+        }
+      ]
+    },
+    {
+      "slug": "no-toques-el-interior",
+      "title": {
+        "es": "No toques el interior",
+        "en": "Do not touch the inside"
+      },
+      "description": {
+        "es": "El saldo se lee y se cambia por métodos. La ficha no se edita desde afuera.",
+        "en": "The balance is read and changed through methods. The card is not edited from the outside."
+      },
+      "why": {
+        "es": "Con el diccionario, cualquiera escribía saldo = -1. El método cobrar ya sabe la regla (precio positivo y saldo suficiente). Si el resto del programa usa solo cobrar y ver_saldo, la regla vive en un solo sitio. Eso es encapsular: el objeto muestra una puerta y esconde el cajón. En Python el cajón no tiene llave de verdad. La raya baja de _saldo es un aviso: esto es interno, no lo uses.",
+        "en": "With the dictionary, anyone wrote balance = -1. The charge method already knows the rule (positive price and enough balance). If the rest of the program uses only charge and see_balance, the rule lives in one place. That is encapsulation: the object shows a door and hides the drawer. In Python the drawer has no real lock. The underscore in _saldo is a warning: this is internal, do not use it."
+      },
+      "concept": {
+        "es": "ver_saldo devuelve el número. cobrar devuelve True si cobró y False si no. El que llama no necesita saber si adentro hay un entero, un decimal o un apunte en una lista. Mañana puedes cambiar _saldo por un historial de movimientos y los que solo llaman a cobrar no se enteran. Si alguien escribe ana._saldo = -5, Python lo permite y el acuerdo se rompe: por eso el guion bajo y por eso las reseñas de código miran esas líneas. La puerta es el método, no el atributo.",
+        "en": "see_balance returns the number. charge returns True if it charged and False if it did not. The caller does not need to know whether the inside is an int, a decimal, or a note in a list. Tomorrow you can change _saldo into a history of movements and whoever only calls charge does not notice. If someone writes ana._saldo = -5, Python allows it and the agreement breaks: that is why the underscore exists and why code review looks at those lines. The door is the method, not the attribute."
+      },
+      "commands": {
+        "es": "class Cliente:\n    def __init__(self, nombre, saldo):\n        self.nombre = nombre\n        self._saldo = saldo\n\n    def ver_saldo(self):\n        return self._saldo\n\n    def cobrar(self, precio):\n        if precio <= 0 or self._saldo < precio:\n            return False\n        self._saldo = self._saldo - precio\n        return True\n\nana = Cliente(\"Ana\", 100)\nprint(ana.cobrar(30))\nprint(ana.cobrar(1000))\nprint(ana.ver_saldo())",
+        "en": "class Customer:\n    def __init__(self, name, balance):\n        self.name = name\n        self._balance = balance\n\n    def see_balance(self):\n        return self._balance\n\n    def charge(self, price):\n        if price <= 0 or self._balance < price:\n            return False\n        self._balance = self._balance - price\n        return True\n\nana = Customer(\"Ana\", 100)\nprint(ana.charge(30))\nprint(ana.charge(1000))\nprint(ana.see_balance())"
+      },
+      "practice": {
+        "es": "Guarda el ejemplo en ~/practica/poo/puerta.py. El primer cobro da True y deja 70. El de 1000 da False y el saldo sigue en 70.",
+        "en": "Save the example in ~/practica/poo/puerta.py. The first charge returns True and leaves 70. The charge of 1000 returns False and the balance stays 70."
+      },
+      "warning": {
+        "es": "No imprimas el saldo dentro de cobrar y además lo devuelvas. Elige: o el método informa con True y False, o habla por print. Mezclar los dos esconde el resultado.",
+        "en": "Do not print the balance inside charge and also return it. Choose: either the method reports with True and False, or it speaks through print. Mixing both hides the result."
+      },
+      "quiz": [
+        {
+          "question": {
+            "es": "¿Quién debe cambiar el saldo?",
+            "en": "Who should change the balance?"
+          },
+          "options": {
+            "es": [
+              "Cualquier línea del programa",
+              "El método cobrar, que conoce la regla",
+              "El print",
+              "La variable precio"
+            ],
+            "en": [
+              "Any line of the program",
+              "The charge method, which knows the rule",
+              "The print",
+              "The price variable"
+            ]
+          },
+          "correct": 1,
+          "explanation": {
+            "es": "La regla queda en un solo método. El resto pide, no edita el cajón.",
+            "en": "The rule stays in one method. The rest asks, it does not edit the drawer."
+          }
+        },
+        {
+          "question": {
+            "es": "En Python, ana._saldo = -5…",
+            "en": "In Python, ana._saldo = -5…"
+          },
+          "options": {
+            "es": [
+              "Es imposible, el lenguaje lo prohíbe",
+              "Funciona, pero rompe el acuerdo de no tocar el interior",
+              "Borra la clase",
+              "Convierte a Ana en un diccionario"
+            ],
+            "en": [
+              "Is impossible, the language forbids it",
+              "Works, but breaks the agreement not to touch the inside",
+              "Deletes the class",
+              "Turns Ana into a dictionary"
+            ]
+          },
+          "correct": 1,
+          "explanation": {
+            "es": "La raya baja es una señal para las personas, no un candado.",
+            "en": "The underscore is a signal for people, not a lock."
+          }
+        }
+      ]
+    },
+    {
+      "slug": "herencia",
+      "title": {
+        "es": "Heredar sin copiar",
+        "en": "Inherit without copying"
+      },
+      "description": {
+        "es": "Un libro es un producto con autor. Reutiliza el molde y agrega lo suyo.",
+        "en": "A book is a product with an author. It reuses the mold and adds its own."
+      },
+      "why": {
+        "es": "Cuando Libro y Camisa repiten nombre y precio, copias el __init__ y luego lo corriges en un solo lado. Heredar es decir: un libro es un producto. La clase hija nace con lo de la madre y agrega lo que la madre no tiene, como el autor. Si no puedes decir «es un» con la cara seria, no heredes. Un ticket no es un producto. Un ticket tiene productos. Eso es otra lección.",
+        "en": "When Book and Shirt repeat name and price, you copy __init__ and then fix it on only one side. Inheriting is saying: a book is a product. The child class is born with what the parent has and adds what the parent does not, such as the author. If you cannot say «is a» with a straight face, do not inherit. A ticket is not a product. A ticket has products. That is another lesson."
+      },
+      "concept": {
+        "es": "class Libro(Producto) declara la hija. super().__init__(nombre, precio) llama al nacimiento del producto para no copiar esas dos líneas. self.autor es lo nuevo. ficha en Libro reemplaza a ficha de Producto: mismo nombre, comportamiento de libro. isinstance(libro, Producto) es verdadero. Un producto genérico no tiene autor. No heredes solo para «aprovechar un método»: si el hijo tiene que anular casi todo, no era un hijo.",
+        "en": "class Libro(Producto) declares the child. super().__init__(nombre, precio) calls the product's birth so you do not copy those two lines. self.autor is the new part. ficha on Book replaces ficha on Product: same name, book behavior. isinstance(libro, Producto) is true. A generic product has no author. Do not inherit only to «reuse one method»: if the child has to cancel almost everything, it was not a child."
+      },
+      "commands": {
+        "es": "class Producto:\n    def __init__(self, nombre, precio):\n        self.nombre = nombre\n        self.precio = precio\n\n    def ficha(self):\n        return self.nombre + \" cuesta \" + str(self.precio)\n\nclass Libro(Producto):\n    def __init__(self, nombre, precio, autor):\n        super().__init__(nombre, precio)\n        self.autor = autor\n\n    def ficha(self):\n        return self.nombre + \" de \" + self.autor + \" cuesta \" + str(self.precio)\n\nlibro = Libro(\"Python fácil\", 40, \"Ada\")\nprint(libro.ficha())",
+        "en": "class Product:\n    def __init__(self, name, price):\n        self.name = name\n        self.price = price\n\n    def card(self):\n        return self.name + \" costs \" + str(self.price)\n\nclass Book(Product):\n    def __init__(self, name, price, author):\n        super().__init__(name, price)\n        self.author = author\n\n    def card(self):\n        return self.name + \" by \" + self.author + \" costs \" + str(self.price)\n\nbook = Book(\"Easy Python\", 40, \"Ada\")\nprint(book.card())"
+      },
+      "practice": {
+        "es": "Crea ~/practica/poo/herencia.py con Producto y Libro. Imprime la ficha del libro y comprueba isinstance(libro, Producto).",
+        "en": "Create ~/practica/poo/herencia.py with Product and Book. Print the book's card and check isinstance(libro, Producto)."
+      },
+      "warning": {
+        "es": "Si olvidas super().__init__, el libro no tiene nombre ni precio y ficha revienta con AttributeError. La hija no nace llena: hay que llamar a la madre.",
+        "en": "If you forget super().__init__, the book has no name or price and card crashes with AttributeError. The child is not born full: you have to call the parent."
+      },
+      "quiz": [
+        {
+          "question": {
+            "es": "Libro(Producto) significa…",
+            "en": "Book(Product) means…"
+          },
+          "options": {
+            "es": [
+              "Libro contiene una lista de productos",
+              "Un libro es un producto, más lo suyo",
+              "Producto desaparece",
+              "Libro y Producto son el mismo objeto"
+            ],
+            "en": [
+              "Book contains a list of products",
+              "A book is a product, plus its own data",
+              "Product disappears",
+              "Book and Product are the same object"
+            ]
+          },
+          "correct": 1,
+          "explanation": {
+            "es": "Es la relación «es un». El libro sigue siendo un producto.",
+            "en": "It is the «is a» relationship. The book is still a product."
+          }
+        },
+        {
+          "question": {
+            "es": "¿Cuándo no debes heredar?",
+            "en": "When should you not inherit?"
+          },
+          "options": {
+            "es": [
+              "Cuando de verdad puedes decir que el hijo es un tipo del padre",
+              "Cuando solo quieres reutilizar y el hijo no es un tipo del padre",
+              "Cuando usas super",
+              "Cuando hay un __init__"
+            ],
+            "en": [
+              "When you can truly say the child is a kind of the parent",
+              "When you only want to reuse and the child is not a kind of the parent",
+              "When you use super",
+              "When there is an __init__"
+            ]
+          },
+          "correct": 1,
+          "explanation": {
+            "es": "Un ticket tiene productos. No es un producto. Ahí no se hereda.",
+            "en": "A ticket has products. It is not a product. You do not inherit there."
+          }
+        }
+      ]
+    },
+    {
+      "slug": "la-misma-orden",
+      "title": {
+        "es": "La misma orden, distinta respuesta",
+        "en": "The same order, a different answer"
+      },
+      "description": {
+        "es": "El ticket le pide cobrar a cada producto y no pregunta de qué tipo es.",
+        "en": "The ticket asks each product to charge and does not ask what type it is."
+      },
+      "why": {
+        "es": "El espagueti del ticket se ve así: si es libro, suma el precio; si es curso, resta el 10 %; si mañana hay una camisa, agregas otro if. Cada producto nuevo te obliga a abrir el ticket. La salida es que cada objeto sepa cobrarse. El ticket solo dice item.cobrar() dentro de un for. Esa es la misma orden con distinta respuesta, el polimorfismo, sin la palabra rara por delante.",
+        "en": "The ticket's spaghetti looks like this: if it is a book, add the price; if it is a course, subtract 10%; if tomorrow there is a shirt, you add another if. Each new product forces you to open the ticket. The way out is that each object knows how to charge itself. The ticket only says item.cobrar() inside a for. That is the same order with a different answer, polymorphism, without the odd word in front."
+      },
+      "concept": {
+        "es": "Libro.cobrar devuelve el precio. Curso.cobrar devuelve el precio con 10 % de descuento. Los dos son Producto, así que caben en la misma lista. El for no mira el tipo: le manda la orden y suma lo que cada uno contesta. Un Curso de 100 aporta 90. Un Libro de 40 aporta 40. El total es 130. Agregar una Camisa con otra regla de cobrar no toca el for. El ticket tiene productos: eso es composición, no herencia. El ticket no hereda de Producto.",
+        "en": "Book.charge returns the price. Course.charge returns the price with a 10% discount. Both are Products, so they fit in the same list. The for does not look at the type: it sends the order and adds what each one answers. A Course of 100 contributes 90. A Book of 40 contributes 40. The total is 130. Adding a Shirt with another charge rule does not touch the for. The ticket has products: that is composition, not inheritance. The ticket does not inherit from Product."
+      },
+      "commands": {
+        "es": "class Producto:\n    def __init__(self, nombre, precio):\n        self.nombre = nombre\n        self.precio = precio\n    def cobrar(self):\n        return self.precio\n\nclass Libro(Producto):\n    def cobrar(self):\n        return self.precio\n\nclass Curso(Producto):\n    def cobrar(self):\n        return round(self.precio * 0.9)\n\nticket = [Libro(\"Python fácil\", 40), Curso(\"POO\", 100)]\ntotal = 0\nfor item in ticket:\n    total = total + item.cobrar()\n    print(item.nombre, item.cobrar())\nprint(\"total\", total)",
+        "en": "class Product:\n    def __init__(self, name, price):\n        self.name = name\n        self.price = price\n    def charge(self):\n        return self.price\n\nclass Book(Product):\n    def charge(self):\n        return self.price\n\nclass Course(Product):\n    def charge(self):\n        return round(self.price * 0.9)\n\nticket = [Book(\"Easy Python\", 40), Course(\"OOP\", 100)]\ntotal = 0\nfor item in ticket:\n    total = total + item.charge()\n    print(item.name, item.charge())\nprint(\"total\", total)"
+      },
+      "practice": {
+        "es": "Guarda el ticket en ~/practica/poo/orden.py y ejecútalo. Tienes que ver 40, luego 90, y el total 130. Si el curso aporta 100, cobrar no aplicó el descuento.",
+        "en": "Save the ticket in ~/practica/poo/orden.py and run it. You should see 40, then 90, and the total 130. If the course contributes 100, charge did not apply the discount."
+      },
+      "warning": {
+        "es": "No preguntes type(item) dentro del for para decidir el precio. Ese if es el espagueti que acabas de sacar. Si una clase nueva no entiende cobrar, el error debe salir al llamar, no de un if olvidado.",
+        "en": "Do not ask type(item) inside the for to decide the price. That if is the spaghetti you just removed. If a new class does not understand charge, the error should happen on the call, not from a forgotten if."
+      },
+      "quiz": [
+        {
+          "question": {
+            "es": "El for del ticket no pregunta el tipo. ¿Por qué puede cobrar igual?",
+            "en": "The ticket's for does not ask the type. Why can it charge anyway?"
+          },
+          "options": {
+            "es": [
+              "Porque todos los precios son 40",
+              "Porque cada objeto responde a cobrar a su manera",
+              "Porque print adivina la clase",
+              "Porque la lista solo acepta libros"
+            ],
+            "en": [
+              "Because every price is 40",
+              "Because each object answers charge in its own way",
+              "Because print guesses the class",
+              "Because the list only accepts books"
+            ]
+          },
+          "correct": 1,
+          "explanation": {
+            "es": "La orden es la misma. La respuesta la pone la clase del objeto.",
+            "en": "The order is the same. The answer comes from the object's class."
+          }
+        },
+        {
+          "question": {
+            "es": "Un ticket que contiene productos es…",
+            "en": "A ticket that contains products is…"
+          },
+          "options": {
+            "es": [
+              "Herencia: el ticket es un producto",
+              "Composición: el ticket tiene productos",
+              "Un diccionario obligatorio",
+              "Un método self"
+            ],
+            "en": [
+              "Inheritance: the ticket is a product",
+              "Composition: the ticket has products",
+              "A mandatory dictionary",
+              "A self method"
+            ]
+          },
+          "correct": 1,
+          "explanation": {
+            "es": "«Tiene un» es composición. «Es un» es herencia.",
+            "en": "«Has a» is composition. «Is a» is inheritance."
+          }
+        }
+      ]
+    }
+  ]
+}

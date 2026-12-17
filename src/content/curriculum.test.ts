@@ -80,10 +80,10 @@ describe("scoreExam", () => {
 });
 
 describe("catálogo", () => {
-  it("publica los niveles 0 a 15 con lecciones, labs y examen", () => {
+  it("publica los niveles 0 a 17 con lecciones, labs y examen", () => {
     const courses = listCourses();
     expect(courses.map((course) => course.module.level)).toEqual(
-      [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16],
+      [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17],
     );
     for (const course of courses) {
       expect(course.lessons.length).toBeGreaterThan(0);

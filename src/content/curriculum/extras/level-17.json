@@ -1,0 +1,1672 @@
+{
+  "level": 17,
+  "lessons": {
+    "codigo-espagueti": {
+      "gaps": {
+        "es": "El espagueti también es una función de 200 líneas con un if por cada caso. Parte por responsabilidades, no solo por objetos.\nUn return en medio de un if devuelve antes y el código de abajo no corre.\nDos copias de cobrar, una por cliente, se desfasan en cuanto la regla cambia en una sola.",
+        "en": "Spaghetti is also a 200-line function with an if for every case. Split by responsibility, not only by objects.\nA return in the middle of an if returns early and the code below does not run.\nTwo copies of charge, one per customer, drift apart as soon as the rule changes in only one."
+      },
+      "diagram": {
+        "type": "flowchart",
+        "title": {
+          "es": "Del dato suelto al olvido",
+          "en": "From a loose fact to forgetting it"
+        },
+        "nodes": [
+          {
+            "icon": "📦",
+            "label": {
+              "es": "Saldo suelto",
+              "en": "Loose balance"
+            },
+            "description": {
+              "es": "Vive en una variable aparte",
+              "en": "It lives in a separate variable"
+            }
+          },
+          {
+            "icon": "🔧",
+            "label": {
+              "es": "Función cobrar",
+              "en": "Charge function"
+            },
+            "description": {
+              "es": "Calcula y devuelve un número",
+              "en": "It computes and returns a number"
+            }
+          },
+          {
+            "icon": "✋",
+            "label": {
+              "es": "Quien llama",
+              "en": "The caller"
+            },
+            "description": {
+              "es": "Tiene que guardar el return",
+              "en": "It has to store the return"
+            }
+          },
+          {
+            "icon": "💥",
+            "label": {
+              "es": "Olvido",
+              "en": "A miss"
+            },
+            "description": {
+              "es": "Si no guardas, Ana no pagó",
+              "en": "If you do not store it, Ana did not pay"
+            }
+          }
+        ]
+      },
+      "terminal": [
+        {
+          "command": "python3 ~/practica/poo/espagueti.py",
+          "output": "Ana pagó 60\nsaldo 40",
+          "explanation": {
+            "es": "60 es 30 por 2. El saldo nuevo solo existe porque se guardó el return.",
+            "en": "60 is 30 times 2. The new balance exists only because the return was stored."
+          }
+        },
+        {
+          "command": "python3 -c 'print(cobrar(\"Ana\", 30, 2, 100) if False else \"sin guardar el return, el 40 se pierde\")'",
+          "output": "sin guardar el return, el 40 se pierde",
+          "explanation": {
+            "es": "Este segundo comando no llama a la función: recuerda el hueco. El número que nadie asigna no cambia ninguna variable.",
+            "en": "This second command does not call the function: it remembers the gap. A number nobody assigns does not change any variable."
+          }
+        }
+      ],
+      "practice": {
+        "title": {
+          "es": "La tienda de una sola función",
+          "en": "The one-function shop"
+        },
+        "goal": {
+          "es": "Ver que el saldo nuevo es el return, no un cliente.",
+          "en": "See that the new balance is the return, not a customer."
+        },
+        "steps": [
+          {
+            "instruction": {
+              "es": "Crea la carpeta de práctica.",
+              "en": "Create the practice folder."
+            },
+            "command": "mkdir -p ~/practica/poo",
+            "expected": {
+              "es": "La carpeta existe.",
+              "en": "The folder exists."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Copia el programa de la lección en espagueti.py.",
+              "en": "Copy the lesson program into espagueti.py."
+            },
+            "command": "cd ~/practica/poo",
+            "expected": {
+              "es": "Estás dentro de la carpeta.",
+              "en": "You are inside the folder."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Ejecuta el programa.",
+              "en": "Run the program."
+            },
+            "command": "python3 espagueti.py",
+            "expected": {
+              "es": "Ves Ana pagó 60 y saldo 40.",
+              "en": "You see Ana pagó 60 and saldo 40."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Borra la línea del print y deja la llamada sin asignar. Vuelve a ejecutar.",
+              "en": "Delete the print line and leave the call unassigned. Run it again."
+            },
+            "command": "python3 espagueti.py",
+            "expected": {
+              "es": "Puede imprimir el pago y ya no muestra el saldo guardado.",
+              "en": "It may print the payment and no longer shows a stored balance."
+            }
+          }
+        ]
+      },
+      "quiz": [
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "30 por 2 cuesta…",
+            "en": "30 times 2 costs…"
+          },
+          "options": {
+            "es": [
+              "30",
+              "60",
+              "100",
+              "40"
+            ],
+            "en": [
+              "30",
+              "60",
+              "100",
+              "40"
+            ]
+          },
+          "correct": 1,
+          "explanation": {
+            "es": "El total es precio por cantidad.",
+            "en": "The total is price times quantity."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "El saldo 40 sale de…",
+            "en": "The balance 40 comes from…"
+          },
+          "options": {
+            "es": [
+              "100 - 60",
+              "30 + 2",
+              "El nombre Ana",
+              "print"
+            ],
+            "en": [
+              "100 - 60",
+              "30 + 2",
+              "The name Ana",
+              "print"
+            ]
+          },
+          "correct": 0,
+          "explanation": {
+            "es": "Se resta el total al saldo que entró.",
+            "en": "The total is subtracted from the balance that came in."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "Para que el programa recuerde el saldo hace falta…",
+            "en": "For the program to remember the balance you need…"
+          },
+          "options": {
+            "es": [
+              "Otra función con el mismo nombre",
+              "Guardar lo que cobrar devuelve",
+              "Borrar el return",
+              "Un diccionario obligatorio"
+            ],
+            "en": [
+              "Another function with the same name",
+              "Storing what charge returns",
+              "Deleting the return",
+              "A mandatory dictionary"
+            ]
+          },
+          "correct": 1,
+          "explanation": {
+            "es": "El return entrega el número. La variable de afuera lo guarda.",
+            "en": "return hands over the number. The outside variable stores it."
+          }
+        },
+        {
+          "type": "TRUE_FALSE",
+          "question": {
+            "es": "En este programa existe un objeto Cliente.",
+            "en": "In this program a Customer object exists."
+          },
+          "correct": false,
+          "explanation": {
+            "es": "Solo hay una función y una variable. Todavía no hay clase.",
+            "en": "There is only a function and a variable. There is no class yet."
+          }
+        }
+      ]
+    },
+    "juntar-los-datos": {
+      "gaps": {
+        "es": "Una lista de diccionarios ya alcanza para varios clientes, y el error de una clave mal escrita se repite en todos.\nPasar un número suelto no funciona igual: el número no se modifica adentro. El diccionario sí, porque es una caja.\nMás adelante la clase sustituye la caja abierta por métodos.",
+        "en": "A list of dictionaries is already enough for several customers, and a mistyped key repeats on all of them.\nPassing a bare number does not work the same way: the number is not modified inside. The dictionary is, because it is a box.\nLater the class replaces the open box with methods."
+      },
+      "diagram": {
+        "type": "flowchart",
+        "title": {
+          "es": "La ficha viaja junta",
+          "en": "The card travels together"
+        },
+        "nodes": [
+          {
+            "icon": "🧾",
+            "label": {
+              "es": "Diccionario",
+              "en": "Dictionary"
+            },
+            "description": {
+              "es": "Nombre y saldo en una ficha",
+              "en": "Name and balance on one card"
+            }
+          },
+          {
+            "icon": "➡️",
+            "label": {
+              "es": "Se pasa la ficha",
+              "en": "The card is passed"
+            },
+            "description": {
+              "es": "La función recibe el cliente",
+              "en": "The function receives the customer"
+            }
+          },
+          {
+            "icon": "✏️",
+            "label": {
+              "es": "Escribe adentro",
+              "en": "It writes inside"
+            },
+            "description": {
+              "es": "El saldo cambia sin return",
+              "en": "The balance changes without return"
+            }
+          },
+          {
+            "icon": "🕳️",
+            "label": {
+              "es": "Sin puerta",
+              "en": "No door"
+            },
+            "description": {
+              "es": "Cualquiera pone un saldo raro",
+              "en": "Anyone can set a strange balance"
+            }
+          }
+        ]
+      },
+      "terminal": [
+        {
+          "command": "python3 ~/practica/poo/diccionario.py",
+          "output": "Ana 70",
+          "explanation": {
+            "es": "100 menos 30. El diccionario de afuera quedó modificado.",
+            "en": "100 minus 30. The outside dictionary was modified."
+          }
+        }
+      ],
+      "practice": {
+        "title": {
+          "es": "Una ficha, no tres variables",
+          "en": "One card, not three variables"
+        },
+        "goal": {
+          "es": "Cobrar 30 y ver el diccionario en 70. Luego romper el saldo a propósito.",
+          "en": "Charge 30 and see the dictionary at 70. Then break the balance on purpose."
+        },
+        "steps": [
+          {
+            "instruction": {
+              "es": "Entra a la carpeta.",
+              "en": "Enter the folder."
+            },
+            "command": "cd ~/practica/poo",
+            "expected": {
+              "es": "El prompt muestra poo.",
+              "en": "The prompt shows poo."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Guarda el programa de la lección como diccionario.py y ejecútalo.",
+              "en": "Save the lesson program as diccionario.py and run it."
+            },
+            "command": "python3 diccionario.py",
+            "expected": {
+              "es": "Imprime Ana 70.",
+              "en": "It prints Ana 70."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Agrega al final ana[\"saldo\"] = -1 y vuelve a ejecutar.",
+              "en": "Add ana[\"saldo\"] = -1 at the end and run again."
+            },
+            "command": "python3 diccionario.py",
+            "expected": {
+              "es": "Python no avisa. El saldo puede quedar en -1.",
+              "en": "Python does not warn. The balance can end at -1."
+            }
+          }
+        ]
+      },
+      "quiz": [
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "Después de cobrar(ana, 30) el saldo es…",
+            "en": "After charge(ana, 30) the balance is…"
+          },
+          "options": {
+            "es": [
+              "100",
+              "70",
+              "30",
+              "-1"
+            ],
+            "en": [
+              "100",
+              "70",
+              "30",
+              "-1"
+            ]
+          },
+          "correct": 1,
+          "explanation": {
+            "es": "Se restó el precio dentro de la misma ficha.",
+            "en": "The price was subtracted inside the same card."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "ana[\"sado\"] = 5 …",
+            "en": "ana[\"sado\"] = 5 …"
+          },
+          "options": {
+            "es": [
+              "Cambia el saldo",
+              "Crea una clave nueva y el saldo sigue igual",
+              "Borra a Ana",
+              "Es un error de sintaxis siempre"
+            ],
+            "en": [
+              "Changes the balance",
+              "Creates a new key and the balance stays the same",
+              "Deletes Ana",
+              "Is always a syntax error"
+            ]
+          },
+          "correct": 1,
+          "explanation": {
+            "es": "El diccionario no corrige el nombre de la clave.",
+            "en": "The dictionary does not correct the key name."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "Esto sigue siendo frágil porque…",
+            "en": "This is still fragile because…"
+          },
+          "options": {
+            "es": [
+              "Hace falta una clase para que Python arranque",
+              "No hay una regla que impida un saldo imposible",
+              "El print falla",
+              "Los diccionarios no guardan números"
+            ],
+            "en": [
+              "A class is required for Python to start",
+              "There is no rule that blocks an impossible balance",
+              "print fails",
+              "Dictionaries do not store numbers"
+            ]
+          },
+          "correct": 1,
+          "explanation": {
+            "es": "Cualquier línea escribe la clave.",
+            "en": "Any line writes the key."
+          }
+        },
+        {
+          "type": "TRUE_FALSE",
+          "question": {
+            "es": "Hace falta return para que el saldo del diccionario cambie.",
+            "en": "return is required for the dictionary balance to change."
+          },
+          "correct": false,
+          "explanation": {
+            "es": "La función escribe en la misma ficha que está afuera.",
+            "en": "The function writes on the same card that is outside."
+          }
+        }
+      ]
+    },
+    "el-molde-y-la-pieza": {
+      "gaps": {
+        "es": "Puedes crear una lista clientes = [ana, luis] y recorrerla. Cada vuelta es un objeto distinto.\npass en la clase quiere decir «todavía no hay métodos». El molde puede estar vacío y las piezas igual reciben atributos.\nBorrar ana con del no borra a Luis.",
+        "en": "You can build customers = [ana, luis] and loop over it. Each turn is a different object.\npass on the class means «there are no methods yet». The mold can be empty and the pieces can still receive attributes.\nDeleting ana with del does not delete Luis."
+      },
+      "diagram": {
+        "type": "flowchart",
+        "title": {
+          "es": "Un molde, dos piezas",
+          "en": "One mold, two pieces"
+        },
+        "nodes": [
+          {
+            "icon": "🍪",
+            "label": {
+              "es": "Clase",
+              "en": "Class"
+            },
+            "description": {
+              "es": "El molde Cliente",
+              "en": "The Customer mold"
+            }
+          },
+          {
+            "icon": "👩",
+            "label": {
+              "es": "ana",
+              "en": "ana"
+            },
+            "description": {
+              "es": "Una pieza con su saldo",
+              "en": "One piece with its balance"
+            }
+          },
+          {
+            "icon": "👨",
+            "label": {
+              "es": "luis",
+              "en": "luis"
+            },
+            "description": {
+              "es": "Otra pieza, otro saldo",
+              "en": "Another piece, another balance"
+            }
+          },
+          {
+            "icon": "🚫",
+            "label": {
+              "es": "No se mezclan",
+              "en": "They do not mix"
+            },
+            "description": {
+              "es": "Cambiar a Luis no toca a Ana",
+              "en": "Changing Luis does not touch Ana"
+            }
+          }
+        ]
+      },
+      "terminal": [
+        {
+          "command": "python3 ~/practica/poo/molde.py",
+          "output": "Ana 100\nLuis 40",
+          "explanation": {
+            "es": "Dos objetos, dos saldos. La clase no imprime nada porque no tiene saldo.",
+            "en": "Two objects, two balances. The class prints nothing because it has no balance."
+          }
+        }
+      ],
+      "practice": {
+        "title": {
+          "es": "Dos clientes, un molde",
+          "en": "Two customers, one mold"
+        },
+        "goal": {
+          "es": "Comprobar que el saldo de Ana no se mueve cuando cambias el de Luis.",
+          "en": "Check that Ana's balance does not move when you change Luis's."
+        },
+        "steps": [
+          {
+            "instruction": {
+              "es": "Guarda el programa como molde.py y ejecútalo.",
+              "en": "Save the program as molde.py and run it."
+            },
+            "command": "python3 ~/practica/poo/molde.py",
+            "expected": {
+              "es": "Ana 100 y Luis 40.",
+              "en": "Ana 100 and Luis 40."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Agrega luis.saldo = 1 antes del último print.",
+              "en": "Add luis.saldo = 1 before the last print."
+            },
+            "command": "python3 ~/practica/poo/molde.py",
+            "expected": {
+              "es": "Luis queda en 1 y Ana sigue en 100.",
+              "en": "Luis ends at 1 and Ana stays at 100."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Imprime la clase, no el objeto: print(Cliente).",
+              "en": "Print the class, not the object: print(Cliente)."
+            },
+            "command": "python3 -c 'class Cliente:\n pass\nprint(Cliente)'",
+            "expected": {
+              "es": "Ves la clase, no un saldo.",
+              "en": "You see the class, not a balance."
+            }
+          }
+        ]
+      },
+      "quiz": [
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "Cliente() devuelve…",
+            "en": "Cliente() returns…"
+          },
+          "options": {
+            "es": [
+              "La clase",
+              "Un objeto nuevo",
+              "Un saldo 0 garantizado",
+              "El método cobrar"
+            ],
+            "en": [
+              "The class",
+              "A new object",
+              "A guaranteed balance of 0",
+              "The charge method"
+            ]
+          },
+          "correct": 1,
+          "explanation": {
+            "es": "Los paréntesis fabrican una pieza.",
+            "en": "The parentheses manufacture a piece."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "type(ana) is type(luis) es verdadero porque…",
+            "en": "type(ana) is type(luis) is true because…"
+          },
+          "options": {
+            "es": [
+              "Comparten el saldo",
+              "Salieron del mismo molde",
+              "Se llaman igual",
+              "Python solo permite un objeto"
+            ],
+            "en": [
+              "They share the balance",
+              "They came from the same mold",
+              "They have the same name",
+              "Python allows only one object"
+            ]
+          },
+          "correct": 1,
+          "explanation": {
+            "es": "Misma clase no significa mismos datos.",
+            "en": "The same class does not mean the same data."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "Cliente.saldo = 5 escribe…",
+            "en": "Customer.balance = 5 writes…"
+          },
+          "options": {
+            "es": [
+              "En Ana solamente",
+              "En el molde",
+              "En Luis solamente",
+              "Es un error de sintaxis"
+            ],
+            "en": [
+              "On Ana only",
+              "On the mold",
+              "On Luis only",
+              "It is a syntax error"
+            ]
+          },
+          "correct": 1,
+          "explanation": {
+            "es": "El dato de una persona va en el objeto, no en la clase.",
+            "en": "A person's fact goes on the object, not on the class."
+          }
+        },
+        {
+          "type": "TRUE_FALSE",
+          "question": {
+            "es": "La clase Cliente tiene saldo propio de 100.",
+            "en": "The Customer class has its own balance of 100."
+          },
+          "correct": false,
+          "explanation": {
+            "es": "100 está en el objeto ana. La clase es el molde.",
+            "en": "100 is on the object ana. The class is the mold."
+          }
+        }
+      ]
+    },
+    "metodos-y-self": {
+      "gaps": {
+        "es": "Puedes llamar al método con otro nombre de parámetro, pero self es la costumbre que todo el mundo lee.\nUn método puede llamar a otro con self.otra(): el mismo objeto sigue siendo self.\nSi el método no usa el objeto, igual lleva self cuando está en la clase. Si no usa nada del objeto, quizá no debía ser un método.",
+        "en": "You can name the parameter something else, but self is the custom everyone reads.\nA method can call another with self.other(): the same object is still self.\nIf the method does not use the object, it still takes self when it is on the class. If it uses nothing of the object, it maybe should not be a method."
+      },
+      "diagram": {
+        "type": "flowchart",
+        "title": {
+          "es": "La llamada entra por self",
+          "en": "The call comes in through self"
+        },
+        "nodes": [
+          {
+            "icon": "👩",
+            "label": {
+              "es": "ana.cobrar(30)",
+              "en": "ana.charge(30)"
+            },
+            "description": {
+              "es": "El objeto va antes del punto",
+              "en": "The object goes before the dot"
+            }
+          },
+          {
+            "icon": "🎯",
+            "label": {
+              "es": "self",
+              "en": "self"
+            },
+            "description": {
+              "es": "Dentro, self es ana",
+              "en": "Inside, self is ana"
+            }
+          },
+          {
+            "icon": "💵",
+            "label": {
+              "es": "self.saldo",
+              "en": "self.balance"
+            },
+            "description": {
+              "es": "El dato de esta pieza",
+              "en": "This piece's fact"
+            }
+          },
+          {
+            "icon": "👥",
+            "label": {
+              "es": "Otra llamada",
+              "en": "Another call"
+            },
+            "description": {
+              "es": "Con Luis, self es Luis",
+              "en": "With Luis, self is Luis"
+            }
+          }
+        ]
+      },
+      "terminal": [
+        {
+          "command": "python3 ~/practica/poo/metodo.py",
+          "output": "Ana 70",
+          "explanation": {
+            "es": "ana.cobrar(30) restó 30 al saldo de Ana.",
+            "en": "ana.charge(30) subtracted 30 from Ana's balance."
+          }
+        }
+      ],
+      "practice": {
+        "title": {
+          "es": "self es este cliente",
+          "en": "self is this customer"
+        },
+        "goal": {
+          "es": "Ver que la llamada con punto y la llamada con la clase hacen lo mismo.",
+          "en": "See that the dotted call and the class call do the same thing."
+        },
+        "steps": [
+          {
+            "instruction": {
+              "es": "Ejecuta metodo.py tal como está en la lección.",
+              "en": "Run metodo.py as it is in the lesson."
+            },
+            "command": "python3 ~/practica/poo/metodo.py",
+            "expected": {
+              "es": "Ana 70.",
+              "en": "Ana 70."
+            }
+          },
+          {
+            "instruction": {
+              "es": "En el intérprete, después de crear a Ana con saldo 100, llama Cliente.cobrar(ana, 30).",
+              "en": "In the interpreter, after creating Ana with balance 100, call Cliente.cobrar(ana, 30)."
+            },
+            "command": "python3 ~/practica/poo/metodo.py",
+            "expected": {
+              "es": "El saldo baja igual que con ana.cobrar(30).",
+              "en": "The balance drops the same as with ana.cobrar(30)."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Quita self de la definición, deja def cobrar(precio), y ejecuta.",
+              "en": "Remove self from the definition, leave def cobrar(precio), and run."
+            },
+            "command": "python3 ~/practica/poo/metodo.py",
+            "expected": {
+              "es": "TypeError: cobrar() takes 1 positional argument but 2 were given.",
+              "en": "TypeError: charge() takes 1 positional argument but 2 were given."
+            }
+          }
+        ]
+      },
+      "quiz": [
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "ana.cobrar(30) es lo mismo que…",
+            "en": "ana.cobrar(30) is the same as…"
+          },
+          "options": {
+            "es": [
+              "cobrar(30)",
+              "Cliente.cobrar(ana, 30)",
+              "Cliente(30)",
+              "self.cobrar(ana)"
+            ],
+            "en": [
+              "charge(30)",
+              "Customer.charge(ana, 30)",
+              "Customer(30)",
+              "self.charge(ana)"
+            ]
+          },
+          "correct": 1,
+          "explanation": {
+            "es": "El objeto de antes del punto entra como self.",
+            "en": "The object before the dot comes in as self."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "saldo = self.saldo - precio, sin asignar a self.saldo…",
+            "en": "balance = self.balance - price, without assigning to self.balance…"
+          },
+          "options": {
+            "es": [
+              "Actualiza el objeto",
+              "Deja el objeto igual",
+              "Borra la clase",
+              "Cobra a todos"
+            ],
+            "en": [
+              "Updates the object",
+              "Leaves the object unchanged",
+              "Deletes the class",
+              "Charges everyone"
+            ]
+          },
+          "correct": 1,
+          "explanation": {
+            "es": "La variable local se pierde al salir.",
+            "en": "The local variable is lost on exit."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "Dos clientes usan el mismo método. ¿Se pisan el saldo?",
+            "en": "Two customers use the same method. Do they overwrite each other's balance?"
+          },
+          "options": {
+            "es": [
+              "Sí",
+              "No, porque self es distinto en cada llamada",
+              "Solo si el precio es 30",
+              "Solo en __init__"
+            ],
+            "en": [
+              "Yes",
+              "No, because self is different on each call",
+              "Only if the price is 30",
+              "Only in __init__"
+            ]
+          },
+          "correct": 1,
+          "explanation": {
+            "es": "El método es uno. El objeto que entra cambia.",
+            "en": "The method is one. The object that comes in changes."
+          }
+        },
+        {
+          "type": "TRUE_FALSE",
+          "question": {
+            "es": "Hay que escribir self en la llamada: ana.cobrar(self, 30).",
+            "en": "You must write self in the call: ana.cobrar(self, 30)."
+          },
+          "correct": false,
+          "explanation": {
+            "es": "self se escribe en la definición. La llamada pasa el objeto sola.",
+            "en": "self is written in the definition. The call passes the object by itself."
+          }
+        }
+      ]
+    },
+    "como-nace": {
+      "gaps": {
+        "es": "Puedes poner saldo=0 como valor por defecto. Entonces Cliente(\"Ana\") nace con 0, y eso es una decisión, no un descuido.\nValidar en __init__ (saldo negativo) evita un objeto que ya nació mal.\nEl orden de los argumentos es el de la definición, salvo que uses el nombre: Cliente(saldo=100, nombre=\"Ana\").",
+        "en": "You can set balance=0 as a default. Then Customer(\"Ana\") is born with 0, and that is a decision, not an oversight.\nValidating in __init__ (negative balance) avoids an object that was already born wrong.\nArgument order follows the definition, unless you use the name: Customer(balance=100, name=\"Ana\")."
+      },
+      "diagram": {
+        "type": "flowchart",
+        "title": {
+          "es": "Nace completo o no nace",
+          "en": "Born complete, or not born"
+        },
+        "nodes": [
+          {
+            "icon": "📞",
+            "label": {
+              "es": "Cliente(\"Ana\", 100)",
+              "en": "Customer(\"Ana\", 100)"
+            },
+            "description": {
+              "es": "Los paréntesis piden los datos",
+              "en": "The parentheses ask for the data"
+            }
+          },
+          {
+            "icon": "🐣",
+            "label": {
+              "es": "__init__",
+              "en": "__init__"
+            },
+            "description": {
+              "es": "Python lo llama solo",
+              "en": "Python calls it by itself"
+            }
+          },
+          {
+            "icon": "📎",
+            "label": {
+              "es": "self.nombre",
+              "en": "self.name"
+            },
+            "description": {
+              "es": "El dato queda en la pieza",
+              "en": "The fact stays on the piece"
+            }
+          },
+          {
+            "icon": "🛑",
+            "label": {
+              "es": "Falta un dato",
+              "en": "A fact is missing"
+            },
+            "description": {
+              "es": "La creación falla",
+              "en": "Creation fails"
+            }
+          }
+        ]
+      },
+      "terminal": [
+        {
+          "command": "python3 ~/practica/poo/nace.py",
+          "output": "Ana 70",
+          "explanation": {
+            "es": "Nació con 100 y cobrar restó 30.",
+            "en": "It was born with 100 and charge subtracted 30."
+          }
+        }
+      ],
+      "practice": {
+        "title": {
+          "es": "Que no exista un cliente a medias",
+          "en": "No half-built customer"
+        },
+        "goal": {
+          "es": "Crear a Ana bien y ver que sin saldo la creación truena.",
+          "en": "Create Ana correctly and see that without a balance creation crashes."
+        },
+        "steps": [
+          {
+            "instruction": {
+              "es": "Ejecuta nace.py.",
+              "en": "Run nace.py."
+            },
+            "command": "python3 ~/practica/poo/nace.py",
+            "expected": {
+              "es": "Ana 70.",
+              "en": "Ana 70."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Prueba crear sin saldo.",
+              "en": "Try to create one without a balance."
+            },
+            "command": "python3 -c 'class Cliente:\n def __init__(self, nombre, saldo):\n  self.nombre = nombre\nCliente(\"Ana\")'",
+            "expected": {
+              "es": "TypeError: falta el argumento saldo.",
+              "en": "TypeError: the balance argument is missing."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Corrige y crea Cliente(\"Ana\", 100) de nuevo.",
+              "en": "Fix it and create Cliente(\"Ana\", 100) again."
+            },
+            "command": "python3 ~/practica/poo/nace.py",
+            "expected": {
+              "es": "Vuelve a imprimir Ana 70.",
+              "en": "It prints Ana 70 again."
+            }
+          }
+        ]
+      },
+      "quiz": [
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "¿Quién llama a __init__?",
+            "en": "Who calls __init__?"
+          },
+          "options": {
+            "es": [
+              "Tú, con ana.__init__",
+              "Python, al hacer Cliente(...)",
+              "print",
+              "cobrar"
+            ],
+            "en": [
+              "You, with ana.__init__",
+              "Python, when you write Cliente(...)",
+              "print",
+              "charge"
+            ]
+          },
+          "correct": 1,
+          "explanation": {
+            "es": "No hace falta llamarlo por su nombre.",
+            "en": "You do not need to call it by name."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "Cliente(\"Ana\") sin saldo…",
+            "en": "Customer(\"Ana\") without a balance…"
+          },
+          "options": {
+            "es": [
+              "Crea un cliente con saldo 0",
+              "Falla porque falta un argumento",
+              "Usa el saldo de Luis",
+              "Es válido"
+            ],
+            "en": [
+              "Creates a customer with balance 0",
+              "Fails because an argument is missing",
+              "Uses Luis's balance",
+              "Is valid"
+            ]
+          },
+          "correct": 1,
+          "explanation": {
+            "es": "Los parámetros de __init__ son obligatorios si no tienen valor por defecto.",
+            "en": "The __init__ parameters are required if they have no default."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "__init__ debe…",
+            "en": "__init__ should…"
+          },
+          "options": {
+            "es": [
+              "Devolver el objeto con return",
+              "Rellenar self y no devolver el objeto",
+              "Imprimir siempre",
+              "Borrar la clase"
+            ],
+            "en": [
+              "Return the object with return",
+              "Fill self and not return the object",
+              "Always print",
+              "Delete the class"
+            ]
+          },
+          "correct": 1,
+          "explanation": {
+            "es": "Un return de un valor que no sea None revienta la creación.",
+            "en": "Returning a value other than None crashes creation."
+          }
+        },
+        {
+          "type": "TRUE_FALSE",
+          "question": {
+            "es": "__init__ corre cada vez que llamas a cobrar.",
+            "en": "__init__ runs every time you call charge."
+          },
+          "correct": false,
+          "explanation": {
+            "es": "Corre al nacer. cobrar corre después, las veces que lo llames.",
+            "en": "It runs at birth. charge runs later, as many times as you call it."
+          }
+        }
+      ]
+    },
+    "no-toques-el-interior": {
+      "gaps": {
+        "es": "Dos rayas bajas, __saldo, disparan el cambio de nombre de Python. No lo necesitas para aprender la idea. Con una raya basta como aviso.\nUn método que solo lee no debería asignar self._saldo.\nDevolver False es mejor que un print escondido: el if de afuera puede reaccionar.",
+        "en": "Two underscores, __balance, trigger Python's name mangling. You do not need that to learn the idea. One underscore is enough as a warning.\nA method that only reads should not assign self._balance.\nReturning False is better than a hidden print: the outside if can react."
+      },
+      "diagram": {
+        "type": "flowchart",
+        "title": {
+          "es": "Una puerta, un cajón",
+          "en": "One door, one drawer"
+        },
+        "nodes": [
+          {
+            "icon": "🚪",
+            "label": {
+              "es": "cobrar",
+              "en": "charge"
+            },
+            "description": {
+              "es": "Aplica la regla",
+              "en": "It applies the rule"
+            }
+          },
+          {
+            "icon": "👁️",
+            "label": {
+              "es": "ver_saldo",
+              "en": "see_balance"
+            },
+            "description": {
+              "es": "Solo lee",
+              "en": "It only reads"
+            }
+          },
+          {
+            "icon": "📦",
+            "label": {
+              "es": "_saldo",
+              "en": "_balance"
+            },
+            "description": {
+              "es": "Interior, con aviso",
+              "en": "Inside, with a warning"
+            }
+          },
+          {
+            "icon": "✅",
+            "label": {
+              "es": "True o False",
+              "en": "True or False"
+            },
+            "description": {
+              "es": "El que llama se entera sin adivinar",
+              "en": "The caller finds out without guessing"
+            }
+          }
+        ]
+      },
+      "terminal": [
+        {
+          "command": "python3 ~/practica/poo/puerta.py",
+          "output": "True\nFalse\n70",
+          "explanation": {
+            "es": "30 sí se cobró. 1000 no. El saldo se quedó en 70.",
+            "en": "30 was charged. 1000 was not. The balance stayed at 70."
+          }
+        }
+      ],
+      "practice": {
+        "title": {
+          "es": "La regla vive en un solo método",
+          "en": "The rule lives in one method"
+        },
+        "goal": {
+          "es": "Cobrar 30, intentar 1000 y ver que el saldo no se volvió negativo.",
+          "en": "Charge 30, try 1000, and see that the balance did not go negative."
+        },
+        "steps": [
+          {
+            "instruction": {
+              "es": "Ejecuta puerta.py.",
+              "en": "Run puerta.py."
+            },
+            "command": "python3 ~/practica/poo/puerta.py",
+            "expected": {
+              "es": "True, False y 70.",
+              "en": "True, False, and 70."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Cambia el precio 30 por -5 y ejecuta.",
+              "en": "Change the price 30 to -5 and run."
+            },
+            "command": "python3 ~/practica/poo/puerta.py",
+            "expected": {
+              "es": "Ese cobro da False y el saldo no sube.",
+              "en": "That charge returns False and the balance does not rise."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Vuelve a dejar 30.",
+              "en": "Put 30 back."
+            },
+            "command": "python3 ~/practica/poo/puerta.py",
+            "expected": {
+              "es": "Otra vez True, False, 70.",
+              "en": "True, False, 70 again."
+            }
+          }
+        ]
+      },
+      "quiz": [
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "cobrar(1000) con saldo 70 devuelve…",
+            "en": "charge(1000) with balance 70 returns…"
+          },
+          "options": {
+            "es": [
+              "True y saldo -930",
+              "False y el saldo no cambia",
+              "None y borra el cliente",
+              "1000"
+            ],
+            "en": [
+              "True and balance -930",
+              "False and the balance does not change",
+              "None and deletes the customer",
+              "1000"
+            ]
+          },
+          "correct": 1,
+          "explanation": {
+            "es": "La regla corta antes de restar.",
+            "en": "The rule stops before subtracting."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "ver_saldo sirve para…",
+            "en": "see_balance is for…"
+          },
+          "options": {
+            "es": [
+              "Cambiar el saldo",
+              "Leer el saldo sin abrir el cajón a mano",
+              "Crear otro cliente",
+              "Heredar"
+            ],
+            "en": [
+              "Changing the balance",
+              "Reading the balance without opening the drawer by hand",
+              "Creating another customer",
+              "Inheriting"
+            ]
+          },
+          "correct": 1,
+          "explanation": {
+            "es": "Leer y escribir son puertas distintas.",
+            "en": "Reading and writing are different doors."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "La raya de _saldo…",
+            "en": "The underscore in _balance…"
+          },
+          "options": {
+            "es": [
+              "Impide la asignación",
+              "Avisa que es interno",
+              "Convierte el número en texto",
+              "Llama a __init__"
+            ],
+            "en": [
+              "Prevents assignment",
+              "Warns that it is internal",
+              "Turns the number into text",
+              "Calls __init__"
+            ]
+          },
+          "correct": 1,
+          "explanation": {
+            "es": "Python no pone candado. El equipo sí debe respetar el aviso.",
+            "en": "Python does not add a lock. The team should respect the warning."
+          }
+        },
+        {
+          "type": "TRUE_FALSE",
+          "question": {
+            "es": "Si mañana _saldo pasa a ser una lista de movimientos, hay que reescribir a quien solo usa cobrar.",
+            "en": "If tomorrow _balance becomes a list of movements, whoever only uses charge must be rewritten."
+          },
+          "correct": false,
+          "explanation": {
+            "es": "Eso es el punto de la puerta: el de afuera no conoce el cajón.",
+            "en": "That is the point of the door: the outside does not know the drawer."
+          }
+        }
+      ]
+    },
+    "herencia": {
+      "gaps": {
+        "es": "Puedes llamar a la ficha del padre con super().ficha() y agregarle el autor, en vez de reescribir la frase entera.\nVarios niveles (Producto, Libro, LibroDigital) se vuelven frágiles rápido. Dos niveles claros bastan al empezar.\nHeredar de dos clases a la vez existe en Python y es mejor no tocarlo todavía.",
+        "en": "You can call the parent's card with super().ficha() and add the author, instead of rewriting the whole sentence.\nSeveral levels (Product, Book, DigitalBook) get fragile fast. Two clear levels are enough at the start.\nInheriting from two classes at once exists in Python and is better left alone for now."
+      },
+      "diagram": {
+        "type": "flowchart",
+        "title": {
+          "es": "Es un producto, y además un libro",
+          "en": "It is a product, and also a book"
+        },
+        "nodes": [
+          {
+            "icon": "📦",
+            "label": {
+              "es": "Producto",
+              "en": "Product"
+            },
+            "description": {
+              "es": "Nombre y precio",
+              "en": "Name and price"
+            }
+          },
+          {
+            "icon": "📚",
+            "label": {
+              "es": "Libro",
+              "en": "Book"
+            },
+            "description": {
+              "es": "Agrega el autor",
+              "en": "Adds the author"
+            }
+          },
+          {
+            "icon": "⬆️",
+            "label": {
+              "es": "super()",
+              "en": "super()"
+            },
+            "description": {
+              "es": "Llama al nacimiento del padre",
+              "en": "Calls the parent's birth"
+            }
+          },
+          {
+            "icon": "🃏",
+            "label": {
+              "es": "ficha",
+              "en": "card"
+            },
+            "description": {
+              "es": "El libro escribe la suya",
+              "en": "The book writes its own"
+            }
+          }
+        ]
+      },
+      "terminal": [
+        {
+          "command": "python3 ~/practica/poo/herencia.py",
+          "output": "Python fácil de Ada cuesta 40",
+          "explanation": {
+            "es": "La ficha es la del libro. El precio lo guardó el padre.",
+            "en": "The card is the book's. The parent stored the price."
+          }
+        }
+      ],
+      "practice": {
+        "title": {
+          "es": "Un libro es un producto",
+          "en": "A book is a product"
+        },
+        "goal": {
+          "es": "Ver la ficha con autor y comprobar que el libro también es un Producto.",
+          "en": "See the card with the author and check that the book is also a Product."
+        },
+        "steps": [
+          {
+            "instruction": {
+              "es": "Ejecuta herencia.py.",
+              "en": "Run herencia.py."
+            },
+            "command": "python3 ~/practica/poo/herencia.py",
+            "expected": {
+              "es": "Python fácil de Ada cuesta 40.",
+              "en": "Python fácil de Ada cuesta 40."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Agrega print(isinstance(libro, Producto)).",
+              "en": "Add print(isinstance(libro, Producto))."
+            },
+            "command": "python3 ~/practica/poo/herencia.py",
+            "expected": {
+              "es": "True.",
+              "en": "True."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Comenta super().__init__ y ejecuta.",
+              "en": "Comment out super().__init__ and run."
+            },
+            "command": "python3 ~/practica/poo/herencia.py",
+            "expected": {
+              "es": "AttributeError: el libro no tiene nombre.",
+              "en": "AttributeError: the book has no name."
+            }
+          }
+        ]
+      },
+      "quiz": [
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "super().__init__(nombre, precio)…",
+            "en": "super().__init__(name, price)…"
+          },
+          "options": {
+            "es": [
+              "Crea otro libro",
+              "Rellena la parte de Producto",
+              "Borra el autor",
+              "Es opcional siempre"
+            ],
+            "en": [
+              "Creates another book",
+              "Fills in the Product part",
+              "Deletes the author",
+              "Is always optional"
+            ]
+          },
+          "correct": 1,
+          "explanation": {
+            "es": "Sin esa llamada, nombre y precio no existen en el objeto.",
+            "en": "Without that call, name and price do not exist on the object."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "isinstance(libro, Producto) es True porque…",
+            "en": "isinstance(book, Product) is True because…"
+          },
+          "options": {
+            "es": [
+              "Tienen el mismo autor",
+              "Libro hereda de Producto",
+              "El precio es 40",
+              "ficha devuelve un texto"
+            ],
+            "en": [
+              "They have the same author",
+              "Book inherits from Product",
+              "The price is 40",
+              "card returns text"
+            ]
+          },
+          "correct": 1,
+          "explanation": {
+            "es": "La hija es también del tipo del padre.",
+            "en": "The child is also of the parent's type."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "Un Ticket no debería heredar de Producto porque…",
+            "en": "A Ticket should not inherit from Product because…"
+          },
+          "options": {
+            "es": [
+              "No tiene __init__",
+              "Un ticket no es un producto: tiene productos",
+              "Python solo permite una clase",
+              "super no existe"
+            ],
+            "en": [
+              "It has no __init__",
+              "A ticket is not a product: it has products",
+              "Python allows only one class",
+              "super does not exist"
+            ]
+          },
+          "correct": 1,
+          "explanation": {
+            "es": "«Tiene un» no se modela con herencia.",
+            "en": "«Has a» is not modeled with inheritance."
+          }
+        },
+        {
+          "type": "TRUE_FALSE",
+          "question": {
+            "es": "La ficha de Libro suma a la ficha de Producto automáticamente, sin reemplazarla.",
+            "en": "Book's card is added to Product's card automatically, without replacing it."
+          },
+          "correct": false,
+          "explanation": {
+            "es": "Al definir ficha en Libro, esa es la que corre. La del padre queda tapada.",
+            "en": "When you define card on Book, that is the one that runs. The parent's is covered."
+          }
+        }
+      ]
+    },
+    "la-misma-orden": {
+      "gaps": {
+        "es": "Si un objeto de la lista no tiene cobrar, el for falla en esa vuelta con AttributeError. Mejor eso que un if que se olvida de un tipo nuevo.\nround evita un 89.999999 por los decimales de 0.9.\nLa composición también es un Cliente que tiene una lista de Tickets. El cliente no es un ticket.",
+        "en": "If an object in the list has no charge, the for fails on that turn with AttributeError. That is better than an if that forgets a new type.\nround avoids 89.999999 from the decimals of 0.9.\nComposition is also a Customer that has a list of Tickets. The customer is not a ticket."
+      },
+      "diagram": {
+        "type": "flowchart",
+        "title": {
+          "es": "Una orden, cada quien contesta",
+          "en": "One order, each one answers"
+        },
+        "nodes": [
+          {
+            "icon": "📚",
+            "label": {
+              "es": "Libro.cobrar",
+              "en": "Book.charge"
+            },
+            "description": {
+              "es": "Devuelve el precio",
+              "en": "Returns the price"
+            }
+          },
+          {
+            "icon": "🎓",
+            "label": {
+              "es": "Curso.cobrar",
+              "en": "Course.charge"
+            },
+            "description": {
+              "es": "Devuelve el 90 %",
+              "en": "Returns 90%"
+            }
+          },
+          {
+            "icon": "🔁",
+            "label": {
+              "es": "for",
+              "en": "for"
+            },
+            "description": {
+              "es": "No pregunta el tipo",
+              "en": "It does not ask the type"
+            }
+          },
+          {
+            "icon": "🧾",
+            "label": {
+              "es": "Ticket",
+              "en": "Ticket"
+            },
+            "description": {
+              "es": "Tiene productos, no es un producto",
+              "en": "It has products, it is not a product"
+            }
+          }
+        ]
+      },
+      "terminal": [
+        {
+          "command": "python3 ~/practica/poo/orden.py",
+          "output": "Python fácil 40\nPOO 90\ntotal 130",
+          "explanation": {
+            "es": "40 + 90. El curso de 100 se cobró con descuento sin un if en el for.",
+            "en": "40 + 90. The course of 100 was charged with a discount without an if in the for."
+          }
+        }
+      ],
+      "practice": {
+        "title": {
+          "es": "El ticket no conoce los tipos",
+          "en": "The ticket does not know the types"
+        },
+        "goal": {
+          "es": "Ver 40, 90 y un total de 130.",
+          "en": "See 40, 90, and a total of 130."
+        },
+        "steps": [
+          {
+            "instruction": {
+              "es": "Ejecuta orden.py.",
+              "en": "Run orden.py."
+            },
+            "command": "python3 ~/practica/poo/orden.py",
+            "expected": {
+              "es": "Python fácil 40, POO 90, total 130.",
+              "en": "Python fácil 40, POO 90, total 130."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Cambia el precio del curso a 200 y ejecuta.",
+              "en": "Change the course price to 200 and run."
+            },
+            "command": "python3 ~/practica/poo/orden.py",
+            "expected": {
+              "es": "El curso aporta 180, no 200.",
+              "en": "The course contributes 180, not 200."
+            }
+          },
+          {
+            "instruction": {
+              "es": "Vuelve a dejar 100.",
+              "en": "Put 100 back."
+            },
+            "command": "python3 ~/practica/poo/orden.py",
+            "expected": {
+              "es": "Total 130 otra vez.",
+              "en": "Total 130 again."
+            }
+          }
+        ]
+      },
+      "quiz": [
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "Curso de precio 100 aporta…",
+            "en": "A course priced at 100 contributes…"
+          },
+          "options": {
+            "es": [
+              "100",
+              "90",
+              "110",
+              "10"
+            ],
+            "en": [
+              "100",
+              "90",
+              "110",
+              "10"
+            ]
+          },
+          "correct": 1,
+          "explanation": {
+            "es": "round(100 * 0.9) es 90.",
+            "en": "round(100 * 0.9) is 90."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "El for puede sumar libros y cursos porque…",
+            "en": "The for can add books and courses because…"
+          },
+          "options": {
+            "es": [
+              "Son el mismo objeto",
+              "Los dos entienden cobrar",
+              "El ticket hereda de Curso",
+              "Python ignora las clases"
+            ],
+            "en": [
+              "They are the same object",
+              "Both understand charge",
+              "The ticket inherits from Course",
+              "Python ignores classes"
+            ]
+          },
+          "correct": 1,
+          "explanation": {
+            "es": "La lista mezcla hijos de Producto. La orden es cobrar.",
+            "en": "The list mixes children of Product. The order is charge."
+          }
+        },
+        {
+          "type": "MULTIPLE_CHOICE",
+          "question": {
+            "es": "Agregar una Camisa con su propio cobrar…",
+            "en": "Adding a Shirt with its own charge…"
+          },
+          "options": {
+            "es": [
+              "Obliga a poner un if en el for",
+              "No toca el for",
+              "Borra Libro",
+              "Exige herencia desde Ticket"
+            ],
+            "en": [
+              "Forces an if into the for",
+              "Does not touch the for",
+              "Deletes Book",
+              "Requires inheritance from Ticket"
+            ]
+          },
+          "correct": 1,
+          "explanation": {
+            "es": "El for ya manda la orden. La camisa trae su respuesta.",
+            "en": "The for already sends the order. The shirt brings its answer."
+          }
+        },
+        {
+          "type": "TRUE_FALSE",
+          "question": {
+            "es": "El ticket debe heredar de Producto para guardar la lista.",
+            "en": "The ticket must inherit from Product to store the list."
+          },
+          "correct": false,
+          "explanation": {
+            "es": "El ticket tiene una lista. Eso es composición.",
+            "en": "The ticket has a list. That is composition."
+          }
+        }
+      ]
+    }
+  }
+}

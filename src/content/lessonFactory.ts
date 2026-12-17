@@ -223,18 +223,31 @@ export function projectForCourse(level: number, lessons: Lesson[]): Project {
       es: focus.map((lesson) => `Aplicar «${lesson.title.es}» en un caso que falle si omites un paso`),
       en: focus.map((lesson) => `Apply "${lesson.title.en}" in a case that fails if you skip a step`),
     },
-    requirements: {
-      es: [
-        "Usa la terminal de tu máquina, no un editor de la consola del navegador",
-        "Guarda los comandos que funcionaron y el error que provocaste a propósito",
-        "No dejes secretos, chmod 777 ni un borrado amplio en el entregable",
-      ],
-      en: [
-        "Use your machine's terminal, not a browser console editor",
-        "Keep the commands that worked and the error you caused on purpose",
-        "Leave no secrets, chmod 777, or a wide delete in the deliverable",
-      ],
-    },
+    requirements: level === 17
+      ? {
+          es: [
+            "Escribe los programas en ~/practica/poo y ejecútalos con python3",
+            "Guarda el programa que funcionó y el error que provocaste a propósito",
+            "No mezcles la tienda de Ana con librerías ni con código de otros cursos",
+          ],
+          en: [
+            "Write the programs in ~/practica/poo and run them with python3",
+            "Keep the program that worked and the error you caused on purpose",
+            "Do not mix Ana's shop with libraries or code from other courses",
+          ],
+        }
+      : {
+          es: [
+            "Usa la terminal de tu máquina, no un editor de la consola del navegador",
+            "Guarda los comandos que funcionaron y el error que provocaste a propósito",
+            "No dejes secretos, chmod 777 ni un borrado amplio en el entregable",
+          ],
+          en: [
+            "Use your machine's terminal, not a browser console editor",
+            "Keep the commands that worked and the error you caused on purpose",
+            "Leave no secrets, chmod 777, or a wide delete in the deliverable",
+          ],
+        },
     deliverables: {
       es: [
         "Un directorio o manifiesto con el resultado",
@@ -292,7 +305,7 @@ export function courseFromSpec(spec: CourseSpec): BuiltCourse {
     exam,
     project,
     passingScore: 80,
-    prerequisites: spec.level === 0 ? [] : [`level-${spec.level - 1}`],
+    prerequisites: spec.level === 0 || spec.level === 17 ? [] : [`level-${spec.level - 1}`],
     skills: spec.skills,
   };
   return { module, lessons, labs, exam };
