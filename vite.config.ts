@@ -3,8 +3,7 @@ import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import path from "path";
 
-const tauriHost = process.env.TAURI_DEV_HOST;
-const port = Number(process.env.PORT) || 1420;
+const host = process.env.TAURI_DEV_HOST;
 
 export default defineConfig(async () => ({
   plugins: [react(), tailwindcss()],
@@ -19,22 +18,18 @@ export default defineConfig(async () => ({
     include: ["src/**/*.test.ts"],
   },
   server: {
-    port,
-    strictPort: !process.env.PORT,
-    host: true,
-    hmr: tauriHost
+    port: 1420,
+    strictPort: true,
+    host: host || false,
+    hmr: host
       ? {
           protocol: "ws",
-          host: tauriHost,
+          host,
           port: 1421,
         }
       : undefined,
     watch: {
       ignored: ["**/src-tauri/**"],
     },
-  },
-  preview: {
-    host: true,
-    port: Number(process.env.PORT) || 4173,
   },
 }));

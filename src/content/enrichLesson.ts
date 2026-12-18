@@ -31,42 +31,42 @@ const introVideo: Record<number, SupportVideo> = {
 
 const pooVideo: Record<string, SupportVideo> = {
   "codigo-espagueti": {
-    url: "/videos/poo/codigo-espagueti.mp4",
+    url: "/__cursor/assets/poo/codigo-espagueti.mp4",
     es: "El saldo suelto",
     en: "The loose balance",
   },
   "juntar-los-datos": {
-    url: "/videos/poo/juntar-los-datos.mp4",
+    url: "/__cursor/assets/poo/juntar-los-datos.mp4",
     es: "La ficha del diccionario",
     en: "The dictionary card",
   },
   "el-molde-y-la-pieza": {
-    url: "/videos/poo/el-molde-y-la-pieza.mp4",
+    url: "/__cursor/assets/poo/el-molde-y-la-pieza.mp4",
     es: "Molde y pieza",
     en: "Mold and piece",
   },
   "metodos-y-self": {
-    url: "/videos/poo/metodos-y-self.mp4",
+    url: "/__cursor/assets/poo/metodos-y-self.mp4",
     es: "self es este cliente",
     en: "self is this customer",
   },
   "como-nace": {
-    url: "/videos/poo/como-nace.mp4",
+    url: "/__cursor/assets/poo/como-nace.mp4",
     es: "Cómo nace el objeto",
     en: "How the object is born",
   },
   "no-toques-el-interior": {
-    url: "/videos/poo/no-toques-el-interior.mp4",
+    url: "/__cursor/assets/poo/no-toques-el-interior.mp4",
     es: "La puerta del saldo",
     en: "The balance door",
   },
   "herencia": {
-    url: "/videos/poo/herencia.mp4",
+    url: "/__cursor/assets/poo/herencia.mp4",
     es: "Un libro es un producto",
     en: "A book is a product",
   },
   "la-misma-orden": {
-    url: "/videos/poo/la-misma-orden.mp4",
+    url: "/__cursor/assets/poo/la-misma-orden.mp4",
     es: "La misma orden",
     en: "The same order",
   },
@@ -219,7 +219,7 @@ function arrange(lesson: Lesson, video: SupportVideo | null, extra: LessonExtra 
   insertBefore((block) => block.type === "WARNING", extras.gaps);
 
   if (video && !blocks.some((block) => block.type === "VIDEO")) {
-    const ownVideo = video.url.startsWith("/videos/");
+    const ownVideo = video.url.startsWith("/");
     blocks.splice(Math.min(1, blocks.length), 0, {
       id: `${lesson.id}-video`,
       type: "VIDEO",

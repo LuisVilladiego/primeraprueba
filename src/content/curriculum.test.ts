@@ -103,7 +103,7 @@ describe("catálogo", () => {
     expect(course?.lessons).toHaveLength(8);
     for (const lesson of course?.lessons ?? []) {
       const video = lesson.contentBlocks.find((block) => block.type === "VIDEO");
-      expect(video?.content.es.videoUrl, lesson.slug).toBe(`/videos/poo/${lesson.slug}.mp4`);
+      expect(video?.content.es.videoUrl, lesson.slug).toBe(`/__cursor/assets/poo/${lesson.slug}.mp4`);
       expect(lesson.quiz?.questions.length, lesson.slug).toBeGreaterThanOrEqual(8);
     }
   });
