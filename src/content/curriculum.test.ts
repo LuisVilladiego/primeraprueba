@@ -98,6 +98,16 @@ describe("catálogo", () => {
     }
   });
 
+  it("el curso de POO trae video propio y un kahoot de 8 preguntas", () => {
+    const course = getCourse(17);
+    expect(course?.lessons).toHaveLength(8);
+    for (const lesson of course?.lessons ?? []) {
+      const video = lesson.contentBlocks.find((block) => block.type === "VIDEO");
+      expect(video?.content.es.videoUrl, lesson.slug).toBe(`/__cursor/assets/poo/${lesson.slug}.mp4`);
+      expect(lesson.quiz?.questions.length, lesson.slug).toBeGreaterThanOrEqual(8);
+    }
+  });
+
   it("el nivel 1 tiene las nueve lecciones de fundamentos", () => {
     expect(getCourse(1)?.lessons).toHaveLength(9);
     expect(lessonIdsForModule("level-1")).toEqual([
