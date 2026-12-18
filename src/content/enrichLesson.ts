@@ -29,49 +29,6 @@ const introVideo: Record<number, SupportVideo> = {
   16: { url: "https://www.youtube.com/watch?v=GTKtb5V5GQU", es: "¿Qué es Prometheus? Métricas y Grafana", en: "What is Prometheus? Metrics and Grafana (Spanish)" },
 };
 
-const pooVideo: Record<string, SupportVideo> = {
-  "codigo-espagueti": {
-    url: "/__cursor/assets/poo/codigo-espagueti.mp4",
-    es: "El saldo suelto",
-    en: "The loose balance",
-  },
-  "juntar-los-datos": {
-    url: "/__cursor/assets/poo/juntar-los-datos.mp4",
-    es: "La ficha del diccionario",
-    en: "The dictionary card",
-  },
-  "el-molde-y-la-pieza": {
-    url: "/__cursor/assets/poo/el-molde-y-la-pieza.mp4",
-    es: "Molde y pieza",
-    en: "Mold and piece",
-  },
-  "metodos-y-self": {
-    url: "/__cursor/assets/poo/metodos-y-self.mp4",
-    es: "self es este cliente",
-    en: "self is this customer",
-  },
-  "como-nace": {
-    url: "/__cursor/assets/poo/como-nace.mp4",
-    es: "Cómo nace el objeto",
-    en: "How the object is born",
-  },
-  "no-toques-el-interior": {
-    url: "/__cursor/assets/poo/no-toques-el-interior.mp4",
-    es: "La puerta del saldo",
-    en: "The balance door",
-  },
-  "herencia": {
-    url: "/__cursor/assets/poo/herencia.mp4",
-    es: "Un libro es un producto",
-    en: "A book is a product",
-  },
-  "la-misma-orden": {
-    url: "/__cursor/assets/poo/la-misma-orden.mp4",
-    es: "La misma orden",
-    en: "The same order",
-  },
-};
-
 const secondVideo: Record<number, SupportVideo> = {
   1: { slug: "navigating-the-filesystem", url: "https://www.youtube.com/watch?v=TGhh7b9SBfU", es: "Comandos básicos para moverte por la terminal", en: "Basic commands to move around the terminal (Spanish)" },
   2: { slug: "permissions", url: "https://www.youtube.com/watch?v=91ahf7a-R7A", es: "chmod con números en un minuto", en: "chmod with numbers in one minute (Spanish)" },
@@ -93,7 +50,6 @@ export function levelOf(lesson: Lesson): number | null {
 
 function videoFor(lesson: Lesson): SupportVideo | null {
   const level = levelOf(lesson);
-  if (level === 17) return pooVideo[lesson.slug] ?? null;
   if (level == null) return null;
   const intro = introVideo[level];
   if (intro && (intro.slug ? intro.slug === lesson.slug : lesson.order === 1)) return intro;
@@ -219,7 +175,6 @@ function arrange(lesson: Lesson, video: SupportVideo | null, extra: LessonExtra 
   insertBefore((block) => block.type === "WARNING", extras.gaps);
 
   if (video && !blocks.some((block) => block.type === "VIDEO")) {
-    const ownVideo = video.url.startsWith("/");
     blocks.splice(Math.min(1, blocks.length), 0, {
       id: `${lesson.id}-video`,
       type: "VIDEO",
@@ -227,16 +182,12 @@ function arrange(lesson: Lesson, video: SupportVideo | null, extra: LessonExtra 
       content: {
         es: {
           title: video.es,
-          text: ownVideo
-            ? "Video corto de esta lección, con voz en español. Refuerza la idea antes de la práctica."
-            : "Opcional: la lección se aprueba sin verlo, pero ayuda a fijar la idea.",
+          text: "Opcional: la lección se aprueba sin verlo, pero ayuda a fijar la idea.",
           videoUrl: video.url,
         },
         en: {
           title: video.en,
-          text: ownVideo
-            ? "Short video for this lesson. The voice is Spanish. It reinforces the idea before the practice."
-            : "Optional: you can pass the lesson without it, but it helps the idea stick.",
+          text: "Optional: you can pass the lesson without it, but it helps the idea stick.",
           videoUrl: video.url,
         },
       },

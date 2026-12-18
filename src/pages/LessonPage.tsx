@@ -26,8 +26,6 @@ import { DiagramView } from "@/components/lesson/DiagramView";
 import { GuidedPractice } from "@/components/lesson/GuidedPractice";
 import { TerminalDemo } from "@/components/lesson/TerminalDemo";
 import { VideoBlock } from "@/components/lesson/VideoBlock";
-import { CodeRepair } from "@/components/lesson/CodeRepair";
-import { pooChallengeFor } from "@/content/pooChallenges";
 import { LessonChecks } from "./LessonChecks";
 
 const calloutStyles: Record<string, { icon: typeof Info; bg: string; border: string; tone: string }> = {
@@ -110,7 +108,6 @@ export function LessonPage() {
   const [quizPassed, setQuizPassed] = useState(false);
   const [quizFinished, setQuizFinished] = useState(false);
   const [quizAttempt, setQuizAttempt] = useState(0);
-  const [codePassed, setCodePassed] = useState(false);
   const course = useActiveCourse();
   const lesson = course?.contentBySlug[slug || ""];
   const currentIndex = course && lesson ? course.lessons.findIndex((item) => item.slug === slug) : -1;
@@ -125,8 +122,7 @@ export function LessonPage() {
     setQuizPassed(open);
     setQuizFinished(open);
     setQuizAttempt(0);
-    setCodePassed(lesson.moduleId !== "level-17" || !pooChallengeFor(lesson.slug));
-  }, [lesson?.id, lesson?.quiz?.questions.length, lesson?.moduleId, lesson?.slug]);
+  }, [lesson?.id, lesson?.quiz?.questions.length]);
 
   const lessonId = lesson?.id;
   const status = lessonId ? getProgress("LESSON", lessonId)?.status : undefined;
@@ -233,15 +229,6 @@ export function LessonPage() {
           ))}
         </div>
 
-        {lesson.moduleId === "level-17" && pooChallengeFor(lesson.slug) && (
-          <CodeRepair
-            key={lesson.id}
-            challenge={pooChallengeFor(lesson.slug)!}
-            locale={locale === "en" ? "en" : "es"}
-            onPassed={setCodePassed}
-          />
-        )}
-
         <LessonChecks
           key={`${lesson.id}-${quizAttempt}`}
           exercises={lesson.exercises}
@@ -256,14 +243,14 @@ export function LessonPage() {
 
         {!isCompleted && (
           <div className="mt-8 flex flex-col items-center gap-3">
-            {((quizFinished && !quizPassed) || !codePassed) && (
+            {quizFinished && !quizPassed && (
               <p className="text-sm text-zinc-500">
                 {locale === "es"
-                  ? "Supera el desafío final, y la corrección de código cuando la lección la pide, para poder completarla."
-                  : "Pass the final challenge, and the code fix when the lesson asks for it, to complete it."}
+                  ? "Supera el desafío final para poder completar la lección."
+                  : "Pass the final challenge to complete the lesson."}
               </p>
             )}
-            <Button variant="primary" size="lg" onClick={handleComplete} disabled={!quizPassed || !codePassed}>
+            <Button variant="primary" size="lg" onClick={handleComplete} disabled={!quizPassed}>
               <CheckCircle2 className="mr-2 h-5 w-5" />
               {locale === "es" ? "Marcar como completada" : "Mark as completed"}
             </Button>

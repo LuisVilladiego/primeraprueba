@@ -26,6 +26,3 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
-
-# Media served from app storage by publish-app
-public/__cursor/assets/
