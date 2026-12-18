@@ -48,6 +48,23 @@ export function VideoBlock({
   const desktop = insideTauri();
   const watchUrl = id ? `https://www.youtube.com/watch?v=${id}` : url;
 
+  if (!id) {
+    return (
+      <div className="overflow-hidden rounded-xl border border-indigo-200 bg-indigo-50/40 dark:border-indigo-900/50 dark:bg-indigo-950/10">
+        <div className="p-4 pb-3">
+          <p className="text-xs font-semibold uppercase tracking-wide text-indigo-600 dark:text-indigo-300">
+            {locale === "es" ? "Video de refuerzo" : "Reinforcement video"}
+          </p>
+          {title && <h3 className="mt-1 text-lg font-semibold text-zinc-900 dark:text-white">{title}</h3>}
+          {text && <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">{text}</p>}
+        </div>
+        <video className="aspect-video w-full bg-black" controls preload="metadata" src={url}>
+          {locale === "es" ? "Tu navegador no reproduce este video." : "Your browser cannot play this video."}
+        </video>
+      </div>
+    );
+  }
+
   return (
     <div className="overflow-hidden rounded-xl border border-red-200 bg-red-50/40 dark:border-red-900/50 dark:bg-red-950/10">
       <div className="p-4 pb-3">
